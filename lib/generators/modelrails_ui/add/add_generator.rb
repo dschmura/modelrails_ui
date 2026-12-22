@@ -71,7 +71,8 @@ module ModelrailsUi
       def copy_or_skip(name, added)
         unless Components.supported.include?(name)
           @unknown << name
-          say "  Unknown component: #{name}. Supported: #{Components.supported.join(", ")}", :red
+          say "  Unknown component: #{name}.", :red
+          Components.hint(name).each_line { |line| say "  #{line.chomp}", :cyan }
           return
         end
 

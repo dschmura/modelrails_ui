@@ -1,9 +1,30 @@
 # frozen_string_literal: true
 
+require "did_you_mean"
+
 module ModelrailsUi
   module Generators
     module Components
       TEMPLATE_ROOT = File.expand_path("add/templates", __dir__)
+
+      GUIDE_URL = "https://github.com/dschmura/modelrails_ui/blob/main/CONTRIBUTING.md"
+      REQUEST_URL = "https://github.com/dschmura/modelrails_ui/issues/new?template=component_request.yml"
+
+      # Names people reach for from other libraries, mapped to what we call them.
+      ALIASES = {
+        "alert_dialog" => "dialog",
+        "bubble" => "chat_bubble",
+        "clipboard_text" => "copy",
+        "command_dialog" => "command",
+        "empty" => "empty_state",
+        "field" => "form_field",
+        "field_separator" => "separator",
+        "item" => "list_group",
+        "native_select" => "select",
+        "number_field" => "number_input",
+        "search_field" => "search_input",
+        "slider" => "range"
+      }.freeze
 
       # Stimulus controllers not colocated with the component template directory.
       EXTRA_STIMULUS = {
@@ -153,6 +174,21 @@ module ModelrailsUi
 
       def self.supported
         @supported ||= Dir.children(TEMPLATE_ROOT).sort.freeze
+      end
+
+      def self.suggest(name)
+        ALIASES.fetch(name) { DidYouMean::SpellChecker.new(dictionary: supported).correct(name).first }
+      end
+
+      # What to tell someone who asked for a name we do not ship.
+      def self.hint(name)
+        suggestion = suggest(name)
+        unless suggestion
+          return "Request it: #{REQUEST_URL}\nBuild it: #{GUIDE_URL}"
+        end
+
+        lead = ALIASES.key?(name) ? "#{name} is called #{suggestion} here." : "Did you mean #{suggestion}?"
+        "#{lead} Run `rails g modelrails_ui:add #{suggestion}`."
       end
 
       def self.primary_path(component)

@@ -18,8 +18,13 @@ module ModelrailsUi
           say format("%-18s %s", component, status), color
         end
 
+        say "\nAlso known as:\n\n", :bold
+        Components::ALIASES.each { |other, ours| say format("%-18s -> %s", other, ours) }
+
         say "\nInstall: rails g modelrails_ui:add <name>\n", :cyan
         say "Audit adoption: rake modelrails_ui:adoption\n", :cyan
+        say "Missing one? Request it: #{Components::REQUEST_URL}", :cyan
+        say "Or build it: #{Components::GUIDE_URL}\n", :cyan
       end
     end
   end
