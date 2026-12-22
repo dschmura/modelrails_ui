@@ -1,0 +1,23 @@
+# frozen_string_literal: true
+
+module UI
+  # # <%= human_name %>
+  #
+  # Replace this: one sentence on what it shows.
+  #
+  # ## Use when
+  # - Replace this: the job it does best.
+  #
+  # ## Don't use when
+  # - Replace this: a job another component does better, and which one.
+  #
+  # ## Accessibility contract
+  # - **You supply:** Replace this: what the caller must pass, such as a label.
+  # @logical_path Data Display
+  class <%= class_name %>Preview < ViewComponent::Preview
+    include UIHelper
+
+    def default
+    end
+  end
+end
