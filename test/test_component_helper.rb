@@ -44,6 +44,14 @@ class TestComponentHelper < Minitest::Test
     refute_includes message, "modelrails_ui:add ghost_widget"
   end
 
+  def test_keeps_both_urls_beside_a_guess
+    message = error_for(:tags).message
+
+    assert_includes message, "Did you mean tabs?"
+    assert_includes message, Components::REQUEST_URL
+    assert_includes message, Components::GUIDE_URL
+  end
+
   def test_component_not_found_error_is_a_modelrails_ui_error
     assert_operator ModelrailsUi::ComponentNotFoundError, :<, ModelrailsUi::Error
   end

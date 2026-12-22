@@ -20,10 +20,12 @@ module ModelrailsUi
         "field" => "form_field",
         "field_separator" => "separator",
         "item" => "list_group",
+        "modal" => "dialog",
         "native_select" => "select",
         "number_field" => "number_input",
         "search_field" => "search_input",
-        "slider" => "range"
+        "slider" => "range",
+        "tag" => "badge"
       }.freeze
 
       # Stimulus controllers not colocated with the component template directory.
@@ -183,12 +185,14 @@ module ModelrailsUi
       # What to tell someone who asked for a name we do not ship.
       def self.hint(name)
         suggestion = suggest(name)
-        unless suggestion
-          return "Request it: #{REQUEST_URL}\nBuild it: #{GUIDE_URL}"
-        end
+        links = "Request it: #{REQUEST_URL}\nBuild it: #{GUIDE_URL}"
+        return links unless suggestion
 
-        lead = ALIASES.key?(name) ? "#{name} is called #{suggestion} here." : "Did you mean #{suggestion}?"
-        "#{lead} Run `rails g modelrails_ui:add #{suggestion}`."
+        add = "Run `rails g modelrails_ui:add #{suggestion}`."
+        return "#{name} is called #{suggestion} here. #{add}" if ALIASES.key?(name)
+
+        # A spelling guess can be wrong, so the links stay.
+        "Did you mean #{suggestion}? #{add}\nIf not:\n#{links}"
       end
 
       def self.primary_path(component)

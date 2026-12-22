@@ -21,6 +21,11 @@ class TestComponentAliases < Minitest::Test
     assert_equal "form_field", Components.suggest("field")
   end
 
+  def test_suggests_badge_and_dialog_for_tag_and_modal
+    assert_equal "badge", Components.suggest("tag")
+    assert_equal "dialog", Components.suggest("modal")
+  end
+
   def test_suggests_the_closest_name_for_a_typo
     assert_equal "button", Components.suggest("buton")
   end
@@ -45,6 +50,18 @@ class TestComponentAliases < Minitest::Test
 
   def test_add_asks_about_a_typo
     assert_includes add("buton"), "Did you mean button?"
+  end
+
+  def test_add_keeps_both_urls_beside_a_guess
+    output = add("tags")
+
+    assert_includes output, "Did you mean tabs?"
+    assert_includes output, Components::REQUEST_URL
+    assert_includes output, Components::GUIDE_URL
+  end
+
+  def test_add_trusts_an_alias_and_offers_no_urls
+    refute_includes add("field"), Components::REQUEST_URL
   end
 
   def test_add_points_an_unknown_name_at_the_request_form_and_the_guide
