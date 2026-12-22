@@ -29,6 +29,13 @@ class TestComponentAliases < Minitest::Test
     assert_nil Components.suggest("zzz")
   end
 
+  def test_the_urls_point_at_files_this_gem_ships_to_github
+    root = File.expand_path("..", __dir__)
+
+    assert_path_exists File.join(root, File.basename(Components::GUIDE_URL))
+    assert_path_exists File.join(root, ".github/ISSUE_TEMPLATE", Components::REQUEST_URL[/template=(.+)\z/, 1])
+  end
+
   def test_add_names_the_component_an_alias_stands_for
     output = add("field")
 

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `add`, `list` and `ui()` know other libraries' names for our components: `field` points you to `form_field`.
+- `CONTRIBUTING.md` says how to build a component, and a new issue form requests one.
+
+### Changed
+
+- An unknown component name now gets a suggestion, or links to request or build it. `add` no longer prints every supported name.
+- The `ui` helper that `install` writes now says what to do about an unknown name. It still raises `NameError`. `install` keeps an existing `app/helpers/ui_helper.rb`, so an installed app keeps its old one.
+
 ## [0.26.0] - 2026-11-20
 
 A security release. No component changes how it looks or behaves, but two

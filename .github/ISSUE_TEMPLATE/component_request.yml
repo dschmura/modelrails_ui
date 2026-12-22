@@ -1,0 +1,36 @@
+name: Component request
+description: Ask for a component we don't have yet
+title: "Component request: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        It may be here under another name. `bin/rails g modelrails_ui:list` shows every component and its other names.
+  - type: textarea
+    id: building
+    attributes:
+      label: What were you building?
+      description: The screen or task where you needed it.
+    validations:
+      required: true
+  - type: textarea
+    id: closest
+    attributes:
+      label: What is the closest component we have, and why does it fall short?
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: How should it work with a keyboard and a screen reader?
+      description: Write "not sure" if you don't know.
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: Links to other libraries
+      description: Examples of the component elsewhere.
+    validations:
+      required: false
