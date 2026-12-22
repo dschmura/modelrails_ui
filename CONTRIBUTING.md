@@ -51,7 +51,7 @@ Replace `<name>` with your component's snake_case name. `templates/` below means
 | `previews/ui/<name>_component_preview.rb` | The preview class, with its `@logical_path` section. |
 | `previews/ui/<name>_component_preview/<scenario>.html.erb` | One file for each scenario. A "Don't" scenario's name starts with `dont_`. |
 | `previews/pages/choosing/` | A row on the page for its section. Layout and Actions have no page. |
-| `COMPONENT_STATUS.md` | Its row. |
+| `COMPONENT_STATUS.md` | Its row. Also raise the component counts in the sentence under the table; `test/test_component_status_ledger.rb` checks it. |
 | `test/test_generator_components.rb` | Add the name to a list (`LATER` for a new one). |
 | `test/test_lookbook_logical_paths.rb` | Add the name and its section to `EXPECTED`. |
 | `CHANGELOG.md` | A line under "Unreleased". |
