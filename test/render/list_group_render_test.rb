@@ -227,7 +227,7 @@ class ListGroupRenderTest < ViewComponent::TestCase
   # This harness is deliberately Rails-less — `rails/generators` defines Rails
   # without `Rails.env` — so the production branch is unreachable unless Rails is
   # given an env for the duration. Without this the degrade half is unproven.
-  def with_production_rails_env
+  def with_production_rails_env # loads now, because loading it asks Rails.env for more than `production?`
     env = Object.new
     def env.production? = true
     Rails.define_singleton_method(:env) { env }
