@@ -2,8 +2,8 @@ pre-commit:
   parallel: true
   commands:
     appraisal:
-      glob: "{Gemfile,view_primitives.gemspec,lib/view_primitives/version.rb}"
-      run: bundle exec appraisal install && git add gemfiles/*.lock
+      glob: "{Gemfile,Appraisals,modelrails_ui.gemspec,lib/modelrails_ui/version.rb}"
+      run: bundle exec appraisal install && git add gemfiles/*.gemfile
     rubocop:
       glob: "*.rb"
       run: bundle exec rubocop --force-exclusion {staged_files}
