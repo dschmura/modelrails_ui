@@ -50,10 +50,12 @@ Omit `href:` to render a trigger button. Add any HTML content to the block — i
 | Enter or Space on the button | Opens the flyout, or closes it. Focus stays on the button |
 | Tab, with the flyout open | Goes into its links |
 | Escape | Closes it. Focus goes back to the button if it was in the panel. A dialog or `dropdown_menu` open on top closes first |
-| Mouse over the entry | Opens it. It closes shortly after the mouse leaves, unless the keyboard opened it |
+| Focus moving out of the entry | Closes it |
+| Mouse over the entry | Opens it. It closes shortly after the mouse leaves, unless the keyboard opened it, the keyboard is in the panel or a text field there has focus |
 | Mouse click on the button | Opens or closes it. The first click after a hover leaves it open |
 | Tap on the button | Opens or closes it |
 | Click or tap outside | Closes it |
+| Opening a dialog from the panel | Leaves it open behind the dialog, so focus can come back to it |
 
 ## API
 

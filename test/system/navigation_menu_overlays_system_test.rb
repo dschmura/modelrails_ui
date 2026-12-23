@@ -30,6 +30,12 @@ FlyoutScenario.add("dialog_inside") do |view|
   FlyoutScenario.flyout(view) { FlyoutScenario.dialog(view, FlyoutScenario.dialog_opener(view), "In the dialog") }
 end
 
+FlyoutScenario.add("dialog_outside") do |view|
+  flyout = FlyoutScenario.flyout(view) { FlyoutScenario.dialog_opener(view) }
+  close = view.tag.button("Close", type: "button", data: {action: "modal#close"})
+  FlyoutScenario.dialog(view, flyout, view.tag.p("In the dialog") + close)
+end
+
 FlyoutScenario.add("inside_a_dialog") do |view|
   flyout = FlyoutScenario.flyout(view) { view.tag.a("Widgets", href: "#widgets") }
   FlyoutScenario.dialog(view, FlyoutScenario.dialog_opener(view), flyout)
@@ -102,7 +108,61 @@ class NavigationMenuOverlaysSystemTest < BrowserTestCase
     assert_equal %w[false Products], [expanded, focused]
   end
 
+  def test_a_dialog_opened_with_the_keyboard_gives_focus_back_to_the_flyout
+    visit_scenario("navigation_menu_overlays/dialog_outside")
+    find_button("Products").execute_script("this.focus()")
+    %i[Enter Tab Enter].each { |key| press key }
+
+    assert_text "In the dialog"
+    press :Escape
+
+    assert_no_selector "dialog[open]", visible: :all
+    assert_equal ["true", "Open dialog"], [expanded, focused]
+  end
+
+  def test_a_dialog_opened_with_the_mouse_gives_focus_back_to_the_flyout
+    visit_scenario("navigation_menu_overlays/dialog_outside")
+    find_button("Products").hover
+    click_button "Open dialog"
+    find("p", text: "In the dialog").click
+    wait_out_the_close_delay
+    click_button "Close"
+
+    assert_no_selector "dialog[open]", visible: :all
+    wait_out_the_close_delay
+
+    assert_equal ["true", "Open dialog"], [expanded, focused]
+  end
+
+  def test_a_flyout_the_mouse_left_closes_when_an_unrelated_dialog_does
+    visit_scenario("navigation_menu_overlays/dialog_outside")
+    find_button("Products").hover
+    find("dialog", visible: :all).execute_script("this.showModal()")
+    find("p", text: "In the dialog").hover
+    wait_out_the_close_delay
+
+    assert_equal "true", expanded
+    find("dialog").execute_script("this.close()")
+
+    assert_selector "nav button[aria-expanded=false]", text: "Products"
+  end
+
+  # With reduced motion the dialog closes during the click, before the click reaches the document.
+  def test_the_click_that_closes_a_dialog_is_not_a_click_outside_the_flyout
+    page.driver.browser.page.command("Emulation.setEmulatedMedia", features: [{name: "prefers-reduced-motion", value: "reduce"}])
+    visit_scenario("navigation_menu_overlays/dialog_outside")
+    find_button("Products").execute_script("this.focus()")
+    %i[Enter Tab Enter].each { |key| press key }
+    click_button "Close"
+
+    assert_no_selector "dialog[open]", visible: :all
+    assert_equal ["true", "Open dialog"], [expanded, focused]
+  end
+
   private
+
+  # Longer than the delay before a flyout the mouse left closes.
+  def wait_out_the_close_delay = sleep(0.3)
 
   def expanded = find("nav > ul > li > div > button", visible: :all)["aria-expanded"]
 

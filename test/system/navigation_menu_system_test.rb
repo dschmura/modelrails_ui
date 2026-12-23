@@ -12,6 +12,17 @@ BrowserHarness.scenario("navigation_menu/basic", controllers: %w[navigation-menu
   menu + view.tag.button("elsewhere", type: "button", id: "outside")
 end
 
+# Links that keep the page, one of them scrolling it, and a field to type in.
+BrowserHarness.scenario("navigation_menu/same_page", controllers: %w[navigation-menu], modules: %w[overlays/top_layer]) do
+  view = ActionController::Base.new.view_context
+  menu = UI::NavigationMenuComponent.new.render_in(view) do |nav|
+    nav.with_item(label: "Products") do
+      view.tag.a("Here", href: "#here") + view.tag.a("Below", href: "#below") + view.tag.input(name: "search", aria: {label: "Search"})
+    end
+  end
+  menu + view.tag.h2("Below", id: "below", style: "margin: 2000px 0")
+end
+
 # The markup version 0.27.0 rendered.
 BrowserHarness.scenario("navigation_menu/older_component", controllers: %w[navigation-menu], modules: %w[overlays/top_layer]) do
   view = ActionController::Base.new.view_context
@@ -99,6 +110,27 @@ class NavigationMenuSystemTest < BrowserTestCase
     assert_equal "Products", focused
   end
 
+  def test_focus_leaving_the_item_closes_it
+    focus_on "Products"
+    press :Enter
+    press :Tab
+
+    assert_open "Products", "Widgets"
+    press :Tab
+
+    assert_closed "Products", "Widgets"
+    assert_equal "Company", focused
+  end
+
+  def test_a_click_on_text_in_the_panel_leaves_it_open
+    focus_on "Products"
+    press :Enter
+    find("p", text: "New this week").click
+    wait_out_the_close_delay
+
+    assert_open "Products", "Widgets"
+  end
+
   def test_hover_opens_and_leaving_closes
     trigger("Products").hover
 
@@ -163,6 +195,46 @@ class NavigationMenuSystemTest < BrowserTestCase
     wait_out_the_close_delay
 
     assert_open "Products", "Widgets"
+  end
+
+  def test_the_pointer_leaving_does_not_hide_the_focused_link
+    focus_on "Products"
+    trigger("Products").hover
+
+    assert_open "Products", "Widgets"
+    press :Tab
+    find("#outside").hover
+    wait_out_the_close_delay
+
+    assert_equal "Widgets", focused
+    assert_open "Products", "Widgets"
+  end
+
+  %w[Here Below].each do |link|
+    define_method(:"test_the_mouse_leaving_after_a_click_on_#{link}_closes_the_flyout_and_does_not_scroll") do
+      visit_scenario("navigation_menu/same_page")
+      trigger("Products").hover
+      click_link link
+      page.execute_script("window.scrollBy(0, 500)")
+      scrolled_to = page.evaluate_script("window.scrollY")
+      page.driver.browser.mouse.move(x: 1100, y: 850)
+
+      assert_closed "Products", link
+      assert_operator scrolled_to, :>=, 500
+      assert_equal scrolled_to, page.evaluate_script("window.scrollY")
+    end
+  end
+
+  def test_the_mouse_leaving_does_not_hide_a_field_being_typed_in
+    visit_scenario("navigation_menu/same_page")
+    trigger("Products").hover
+    find_field("search").click
+    press "wid"
+    page.driver.browser.mouse.move(x: 1100, y: 850)
+    wait_out_the_close_delay
+    press "g"
+
+    assert_field "search", with: "widg"
   end
 
   def test_a_tap_opens_and_the_next_tap_closes

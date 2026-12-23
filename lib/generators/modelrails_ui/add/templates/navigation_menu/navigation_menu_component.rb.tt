@@ -124,6 +124,7 @@ module UI
           data: {
             controller: "navigation-menu",
             action: "pointerenter->navigation-menu#open pointerleave->navigation-menu#scheduleClose " \
+                    "focusout->navigation-menu#closeOnFocusOut " \
                     "keydown.esc@document->navigation-menu#closeOnEscape " \
                     "click@document->navigation-menu#closeOnClickOutside"
           }) do
@@ -153,6 +154,8 @@ module UI
           class: NavigationMenuComponent::CONTENT,
           style: "position-anchor: --#{@panel_id}",
           hidden: true,
+          # A click on plain text in the panel keeps focus in it, so the panel stays open.
+          tabindex: "-1",
           data: { navigation_menu_target: "content" })
       end
 
