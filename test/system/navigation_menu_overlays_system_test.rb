@@ -125,14 +125,32 @@ class NavigationMenuOverlaysSystemTest < BrowserTestCase
     find_button("Products").hover
     click_button "Open dialog"
     find("p", text: "In the dialog").click
-    sleep 0.3 # longer than the delay before a flyout the mouse left closes
+    wait_out_the_close_delay
     click_button "Close"
 
     assert_no_selector "dialog[open]", visible: :all
+    wait_out_the_close_delay
+
     assert_equal ["true", "Open dialog"], [expanded, focused]
   end
 
+  def test_a_flyout_the_mouse_left_closes_when_an_unrelated_dialog_does
+    visit_scenario("navigation_menu_overlays/dialog_outside")
+    find_button("Products").hover
+    find("dialog", visible: :all).execute_script("this.showModal()")
+    find("p", text: "In the dialog").hover
+    wait_out_the_close_delay
+
+    assert_equal "true", expanded
+    find("dialog").execute_script("this.close()")
+
+    assert_selector "nav button[aria-expanded=false]", text: "Products"
+  end
+
   private
+
+  # Longer than the delay before a flyout the mouse left closes.
+  def wait_out_the_close_delay = sleep(0.3)
 
   def expanded = find("nav > ul > li > div > button", visible: :all)["aria-expanded"]
 
