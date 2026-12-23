@@ -48,7 +48,7 @@ Set `per_page: 0` to disable pagination and show all rows.
 
 ## Sorting
 
-Columns with `sortable: true` are clickable. Clicking the same column twice reverses the sort direction. Sorting is client-side only.
+Columns with `sortable: true` are clickable. Clicking the same column twice reverses the sort direction, and a third click returns the rows to their original order. Rows that tie on one column keep the order of the column sorted before it. Sorting is client-side only.
 
 ## API
 
