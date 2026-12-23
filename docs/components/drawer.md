@@ -16,7 +16,7 @@ Creates `app/components/ui/drawer_component.rb`.
 ## Usage
 
 ```erb
-<%= ui :drawer, title: "Share post" do |drawer| %>
+<%= ui :drawer, id: "share-post", title: "Share post" do |drawer| %>
   <% drawer.with_trigger { ui :button, "Share" } %>
 
   <p class="text-sm text-text-muted">Choose how you want to share this post.</p>
@@ -43,6 +43,11 @@ Clicking the overlay or pressing `Escape` closes the drawer. The drag handle is 
 |------|----------|-------------|
 | `trigger` | No | Element that opens the drawer on click |
 | `footer` | No | Action buttons at the bottom of the panel |
+
+## On a page that refreshes itself
+
+Give it a fixed `id:`, or a Turbo refresh closes it. See
+[Dialog](dialog.md#on-a-page-that-refreshes-itself), which behaves the same way.
 
 ## When to use
 
