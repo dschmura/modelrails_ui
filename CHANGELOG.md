@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `link`: an underlined text link that can open a new tab and say so to screen readers.
+- `link`: an underlined text link that can open a new tab, with an icon and hidden text that say so.
 - `metadata_list`: labels and values about one thing, in a real `<dl>`.
 - `stat`: a headline number, with how it changed written in words.
 - `meter`: an amount within a range, such as storage used.
