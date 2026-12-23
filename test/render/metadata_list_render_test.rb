@@ -110,6 +110,15 @@ class MetadataListRenderTest < ViewComponent::TestCase
     assert_no_selector "dl > div.flex"
   end
 
+  def test_the_aligned_layout_gives_every_label_the_same_width_on_a_wide_screen
+    render_list(layout: :aligned)
+
+    assert_selector "dl > div.grid", count: 2
+    page.all("dl > div").each do |pair|
+      assert_equal %w[grid-cols-1 sm:grid-cols-[8rem_minmax(0,1fr)]], pair[:class].split.grep(/grid-cols-/)
+    end
+  end
+
   # --- fails loud -----------------------------------------------------------
 
   def test_unknown_options_raise
