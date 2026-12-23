@@ -35,7 +35,7 @@ class TestLookbookLogicalPaths < Minitest::Test
     "dropdown_menu" => "Overlays", "context_menu" => "Overlays", "menubar" => "Overlays",
     "navbar" => "Navigation", "sidebar" => "Navigation", "breadcrumb" => "Navigation",
     "tabs" => "Navigation", "bottom_nav" => "Navigation", "mega_menu" => "Navigation",
-    "navigation_menu" => "Navigation", "footer" => "Navigation", "pagination" => "Navigation",
+    "navigation_menu" => "Navigation", "footer" => "Navigation",
     "link" => "Navigation",
     "alert" => "Feedback & Status", "banner" => "Feedback & Status", "badge" => "Feedback & Status",
     "progress" => "Feedback & Status", "spinner" => "Feedback & Status", "skeleton" => "Feedback & Status",
