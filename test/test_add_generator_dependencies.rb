@@ -97,6 +97,14 @@ class TestAddGeneratorDependencies < Minitest::Test
     end
   end
 
+  # Read from the templates, so a component that starts rendering another one can't be missed.
+  def test_every_component_a_template_uses_is_a_declared_dependency
+    used = Components.supported.flat_map { |name| siblings_used_by(name).map { |sibling| [name, sibling] } }
+
+    assert_includes used, %w[copy button]
+    assert_empty used.reject { |name, sibling| Components.expand([name]).include?(sibling) }
+  end
+
   def test_date_picker_brings_the_calendar_and_its_controller
     Dir.mktmpdir do |root|
       add_to_app(root, "date_picker")
@@ -125,5 +133,11 @@ class TestAddGeneratorDependencies < Minitest::Test
     FileUtils.mkdir_p(File.join(root, "app/javascript/controllers"))
     out, = capture_io { ModelrailsUi::Generators::AddGenerator.start(names, destination_root: root) }
     out
+  end
+
+  def siblings_used_by(name)
+    Dir.glob(File.join(Components::TEMPLATE_ROOT, name, "*.{tt,erb}")).flat_map { |file|
+      File.readlines(file).grep_v(/\A\s*#/).join.scan(/UI::([A-Za-z]+)Component\b/).flatten
+    }.map { |constant| Components.template_dir(constant.gsub(/([a-z])([A-Z])/, '\1_\2').downcase) }.uniq - [name]
   end
 end
