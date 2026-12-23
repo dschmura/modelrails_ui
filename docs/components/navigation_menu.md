@@ -49,6 +49,7 @@ Omit `href:` to render a trigger button. Add any HTML content to the block — i
 |---|---|
 | Enter or Space on the button | Opens the flyout, or closes it. Focus stays on the button |
 | Tab, with the flyout open | Goes into its links |
+| Escape | Closes it. Focus goes back to the button if it was in the panel |
 | Mouse over the entry | Opens it. It closes shortly after the mouse leaves, unless the keyboard opened it |
 | Mouse click on the button | Opens or closes it. The first click after a hover leaves it open |
 | Tap on the button | Opens or closes it |

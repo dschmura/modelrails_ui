@@ -83,6 +83,18 @@ class NavigationMenuSystemTest < BrowserTestCase
     assert_equal "Company", focused
   end
 
+  def test_escape_closes_and_returns_focus_to_the_trigger
+    focus_on "Products"
+    press :Enter
+    press :Tab
+
+    assert_equal "Widgets", focused
+    press :Escape
+
+    assert_closed "Products", "Widgets"
+    assert_equal "Products", focused
+  end
+
   def test_hover_opens_and_leaving_closes
     trigger("Products").hover
 
@@ -126,6 +138,17 @@ class NavigationMenuSystemTest < BrowserTestCase
     press :Enter
 
     assert_closed "Products", "Widgets"
+  end
+
+  def test_escape_closes_a_hovered_flyout_and_leaves_focus_alone
+    find("#outside").execute_script("this.focus()")
+    trigger("Products").hover
+
+    assert_open "Products", "Widgets"
+    press :Escape
+
+    assert_closed "Products", "Widgets"
+    assert_equal "elsewhere", focused
   end
 
   def test_the_pointer_passing_over_leaves_a_flyout_the_keyboard_opened

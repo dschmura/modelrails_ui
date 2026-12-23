@@ -124,6 +124,7 @@ module UI
           data: {
             controller: "navigation-menu",
             action: "pointerenter->navigation-menu#open pointerleave->navigation-menu#scheduleClose " \
+                    "keydown.esc@document->navigation-menu#closeOnEscape " \
                     "click@document->navigation-menu#closeOnClickOutside"
           }) do
           concat trigger_btn
