@@ -54,6 +54,20 @@ class MenuTurboSystemTest < BrowserTestCase
         assert_no_stimulus_errors
       end
     end
+
+    define_method(:"test_a_#{name}_the_host_keeps_open_through_a_refresh_can_be_closed") do
+      [-> { press(:Escape) }, -> { click_button "Elsewhere" }].product(guards).each do |close, guard|
+        visit_scenario("menu_turbo/#{name}/with_id#{guard}")
+        open_menu(name)
+        keep_only_the_panel
+        refresh_page
+
+        assert_open
+        close.call
+
+        assert_closed
+      end
+    end
   end
 
   private
@@ -66,5 +80,20 @@ class MenuTurboSystemTest < BrowserTestCase
   def assert_open
     assert_selector "[aria-haspopup][aria-expanded=true]"
     assert_selector "[role=menu]", text: "One"
+  end
+
+  def assert_closed
+    assert_selector "[aria-haspopup][aria-expanded=false]"
+    assert_no_selector "[role=menu]"
+  end
+
+  # A host's guard may keep the panel as it is, and nothing around it.
+  def keep_only_the_panel
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:before-morph-element", (event) => {
+        if (event.target.matches("[role=menu]")) event.preventDefault()
+      })
+      document.addEventListener("turbo:before-morph-attribute", (event) => event.stopImmediatePropagation(), true)
+    JS
   end
 end
