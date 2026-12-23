@@ -8,7 +8,7 @@ Wrapper that composes a label, any input component, an optional hint, and an err
 rails g modelrails_ui:add form_field
 ```
 
-Creates `app/components/ui/form_field_component.rb`.
+Creates `app/components/ui/form_field_component.rb` and installs `label`, unless you already have it.
 
 ## Usage
 
