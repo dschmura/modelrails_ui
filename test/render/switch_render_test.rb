@@ -57,20 +57,44 @@ class SwitchRenderTest < ViewComponent::TestCase
     assert_no_selector "input[checked]"
   end
 
-  # The clickable track <label for> must point at the input id — clicking the
-  # track toggles the control (association + click target).
-  def test_track_label_is_associated_with_the_input
-    render_inline(UI::SwitchComponent.new(id: "notify_switch"))
+  def test_one_label_wraps_the_input_the_track_and_the_text
+    render_inline(UI::SwitchComponent.new(name: "notifications", label: "Email notifications"))
 
-    assert_selector "input#notify_switch[type='checkbox']"
-    assert_selector "label[for='notify_switch']"
+    assert_equal ["Email notifications"], page.all("label").map(&:text)
+    assert_selector "label input[role='switch'] ~ span"
+    assert_no_selector "label[for]"
   end
 
-  # AAA 2.5.5 target size: the clickable track label carries a >=44px hit area.
-  def test_clickable_track_label_meets_44px_target
-    render_inline(UI::SwitchComponent.new(id: "notify_switch"))
+  def test_a_switch_without_label_text_renders_no_label
+    [nil, ""].each do |label|
+      render_inline(UI::SwitchComponent.new(name: "notifications", label: label, "aria-label": "Notifications"))
 
-    assert_selector "label.min-h-input.min-w-11"
+      assert_no_selector "label"
+      assert_selector "input[role='switch'][aria-label='Notifications']"
+    end
+  end
+
+  # AAA 2.5.5: the input is the target, so it is clickable with or without a label.
+  def test_the_input_is_a_44px_target
+    render_inline(UI::SwitchComponent.new(name: "notifications"))
+
+    assert_selector "input.min-h-input.min-w-11"
+  end
+
+  def test_the_callers_class_lands_on_the_outer_element
+    render_inline(UI::SwitchComponent.new(name: "notifications", label: "Email notifications", class: "mt-4"))
+
+    assert_selector "label.mt-4"
+
+    render_inline(UI::SwitchComponent.new(name: "notifications", class: "mt-4"))
+
+    assert_selector "div.mt-4"
+  end
+
+  def test_disabled_reaches_the_native_input
+    render_inline(UI::SwitchComponent.new(name: "notifications", label: "Email notifications", disabled: true))
+
+    assert_selector "input[role='switch'][disabled]"
   end
 
   def test_invalid_sets_aria_invalid_on_the_input
@@ -91,6 +115,38 @@ class SwitchRenderTest < ViewComponent::TestCase
     render_inline(UI::SwitchComponent.new(name: "notifications"))
 
     assert_selector "span.peer-aria-invalid\\:border-danger"
+  end
+
+  # Browser test tools treat an opacity of 0 as hidden, so a host's `check "Dark mode"` would find nothing.
+  def test_the_input_paints_nothing_but_still_counts_as_visible
+    render_inline(UI::SwitchComponent.new(name: "notifications"))
+    classes = page.find("input[role='switch']")[:class].split
+
+    assert_empty classes & %w[opacity-0 sr-only invisible hidden]
+    assert_empty %w(appearance-none border-0 bg-transparent bg-none shadow-none focus-visible:[outline:2px_solid_transparent]) - classes
+  end
+
+  # Forced colors repaints the track and thumb in one color, so each state names its own.
+  def test_the_track_names_a_system_color_for_on_and_for_disabled
+    track, = part_classes
+
+    assert_includes track, "forced-colors:peer-checked:bg-[Highlight]"
+    assert_includes track, "forced-colors:peer-disabled:border-[GrayText]"
+    assert_includes track, "forced-colors:peer-checked:peer-disabled:bg-[GrayText]"
+  end
+
+  def test_the_thumb_names_a_system_color_that_shows_on_each_track
+    _, thumb = part_classes
+
+    assert_includes thumb, "forced-colors:bg-[CanvasText]"
+    assert_includes thumb, "forced-colors:peer-checked:bg-[HighlightText]"
+  end
+
+  def test_a_disabled_thumb_names_a_system_color_that_shows_on_each_track
+    _, thumb = part_classes
+
+    assert_includes thumb, "forced-colors:peer-disabled:bg-[GrayText]"
+    assert_includes thumb, "forced-colors:peer-checked:peer-disabled:bg-[Canvas]"
   end
 
   def test_describedby_sets_aria_describedby_on_the_input
@@ -126,13 +182,14 @@ class SwitchRenderTest < ViewComponent::TestCase
   def test_id_falls_back_when_no_id_or_name_given
     render_inline(UI::SwitchComponent.new)
 
-    assert_selector "input[type='checkbox'][role='switch']"
-    assert_selector "label[for^='switch_']"
+    assert_selector "input[role='switch'][id^='switch_']"
   end
 
-  def test_renders_a_text_label_associated_with_the_input
-    render_inline(UI::SwitchComponent.new(id: "notify_switch", label: "Email notifications"))
+  private
 
-    assert_selector "label[for='notify_switch']", text: "Email notifications"
+  def part_classes
+    render_inline(UI::SwitchComponent.new(name: "notifications"))
+
+    page.all("input[role='switch'] ~ span").map { |part| part[:class].split }
   end
 end

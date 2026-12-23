@@ -101,21 +101,29 @@ class ChipGroupRenderTest < ViewComponent::TestCase
 
   # --- naming ---------------------------------------------------------------
 
-  def test_an_abbreviated_chip_announces_its_full_name
+  def test_an_abbreviated_chip_names_its_checkbox_and_keeps_its_short_text
     render_days
 
-    assert_selector "span[aria-label='Monday']", text: "Mon"
+    assert_selector "input[value='mon'][aria-label='Monday']", visible: :all
+    assert_selector "label[for='prefs_days_mon']", exact_text: "Mon"
+    assert_no_selector "span[aria-label]"
   end
 
-  # No aria_label means the visible text IS the name — an empty aria-label would
-  # strip the accessible name entirely.
   def test_a_chip_without_an_aria_label_emits_none
     render_inline(UI::ChipGroupComponent.new(
       name: "prefs[tags]", label: "Tags", items: [{value: "ruby", label: "Ruby"}]
     ))
 
-    assert_no_selector "span[aria-label]"
+    assert_no_selector "label [aria-label]", visible: :all
     assert_selector "span", text: "Ruby"
+  end
+
+  def test_a_blank_aria_label_emits_none
+    render_inline(UI::ChipGroupComponent.new(
+      name: "prefs[tags]", label: "Tags", items: [{value: "ruby", label: "Ruby", aria_label: ""}]
+    ))
+
+    assert_no_selector "label [aria-label]", visible: :all
   end
 
   # --- group contract -------------------------------------------------------

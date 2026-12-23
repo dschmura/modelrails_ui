@@ -63,7 +63,7 @@ says which.
 | 2.4.9 Link Purpose (Link Only) | Your app | Link text is content. modelrails_base's axe audit includes the one automated rule for it. |
 | 2.4.10 Section Headings | Your app | `card` takes the heading level from you rather than guessing. |
 | 2.4.12 Focus Not Obscured (Enhanced) | Not checked | Fixed and sticky components (`navbar`, `bottom_nav`, `speed_dial`, the toast region) can cover a focused control. Nothing tests for this yet. |
-| 2.4.13 Focus Appearance | **Checked** / Gap | `test/test_focus_indicator_contrast.rb` holds the `focus-ring` utility to a solid, offset outline of at least 2px that measures 3:1 or more against every surface in both themes (the lowest is 6.86:1). The gap: `data_table`'s search field, and the superseded `pagination` template, still draw focus with a box-shadow ring instead of `focus-ring`. |
+| 2.4.13 Focus Appearance | **Checked** / Gap | `test/test_focus_indicator_contrast.rb` holds the `focus-ring` utility to a solid, offset outline of at least 2px that measures 3:1 or more against every surface in both themes (the lowest is 6.86:1). The gap: `data_table`'s search field still draws focus with a box-shadow ring instead of `focus-ring`. |
 | 2.5.5 Target Size (Enhanced) | **Checked**, in part | `test/test_target_size.rb` pins 44px on the controls it names, and the 44px `min-h-input` token sizes the rest. modelrails_base's axe audit checks only the 24px AA figure. |
 | 2.5.6 Concurrent Input Mechanisms | Held | No component limits input to one modality. |
 | 3.1.3 Unusual Words | Your app | Content. |

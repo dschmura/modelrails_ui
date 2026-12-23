@@ -71,7 +71,6 @@ ledger is human judgment (Tier + Notes) only.
 | tabs | proven | Navigation band (Wave 7) exemplar: APG tabs (automatic activation) — role=tablist/tab/tabpanel, roving tabindex, ←/→/Home/End, aria-controls/labelledby, focusable panels; slots-only API. 0a render test; app 0b green + AAA CI (#250) |
 | navbar | proven | Navigation band (Wave 7): `<nav>` landmark (i18n label) + APG disclosure mobile menu (hamburger aria-expanded/controls + Escape + outside-click, target-based controller; added the missing menu panel); aria-current on active link. 0a render test; app 0b green + AAA CI (#251) |
 | breadcrumb | proven | Navigation band (Wave 7): `<nav aria-label>` landmark (i18n label) + ol/li; current page aria-current=page (not a link); decorative aria-hidden separators; focus-visible links. 0a render test; app 0b green + AAA CI (#252) |
-| pagination | proven | Navigation band (Wave 7): NOT a custom component — leans on Pagy 43 `@pagy.series_nav` (accessible: aria-label/aria-current/rel) + design-system CSS in the host app (`.pagy.series-nav`), AAA-proven on a real paginated view. The experimental `PaginationComponent` template is superseded (do not adopt). |
 | audio | proven | Media band (fail-loud `preload` guard; native `<audio>` controls). 0a + app 0b/AAA CI green (#259) |
 | video | proven | Media band (fail-loud track-`kind` guard; `<track>` captions; native controls). 0a + app 0b/AAA CI green (#259) |
 | gallery | proven | Media band (`<figure>`→focusable `<button>` trigger [2.1.1]; lightbox reuses the `modal` `<dialog>` via `EXTRA_STIMULUS` — focus-trap/escape/restore; caption off text-over-image → semantic surface; `alt` required when `lightbox:`). 0b asserts open/focus-in/Escape-restore. 0a + app 0b/AAA CI green (#259) |
@@ -112,7 +111,7 @@ ledger is human judgment (Tier + Notes) only.
 | meter | hardened | Amount in a range (2026-12-22): `role="meter"` named by its visible label; value always written out and clamped with the fill; system colors in forced colors mode. 0a; app 0b lands with adoption. |
 | sparkline | hardened | Inline SVG trend (2026-12-22): named image with a `label:`, hidden without one; empty, single, equal, negative and very large values draw without NaN. 0a; app 0b lands with adoption. |
 
-**Hardening program COMPLETE** — all 96 components are `proven` (0a + app 0b/AAA), `hardened` (gem 0a; `wysiwyg`/`toaster` are superseded in this host and adopt no app 0b), or `gem-0a-proven / app-0b-pending` (form_draft, form_builder, error_summary). No `experimental` components remain. (96 counts the `menubar_menu` sub-component row; the generator catalog itself is 95.)
+**Hardening program COMPLETE** — all 95 components are `proven` (0a + app 0b/AAA), `hardened` (gem 0a; `wysiwyg`/`toaster` are superseded in this host and adopt no app 0b), or `gem-0a-proven / app-0b-pending` (form_draft, form_builder, error_summary). No `experimental` components remain. (95 counts the `menubar_menu` sub-component row; the generator catalog itself is 94.)
 
 **Sibling templates to copy:** `alert` is the canonical Wave 1 reference. Copy its render test
 (`test/render/alert_render_test.rb`), template-backed preview, and — for 0b — its preview-host

@@ -32,6 +32,10 @@ module UI
     def inline
     end
 
+    # Every value starts at the same place, or under its label when the list is narrow.
+    def aligned
+    end
+
     # Three columns on a wide screen, one on a phone.
     def columns
     end

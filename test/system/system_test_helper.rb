@@ -215,4 +215,26 @@ class BrowserTestCase < Minitest::Test
 
     assert_empty violations, "axe violations in #{within}:\n  #{violations.join("\n  ")}"
   end
+
+  # What the browser's own accessibility tree calls each element with this role, in page order.
+  def accessible_names(role)
+    page.driver.browser.page.command("Accessibility.getFullAXTree").fetch("nodes")
+      .reject { |node| node["ignored"] }
+      .select { |node| node.dig("role", "value") == role }
+      .map { |node| node.dig("name", "value") }
+  end
+
+  # assert_axe_clean reads violations only. These rules must not end in "needs review" either.
+  def assert_axe_settled(*rules)
+    page.execute_script(BrowserHarness.axe_source) unless page.evaluate_script("typeof axe !== 'undefined'")
+    unsettled = page.evaluate_async_script(<<~JS, rules)
+      const [rules, done] = [arguments[0], arguments[1]];
+      axe.run(document.body, { runOnly: { type: "rule", values: rules } })
+         .then((r) => done(["violations", "incomplete"].flatMap((kind) =>
+           r[kind].map((v) => `${v.id} (${kind}): ${v.nodes.map((n) => n.html).join(", ")}`))))
+         .catch((e) => done(["axe failed to run: " + e.message]));
+    JS
+
+    assert_empty unsettled, "axe did not settle:\n  #{unsettled.join("\n  ")}"
+  end
 end

@@ -28,6 +28,12 @@ module ModelrailsUi
         "tag" => "badge"
       }.freeze
 
+      # Names we leave to another library, mapped to what to use.
+      USE_INSTEAD = {
+        "pagination" => "Use Pagy's `@pagy.series_nav`: " \
+          "https://github.com/dschmura/modelrails_ui/blob/main/docs/components/pagination.md"
+      }.freeze
+
       # Stimulus controllers not colocated with the component template directory.
       EXTRA_STIMULUS = {
         "drawer" => {source: "dialog/modal_controller.js", name: "modal"},
@@ -199,6 +205,8 @@ module ModelrailsUi
 
       # What to tell someone who asked for a name we do not ship.
       def self.hint(name)
+        return "We don't ship #{name}. #{USE_INSTEAD[name]}" if USE_INSTEAD.key?(name)
+
         suggestion = suggest(name)
         links = "Request it: #{REQUEST_URL}\nBuild it: #{GUIDE_URL}"
         return links unless suggestion

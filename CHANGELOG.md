@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-23
+
+Eight new components, and a way to build or request one that is missing. An app
+that upgrades keeps the components it has until it runs `modelrails_ui:add` again.
+
 ### Added
 
 - `link`: an underlined text link that can open a new tab, with an icon and hidden text that say so.
@@ -25,6 +30,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - An unknown component name now gets another name for it, a spelling guess with links to request or build it, or the links alone. `add` no longer prints every supported name.
 - The `ui` helper that `install` writes now says what to do about an unknown name. It still raises `NameError`. `install` keeps an existing `app/helpers/ui_helper.rb`, so an installed app keeps its old one.
+
+### Fixed
+
+- `switch` renders one label, not two. The label now wraps the switch and its text, and has no `for`. A switch without `label:` renders no `<label>`, so a `form_field` label or an `aria-label` is its only name. In forced colors, on and off no longer look the same: the thumb shows, and the track fills when on. Run `rails g modelrails_ui:add switch` again to get the fix. (#281)
+- `chip_group` puts `aria_label:` on the checkbox. It was on the visible text, where ARIA does not allow a name and a screen reader may ignore it. Run `rails g modelrails_ui:add chip_group` again to get the fix. (#280)
+
+### Removed
+
+- The `pagination` template and its preview, which our docs already said not to use. Use Pagy's `@pagy.series_nav`; `add pagination` now says so. A copy already in your app stays there and keeps working, but it draws focus with a ring that forced colors hides. (#270)
 
 ## [0.26.0] - 2026-11-20
 

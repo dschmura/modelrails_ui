@@ -110,6 +110,22 @@ class MetadataListRenderTest < ViewComponent::TestCase
     assert_no_selector "dl > div.flex"
   end
 
+  def test_the_aligned_layout_wraps_by_its_own_width_and_not_the_screens
+    render_list(layout: :aligned)
+
+    assert_selector "dl > div.flex.flex-wrap", count: 2
+    assert_selector "dl > div > dt.w-32.shrink-0 + dd.grow.basis-40", count: 2
+    page.all("dl > div, dl > div > *").each { |part| refute_match(/\b(sm|md|lg):/, part[:class]) }
+  end
+
+  def test_only_the_aligned_layout_sizes_its_labels_and_values
+    %i[stacked inline].each do |layout|
+      render_list(layout: layout)
+
+      assert_no_selector "dt.w-32, dd.basis-40"
+    end
+  end
+
   # --- fails loud -----------------------------------------------------------
 
   def test_unknown_options_raise
