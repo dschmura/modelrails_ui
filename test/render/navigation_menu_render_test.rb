@@ -45,16 +45,22 @@ class NavigationMenuRenderTest < ViewComponent::TestCase
   def test_flyout_trigger_is_a_button_with_focus_ring_and_aria_expanded
     render_basic
 
-    assert_selector "button.focus-ring[type='button'][aria-expanded='false'][aria-haspopup='true']",
-      text: "Products"
+    assert_selector "button.focus-ring[type='button'][aria-expanded='false']", text: "Products"
     assert_selector "button[data-navigation-menu-target='trigger']", text: "Products"
+  end
+
+  # `aria-haspopup` would announce a menu; the flyout is a group of links.
+  def test_flyout_trigger_does_not_promise_a_menu
+    render_basic
+
+    assert_no_selector "[aria-haspopup]", visible: :all
   end
 
   # Disclosure wiring: the trigger's aria-controls points at its id'd, hidden flyout panel.
   def test_trigger_aria_controls_points_at_its_hidden_flyout_panel
     render_basic
 
-    trigger = page.find("button[aria-haspopup='true']")
+    trigger = page.find("button[aria-controls]")
     panel_id = trigger["aria-controls"]
 
     refute_nil panel_id
@@ -82,7 +88,23 @@ class NavigationMenuRenderTest < ViewComponent::TestCase
   def test_chevron_is_decorative
     render_basic
 
-    assert_selector "button[aria-haspopup='true'] svg[aria-hidden='true']"
+    assert_selector "button[aria-controls] svg[aria-hidden='true']"
+  end
+
+  # Every spelling Rails accepts reaches the button once, beside the wiring that opens it.
+  {
+    "symbols" => {data: {testid: "x", action: "click->shop#track", navigation_menu_target: "mine", state: "open"}},
+    "strings" => {data: {"testid" => "x", "action" => "click->shop#track", "navigation-menu-target" => "mine", "state" => "open"}},
+    "flat attributes" => {"data-testid": "x", "data-action": "click->shop#track", "data-navigation-menu-target": "mine", "data-state": "open"}
+  }.each do |spelling, attrs|
+    define_method(:"test_a_callers_data_as_#{spelling}_adds_to_the_flyout_buttons_wiring") do
+      render_inline(UI::NavigationMenuComponent.new) { |nav| nav.with_item(label: "Shop", **attrs) { "Links" } }
+      button = page.find("button")
+
+      assert_equal ["x", "trigger", "closed"], [button["data-testid"], button["data-navigation-menu-target"], button["data-state"]]
+      assert_equal "click->navigation-menu#toggle click->shop#track", button["data-action"]
+      assert_equal 1, rendered_content[/<button[^>]*>/].scan("data-action=").size
+    end
   end
 
   # align: drives the list justification via a fail-loud enum.

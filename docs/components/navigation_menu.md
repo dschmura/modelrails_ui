@@ -49,10 +49,15 @@ Omit `href:` to render a trigger button. Add any HTML content to the block — i
 |---|---|
 | Enter or Space on the button | Opens the flyout, or closes it. Focus stays on the button |
 | Tab, with the flyout open | Goes into its links |
-| Mouse over the entry | Opens it. It closes shortly after the mouse leaves, unless the keyboard opened it |
+| Escape | Closes it. Focus goes back to the button if it was in the panel. A dialog or `dropdown_menu` open on top closes first |
+| Focus moving out of the entry | Closes it |
+| Mouse over the entry | Opens it. It closes shortly after the mouse leaves, unless the keyboard opened it, the keyboard is in the panel or a text field there has focus |
 | Mouse click on the button | Opens or closes it. The first click after a hover leaves it open |
 | Tap on the button | Opens or closes it |
 | Click or tap outside | Closes it |
+| Opening a dialog from the panel | Leaves it open behind the dialog, so focus can come back to it |
+
+Opening one flyout closes any other, except one behind an open dialog.
 
 ## API
 
@@ -69,7 +74,7 @@ Omit `href:` to render a trigger button. Add any HTML content to the block — i
 | `label` | String | required | Link or trigger text |
 | `href` | String | `nil` | Present → plain link; absent → trigger with flyout |
 | `active` | Boolean | `false` | Applies `aria-current="page"` styling |
-| `**html_attrs` | Hash | — | Forwarded to the `<a>` or `<button>` element |
+| `**html_attrs` | Hash | — | Forwarded to the `<a>` or `<button>` element. On a `<button>`, a `data:` adds to the wiring that opens the flyout and can't replace it |
 
 ## When to use
 
@@ -84,7 +89,8 @@ Omit `href:` to render a trigger button. Add any HTML content to the block — i
 
 - **Guarantees:** a **named** `<nav>` landmark (i18n default, override via `label:`);
   flyout triggers are real `<button>`s carrying `aria-expanded` (synced) +
-  `aria-controls` → their `id`'d panel; every flyout opens and closes [without a mouse](#opening-and-closing-a-flyout);
+  `aria-controls` → their `id`'d panel, and no `aria-haspopup`, which would announce a
+  menu; every flyout opens and closes [without a mouse](#opening-and-closing-a-flyout);
   the AAA offset
   `focus-ring` on every trigger, link and panel link; `aria-current="page"` on the
   active link; the chevron is decorative (`aria-hidden`).
