@@ -91,3 +91,5 @@ Once your pull request is merged, the component ships in the next tagged release
 1. Moves the `modelrails_ui` tag in its Gemfile to that release and runs `bundle install`.
 2. Runs `bin/rails g modelrails_ui:add <name>`.
 3. Commits the copied files. They belong to the app from then on.
+
+Changing a component that already ships? [docs/versioning.md](docs/versioning.md) says what counts as breaking. Say so in the changelog line, with what an app has to do.

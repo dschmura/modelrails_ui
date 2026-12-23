@@ -56,7 +56,8 @@ rails g modelrails_ui:install              # tokens + self-contained Application
 rails g modelrails_ui:add button input dialog   # copy components into app/components/ui
 ```
 
-Commit the generated files. To update later: bump the tag, re-run the generators, review the diff.
+Commit the generated files. To update later: raise the tag, run `add` again, review the diff.
+[docs/versioning.md](docs/versioning.md) has the steps, and says what counts as a breaking change.
 
 ## Usage
 
