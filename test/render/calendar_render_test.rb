@@ -108,6 +108,16 @@ class CalendarRenderTest < ViewComponent::TestCase
     assert_selector "button[aria-current='date']", text: JUNE.day.to_s
   end
 
+  def test_today_and_the_days_outside_the_month_are_marked_before_the_controller_runs
+    travel_to(JUNE_NOON) do
+      render_inline(UI::CalendarComponent.new(month: JUNE))
+    end
+
+    assert_selector "button[data-today='true']", count: 1, text: "15"
+    assert_selector "button[data-outside='true']", count: 12
+    assert_selector "button[data-outside='false']", count: 30
+  end
+
   # No selection + a month that is not the current month ⇒ no aria-current/aria-selected.
   def test_no_selection_no_today_means_no_marked_day
     render_default # June 2026, no selected:

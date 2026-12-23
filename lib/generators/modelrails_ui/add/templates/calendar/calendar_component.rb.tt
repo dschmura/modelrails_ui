@@ -19,11 +19,14 @@ module UI
     CELL_CLS   = "contents"
     DAY_BASE   = "h-11 w-11 rounded-md text-center text-sm transition-colors focus-ring"
     DAY_NORMAL = "hover:bg-surface-sunken hover:text-text-heading"
-    DAY_TODAY  = "font-semibold ring-1 ring-border"
-    # data-state and disabled, not classes per day: the controller moves dates between buttons.
+    # Every day carries all of these, switched by data attributes and disabled:
+    # the controller moves dates between buttons and updates only those.
+    DAY_TODAY  = "data-[today=true]:font-semibold data-[today=true]:ring-1 data-[today=true]:ring-border " \
+                 "data-[state=off]:data-[outside=false]:data-[today=true]:text-text-heading"
     DAY_SEL    = "data-[state=on]:bg-interactive data-[state=on]:text-text-on-interactive " \
                  "data-[state=on]:hover:bg-interactive-hover data-[state=on]:hover:text-text-on-interactive"
-    DAY_MUTED  = "text-text-muted"
+    DAY_MUTED  = "data-[state=off]:data-[outside=true]:text-text-muted " \
+                 "data-[state=off]:data-[outside=true]:hover:text-text-heading"
     DAY_DISABLED = "disabled:pointer-events-none disabled:opacity-30"
 
     CHEVRON_L = "m15 18-6-6 6-6"
@@ -146,19 +149,10 @@ module UI
       outside  = date.month != @month.month
       is_today = date == Date.today
 
-      classes = cn(DAY_BASE,
-        DAY_NORMAL,
-        DAY_SEL,
-        DAY_DISABLED,
-        is_today ? DAY_TODAY : nil,
-        # Heading text on the selected fill fails dark-mode contrast.
-        (is_today && !outside) ? "data-[state=off]:text-text-heading" : nil,
-        outside  ? DAY_MUTED : nil)
-
       content_tag(:button,
         date.day.to_s,
         type: "button",
-        class: classes,
+        class: cn(DAY_BASE, DAY_NORMAL, DAY_TODAY, DAY_SEL, DAY_MUTED, DAY_DISABLED),
         # Full localized date is the button's accessible name; the bare day
         # number is not enough out of column/row context.
         "aria-label": I18n.t("modelrails_ui.calendar.day",
@@ -171,7 +165,13 @@ module UI
         # reachable only via the controller's arrow-key handlers.
         tabindex: (date == roving_day ? "0" : "-1"),
         disabled: !allowed?(date),
-        data: { state: selected ? "on" : "off", action: keyboard_actions, calendar_date_param: date.iso8601 })
+        data: {
+          state: selected ? "on" : "off",
+          today: is_today.to_s,
+          outside: outside.to_s,
+          action: keyboard_actions,
+          calendar_date_param: date.iso8601
+        })
     end
 
     # Arrow/Home/End/PageUp/PageDown move focus across the grid; click/Enter/Space

@@ -8,6 +8,7 @@ load_component "calendar", "calendar_component.rb.tt"
   "monday" => {weekday_start: :monday},
   "selected" => {selected: Date.new(2026, 3, 10)},
   "bounded" => {selected: Date.new(2026, 3, 10), min: Date.new(2026, 3, 5), max: Date.new(2026, 4, 9)},
+  "today" => {month: Date.today.beginning_of_month},
   "named" => {name: "booking[date]"}
 }.each do |name, options|
   BrowserHarness.scenario("calendar/#{name}", controllers: %w[calendar]) do
@@ -34,15 +35,20 @@ class CalendarSystemTest < BrowserTestCase
 
   def focus_day(iso) = page.execute_script("document.querySelector(arguments[0]).focus()", "button[data-calendar-date-param='#{iso}']")
 
-  # No stylesheet here, so read which days a fill class applies to, not a computed colour.
-  def filled_days
-    page.evaluate_script(<<~JS)
+  # No stylesheet here, so read which days a utility applies to, not a computed style.
+  def days_styled(utility)
+    page.evaluate_script(<<~JS, utility)
       Array.from(document.querySelectorAll("button[data-calendar-date-param]"))
-        .filter((day) => day.classList.contains("bg-interactive") ||
-          (day.classList.contains("data-[state=on]:bg-interactive") && day.dataset.state === "on"))
+        .filter((day) => Array.from(day.classList).some((token) => {
+          const conditions = Array.from(token.matchAll(/data-\\[(\\w+)=(\\w+)\\]:/g))
+          return token.replace(/data-\\[\\w+=\\w+\\]:/g, "") === arguments[0] &&
+            conditions.every(([, name, value]) => day.dataset[name] === value)
+        }))
         .map((day) => day.dataset.calendarDateParam)
     JS
   end
+
+  def filled_days = days_styled("bg-interactive")
 
   def days_under_the_wrong_weekday
     page.evaluate_script(<<~JS)
@@ -110,6 +116,30 @@ class CalendarSystemTest < BrowserTestCase
 
     assert_equal ["2026-03-20"], filled_days
     assert_equal ["2026-03-20"], dates("button[aria-pressed=true]")
+  end
+
+  def test_todays_outline_and_weight_follow_the_date_through_paging
+    visit_scenario("calendar/today")
+    today = [Date.today.iso8601]
+
+    assert_equal [today] * 2, [days_styled("ring-1"), days_styled("font-semibold")]
+
+    2.times { turn_to("Next month") }
+
+    assert_empty days_styled("ring-1") + days_styled("font-semibold")
+
+    2.times { turn_to("Previous month") }
+
+    assert_equal [today] * 2, [days_styled("ring-1"), days_styled("font-semibold")]
+  end
+
+  def test_the_muted_colour_follows_the_days_outside_the_month
+    visit_scenario("calendar/sunday")
+    turn_to("Next month")
+    muted = days_styled("text-text-muted")
+
+    assert_equal 12, muted.length
+    assert_empty muted.select { |date| date.start_with?("2026-04") }
   end
 
   def test_the_days_allowed_follow_the_dates_through_paging
