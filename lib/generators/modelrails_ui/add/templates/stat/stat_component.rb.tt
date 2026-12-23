@@ -5,6 +5,8 @@ module UI
   # Usage, options and the accessibility contract: docs/components/stat.md in the
   # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
   class StatComponent < ApplicationComponent
+    include BlockValue
+
     LABEL = "text-sm font-medium text-text-muted"
     VALUE = "text-3xl font-semibold tabular-nums text-text-heading"
     DELTA = "inline-flex items-center gap-1 text-sm font-medium"
@@ -22,8 +24,14 @@ module UI
       flat: "M5 12h14"
     }.freeze
 
+    # A check in a circle and a warning triangle, so good and bad differ by shape too.
+    SENTIMENT_ICONS = {
+      positive: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM8 12l3 3 5-6",
+      negative: "M12 3 2 21h20L12 3ZM12 10v5M12 18v.01"
+    }.freeze
+
     # direction: nil, :up, :down or :flat; written before the delta as a word
-    # sentiment: :neutral, :positive or :negative; the delta's color, whatever its direction
+    # sentiment: :neutral, :positive or :negative; colors the delta and adds an icon and a hidden word
     def initialize(label:, delta: nil, direction: nil, sentiment: :neutral, hint: nil, **html_attrs)
       raise ArgumentError, "UI::StatComponent label: can't be blank" if label.blank?
 
@@ -33,21 +41,14 @@ module UI
       @sentiment = sentiment.respond_to?(:to_sym) ? sentiment.to_sym : sentiment
       check_options
       @hint = hint
-      @extra_class = html_attrs.delete(:class)
-      @html_attrs = html_attrs
-    end
-
-    # Rails drops a block's value unless it is a string, so `{ 42 }` would count as no value.
-    def render_in(view_context, &block)
-      return super unless block
-
-      super(view_context) { |*args| block.call(*args).then { |value| value.is_a?(Numeric) ? value.to_s : value } }
+      @html_attrs = html_attrs.symbolize_keys
+      @extra_class = @html_attrs.delete(:class)
     end
 
     def call
       raise ArgumentError, "UI::StatComponent needs a value: pass it as a block" if content.blank?
 
-      content_tag(:div, class: cn("space-y-1", @extra_class), **@html_attrs) do
+      content_tag(:div, **merge_html_attrs({ class: cn("space-y-1", @extra_class) }, @html_attrs)) do
         concat content_tag(:p, @label, class: LABEL, data: { slot: "stat-label" })
         concat content_tag(:div, content, class: VALUE, data: { slot: "stat-value" })
         concat delta_line if @delta.present?
@@ -68,8 +69,8 @@ module UI
     end
 
     def delta_line
-      content_tag(:p, safe_join([ arrow, delta_text ].compact),
-        class: cn(DELTA, SENTIMENTS.fetch(@sentiment)), data: { slot: "stat-delta" })
+      parts = [ arrow, delta_text, sentiment_icon, sentiment_text ].compact
+      content_tag(:p, safe_join(parts), class: cn(DELTA, SENTIMENTS.fetch(@sentiment)), data: { slot: "stat-delta" })
     end
 
     def delta_text
@@ -81,13 +82,27 @@ module UI
       end
     end
 
-    def arrow
-      return unless @direction
+    def sentiment_text
+      word = case @sentiment
+      when :positive then I18n.t("modelrails_ui.stat.good", default: "good")
+      when :negative then I18n.t("modelrails_ui.stat.bad", default: "bad")
+      end
+      content_tag(:span, " #{word}", class: "sr-only") if word
+    end
 
+    def arrow
+      icon(ARROWS.fetch(@direction)) if @direction
+    end
+
+    def sentiment_icon
+      icon(SENTIMENT_ICONS.fetch(@sentiment), data: { slot: "stat-sentiment" }) if SENTIMENT_ICONS.key?(@sentiment)
+    end
+
+    def icon(path, **attrs)
       content_tag(:svg,
-        content_tag(:path, nil, d: ARROWS.fetch(@direction), "stroke-linecap": "round", "stroke-linejoin": "round"),
+        content_tag(:path, nil, d: path, "stroke-linecap": "round", "stroke-linejoin": "round"),
         class: "size-4 shrink-0", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
-        "stroke-width": "2", "aria-hidden": "true")
+        "stroke-width": "2", "aria-hidden": "true", **attrs)
     end
   end
 end

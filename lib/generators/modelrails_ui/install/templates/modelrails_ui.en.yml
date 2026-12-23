@@ -96,6 +96,9 @@ en:
       up: "Up %{delta}"
       down: "Down %{delta}"
       flat: "Flat, %{delta}"
+      # Read out after the delta, in place of its color and icon.
+      good: "good"
+      bad: "bad"
     stepper:
       progress: "Progress"
       completed: "Completed"
