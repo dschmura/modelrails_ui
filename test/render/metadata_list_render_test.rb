@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "render_test_helper"
+load_component "metadata_list", "block_value.rb.tt"
 load_component "metadata_list", "metadata_list_component.rb.tt"
 
 class MetadataListRenderTest < ViewComponent::TestCase
@@ -45,6 +46,46 @@ class MetadataListRenderTest < ViewComponent::TestCase
     end
 
     assert_selector "dd", exact_text: "0"
+  end
+
+  def test_any_other_value_shows_as_text
+    {Date.new(2026, 3, 4) => "2026-03-04", :active => "active", true => "true", false => "false", 2.5 => "2.5"}.each do |value, text|
+      render_inline(UI::MetadataListComponent.new) { |list| list.with_item(label: "Fact") { value } }
+
+      assert_selector "dd", exact_text: text
+    end
+  end
+
+  def test_an_erb_block_that_writes_nothing_is_empty
+    [
+      "<% [].each do |name| %><%= name %><% end %>",
+      "<% {}.each do |name, _| %><%= name %><% end %>",
+      "<% if false %>Robin<% end %>",
+      "<%= nil %>",
+      "\n  \n"
+    ].each do |body|
+      assert_equal "—None", erb_value(body), body
+    end
+  end
+
+  def test_an_erb_block_shows_only_what_it_wrote
+    {
+      "<% %w[a b].each do |name| %><%= name %><% end %>" => "ab",
+      "<% if true %>Robin<% end %>" => "Robin",
+      "Robin<% 3.times { } %>" => "Robin",
+      "<%= 0 %>" => "0"
+    }.each { |body, text| assert_equal text, erb_value(body), body }
+  end
+
+  def test_values_and_labels_are_escaped_and_safe_html_survives
+    render_inline(UI::MetadataListComponent.new) do |list|
+      list.with_item(label: "<i>Owner</i>") { "<b>Robin</b>" }
+      list.with_item(label: "Site") { "<em>example</em>".html_safe }
+    end
+
+    assert_no_selector "dt i, dd b"
+    assert_selector "dd", exact_text: "<b>Robin</b>"
+    assert_selector "dd > em", exact_text: "example"
   end
 
   # --- layout ---------------------------------------------------------------
@@ -93,11 +134,33 @@ class MetadataListRenderTest < ViewComponent::TestCase
     assert_match(/label:/, error.message)
   end
 
+  def test_an_item_takes_the_keywords_rails_82_passes
+    item = UI::MetadataListComponent::ItemComponent.new(label: "Seats")
+
+    assert_includes item.render_in(vc_test_controller.view_context, locals: {}) { 3 }, ">3</dd>"
+  end
+
+  def test_string_keys_merge_like_symbols
+    render_inline(UI::MetadataListComponent.new("class" => "mt-4")) do |list|
+      list.with_item(:label => "Owner", "class" => "border-t") { "Robin" }
+    end
+
+    assert_selector "dl.mt-4.grid > div.border-t.space-y-1"
+  end
+
   def test_merges_caller_classes_and_attributes
     render_inline(UI::MetadataListComponent.new(class: "mt-4", id: "facts")) do |list|
       list.with_item(label: "Owner", class: "border-t", data: {role: "owner"}) { "Robin" }
     end
 
     assert_selector "dl#facts.mt-4.grid > div.border-t[data-role='owner']"
+  end
+
+  private
+
+  # The text of the one <dd>, with `body` compiled as a real ERB template.
+  def erb_value(body)
+    template = "<%= render(UI::MetadataListComponent.new) do |list| %><% list.with_item(label: 'Fact') do %>#{body}<% end %><% end %>"
+    Nokogiri::HTML5.fragment(vc_test_controller.view_context.render(inline: template)).at_css("dd").text
   end
 end

@@ -79,10 +79,14 @@ module ModelrailsUi
       # invariant.
       MODAL_CHROME = {source: "dialog/modal_chrome.rb.tt", dest: "app/components/ui/modal_chrome.rb"}.freeze
 
+      BLOCK_VALUE = {source: "metadata_list/block_value.rb.tt", dest: "app/components/ui/block_value.rb"}.freeze
+
       SHARED_RB = {
         "dialog" => [MODAL_CHROME],
         "sheet" => [MODAL_CHROME],
-        "drawer" => [MODAL_CHROME]
+        "drawer" => [MODAL_CHROME],
+        "metadata_list" => [BLOCK_VALUE],
+        "stat" => [BLOCK_VALUE]
       }.freeze
 
       # Post-install instructions for components that require external dependencies.

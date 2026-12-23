@@ -28,17 +28,20 @@ module UI
       raise ArgumentError, "UI::MetadataListComponent columns: must be one of #{COLUMNS.keys.inspect}" unless COLUMNS.key?(@columns)
       raise ArgumentError, "UI::MetadataListComponent layout: must be one of #{LAYOUTS.keys.inspect}" unless LAYOUTS.key?(@layout)
 
-      @extra_class = html_attrs.delete(:class)
-      @html_attrs = html_attrs
+      @html_attrs = html_attrs.symbolize_keys
+      @extra_class = @html_attrs.delete(:class)
     end
 
     def call
       raise ArgumentError, "UI::MetadataListComponent needs at least one item" unless items?
 
-      content_tag(:dl, safe_join(items), class: cn(BASE, COLUMNS.fetch(@columns), @extra_class), **@html_attrs)
+      content_tag(:dl, safe_join(items),
+        **merge_html_attrs({ class: cn(BASE, COLUMNS.fetch(@columns), @extra_class) }, @html_attrs))
     end
 
     class ItemComponent < ApplicationComponent
+      include BlockValue
+
       TERM = "font-medium text-text-muted"
       VALUE = "min-w-0 break-words text-text-heading"
 
@@ -47,19 +50,12 @@ module UI
 
         @label = label
         @layout = layout
-        @extra_class = html_attrs.delete(:class)
-        @html_attrs = html_attrs
-      end
-
-      # Rails drops a block's value unless it is a string, which would show a count of 0 as "None".
-      def render_in(view_context, &block)
-        return super unless block
-
-        super(view_context) { |*args| block.call(*args).then { |value| value.is_a?(Numeric) ? value.to_s : value } }
+        @html_attrs = html_attrs.symbolize_keys
+        @extra_class = @html_attrs.delete(:class)
       end
 
       def call
-        content_tag(:div, class: cn(LAYOUTS.fetch(@layout), @extra_class), **@html_attrs) do
+        content_tag(:div, **merge_html_attrs({ class: cn(LAYOUTS.fetch(@layout), @extra_class) }, @html_attrs)) do
           safe_join([
             content_tag(:dt, @label, class: TERM),
             content_tag(:dd, content.presence || none, class: VALUE)
