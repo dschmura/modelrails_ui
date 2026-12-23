@@ -8,6 +8,8 @@ load_component "calendar", "calendar_component.rb.tt"
   "monday" => {weekday_start: :monday},
   "selected" => {selected: Date.new(2026, 3, 10)},
   "bounded" => {selected: Date.new(2026, 3, 10), min: Date.new(2026, 3, 5), max: Date.new(2026, 4, 9)},
+  "selected_too_early" => {selected: Date.new(2026, 3, 2), min: Date.new(2026, 3, 5)},
+  "spill_over" => {min: Date.new(2026, 4, 2), max: Date.new(2026, 4, 3)},
   "today" => {month: Date.today.beginning_of_month},
   "named" => {name: "booking[date]"}
 }.each do |name, options|
@@ -184,6 +186,47 @@ class CalendarSystemTest < BrowserTestCase
     assert_equal ["2026-04-02"], tab_stops
   end
 
+  def test_a_selected_day_that_is_not_allowed_leaves_the_tab_stop_to_one_that_is
+    visit_scenario("calendar/selected_too_early")
+
+    assert_equal ["2026-03-05"], tab_stops
+  end
+
+  def test_the_tab_stop_goes_outside_the_month_when_only_those_days_are_allowed
+    visit_scenario("calendar/spill_over")
+
+    assert_equal "March 2026", month
+    assert_equal ["2026-04-02"], tab_stops
+  end
+
+  # A screen reader or a script can press a button without moving focus to it.
+  def test_focus_moves_to_an_allowed_day_when_its_own_is_disabled
+    visit_scenario("calendar/bounded")
+    focus_day("2026-03-05")
+    press_without_focus("Next month")
+    press_without_focus("Previous month")
+
+    assert_equal "2026-03-05", focused_day
+
+    focus_day("2026-03-20")
+    press_without_focus("Next month")
+
+    assert_equal ["2026-04-01"], [focused_day] | tab_stops
+  end
+
+  def test_focus_moves_to_the_button_that_leads_back_when_no_day_is_allowed
+    visit_scenario("calendar/bounded")
+    focus_day("2026-03-10")
+    2.times { press_without_focus("Next month") }
+
+    assert_equal "Previous month", focused_name
+    2.times { press_without_focus("Previous month") }
+    focus_day("2026-03-10")
+    2.times { press_without_focus("Previous month") }
+
+    assert_equal "Next month", focused_name
+  end
+
   def test_arrows_stay_put_at_the_edge_of_the_range
     visit_scenario("calendar/bounded")
     focus_day("2026-03-05")
@@ -274,4 +317,12 @@ class CalendarSystemTest < BrowserTestCase
     assert_axe_clean
     assert_no_stimulus_errors
   end
+
+  private
+
+  def press_without_focus(label)
+    page.execute_script("document.querySelector(arguments[0]).click()", "button[aria-label='#{label}']")
+  end
+
+  def focused_name = page.evaluate_script("document.activeElement.getAttribute('aria-label')")
 end
