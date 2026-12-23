@@ -16,7 +16,7 @@ Creates `app/components/ui/sheet_component.rb`.
 ## Usage
 
 ```erb
-<%= ui :sheet, title: "Cart", side: :right do |sheet| %>
+<%= ui :sheet, id: "cart", title: "Cart", side: :right do |sheet| %>
   <% sheet.with_trigger { ui :button, "Open cart" } %>
 
   <p>Your cart is empty.</p>
@@ -60,6 +60,11 @@ Clicking the backdrop or pressing `Escape` closes the sheet.
 |------|----------|-------------|
 | `trigger` | No | Element that opens the sheet on click |
 | `footer` | No | Action buttons at the bottom of the panel |
+
+## On a page that refreshes itself
+
+Give it a fixed `id:`, or a Turbo refresh closes it. See
+[Dialog](dialog.md#on-a-page-that-refreshes-itself), which behaves the same way.
 
 ## When to use
 
