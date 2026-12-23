@@ -80,6 +80,7 @@ adoption is zero-churn (this is how modelrails_base adopts it):
 - **Buttons:** use the component for new code; existing `.btn-*` CSS keeps working.
 
 `rails g modelrails_ui:list` shows available + installed components.
+Missing one? [CONTRIBUTING.md](CONTRIBUTING.md) says how to request or build it.
 
 ## Living documentation (Lookbook)
 
