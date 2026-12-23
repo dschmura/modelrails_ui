@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `docs/versioning.md` says what counts as a breaking change, what each kind of release may contain, and how to update a component you have copied.
 
+### Changed
+
+- The examples in `docs/customization.md` match the components and tokens as they are now.
+
 ## [0.27.0] - 2026-12-23
 
 Eight new components, and a way to build or request one that is missing. An app
