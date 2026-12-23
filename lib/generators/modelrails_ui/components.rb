@@ -167,6 +167,7 @@ module ModelrailsUi
       DEPENDENCIES = {
         "form_builder" => %w[form_field input textarea file_input select label error_summary],
         "copy" => %w[button input],
+        "date_picker" => %w[calendar],
         "table" => %w[scroll_area]
       }.freeze
 
