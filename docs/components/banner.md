@@ -79,8 +79,10 @@ Signal variants use the tinted-surface treatment (`bg-<signal>-surface` +
 ## Dismiss behavior
 
 When `dismissible:`, the banner root carries `data-controller="banner"` and the
-trailing close button fires `banner#dismiss`, which removes the strip (immediate,
-so it behaves under prefers-reduced-motion). The controller ships co-located
+trailing close button fires `banner#dismiss`, which hides the strip (immediate,
+so it behaves under prefers-reduced-motion). It stays hidden when Turbo refreshes the
+page, until the server sends a different message. Any change to its text counts, so a
+countdown or a "5 minutes ago" inside it shows it again. The controller ships co-located
 (`banner_controller.js`) and is auto-registered by the generator. Persistence
 across page loads (a stable id + storage policy) is the host app's call — extend
 the controller if you need it.
