@@ -7,6 +7,7 @@ load_component "form_builder", "form_builder.rb.tt"
 
 class TimedEvent
   include ActiveModel::Model
+
   attr_accessor :starts_at
 end
 
