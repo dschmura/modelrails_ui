@@ -14,8 +14,8 @@ module UI
   #   `breadcrumb`.
   #
   # ## Accessibility contract
-  # - **Guarantees:** always underlined; `focus-ring`; `external:` tells screen readers
-  #   about the new tab.
+  # - **Guarantees:** always underlined; `focus-ring`; `external:` shows an icon and
+  #   tells screen readers about the new tab.
   # - **You supply:** text that makes sense read on its own, and a 44px box for a link
   #   that stands alone.
   #
@@ -31,7 +31,8 @@ module UI
     def default
     end
 
-    # Opens a new tab. Screen readers hear "(opens in a new tab)".
+    # Opens a new tab. An icon shows it, and screen readers hear
+    # "(opens in a new tab)".
     def external
     end
 

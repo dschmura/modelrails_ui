@@ -13,10 +13,9 @@ module UI
   # - The number is part of a known total. Use `meter`.
   #
   # ## Accessibility contract
-  # - **Guarantees:** the direction is a visible word, not only an arrow or a color; no
-  #   heading element.
-  # - **You supply:** a label that makes sense on its own, and words for good or bad
-  #   news when that matters.
+  # - **Guarantees:** the direction is a visible word, not only an arrow; good and bad
+  #   differ by icon and hidden word, not only color; no heading element.
+  # - **You supply:** a label that makes sense on its own.
   #
   # ## Related
   # `metadata_list` · `meter` · `sparkline`
@@ -30,7 +29,7 @@ module UI
     def default
     end
 
-    # A change, in words, with an arrow and a color.
+    # A change, in words, with icons and a color. Screen readers hear "Up 12% good".
     def with_change
     end
 
@@ -46,11 +45,11 @@ module UI
 
     # @!group Reference
 
-    # ## Don't — bad news in color only
+    # ## Don't — a sign and a direction
     #
-    # Red is the only sign that this is bad news. Say it in the `hint:` too.
-    # @label Don't · bad news in color only
-    def dont_color_only
+    # This reads "Down -12%", which says it twice. Pass the size of the change only.
+    # @label Don't · a sign and a direction
+    def dont_sign_and_direction
     end
 
     # @!endgroup
