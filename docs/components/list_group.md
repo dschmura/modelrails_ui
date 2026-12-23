@@ -96,6 +96,12 @@ An **active** link row does not highlight either: it already carries the solid
 light theme. That empty cell in the hover map is deliberate — see
 `ListGroupItemComponent::HOVER`.
 
+## Rounded corners
+
+The first and last rows take the group's own corners, also when you pass a different
+`rounded-*`. The group clips nothing, so a focused row shows its whole outline. A row
+that holds something reaching its edge, such as a picture, has to round that itself.
+
 ## API — ListGroupComponent
 
 | Option | Type | Default | Description |
