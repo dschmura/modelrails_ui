@@ -255,6 +255,13 @@ class CalendarRenderTest < ViewComponent::TestCase
 
   # --- What the controller redraws the grid from ------------------------------
 
+  def test_the_tab_stop_goes_outside_the_month_when_only_those_days_are_allowed
+    render_default(min: Date.new(2026, 7, 2), max: Date.new(2026, 7, 3))
+
+    assert_selector "button[tabindex='0']", count: 1
+    assert_selector "button[tabindex='0'][data-calendar-date-param='2026-07-02']"
+  end
+
   def test_the_root_carries_the_selection_the_bounds_and_the_week_start
     render_default(selected: JUNE, min: JUNE - 5, max: JUNE + 5, weekday_start: :monday)
 
