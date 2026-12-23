@@ -91,6 +91,7 @@ FormField works with any input component:
   component already.
 - The control renders its own `<label>`, as `checkbox` and `radio_group` do — a
   second label names the control twice.
+- Several fields share one name, such as an address — use `fieldset`.
 
 ## Accessibility contract
 
