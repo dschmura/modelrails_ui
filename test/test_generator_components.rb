@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "tmpdir"
+require "fileutils"
+require "rails/generators"
+require_relative "../lib/generators/modelrails_ui/add/add_generator"
 
 class TestGeneratorComponents < Minitest::Test
   PHASE1 = %w[button alert accordion].freeze
@@ -213,11 +217,22 @@ class TestGeneratorComponents < Minitest::Test
       "menubar should include menubar_controller.js"
   end
 
-  def test_menubar_menu_reuses_menu_controller
-    cfg = ModelrailsUi::Generators::Components::EXTRA_STIMULUS["menubar_menu"]
+  def test_adding_the_menubar_brings_the_menu_controller_its_menus_run_on
+    Dir.mktmpdir do |root|
+      FileUtils.mkdir_p(File.join(root, "app/javascript/controllers"))
+      capture_io { ModelrailsUi::Generators::AddGenerator.start(%w[menubar], destination_root: root) }
 
-    assert_equal({source: "dropdown_menu/menu_controller.js", name: "menu"}, cfg)
-    assert_path_exists File.join(TEMPLATE_ROOT, "dropdown_menu", "menu_controller.js")
+      assert_path_exists File.join(root, "app/javascript/controllers/menu_controller.js")
+    end
+  end
+
+  # Only a template directory can be added, so an entry under any other name does nothing.
+  def test_every_shared_file_entry_names_a_component_that_can_be_added
+    components = ModelrailsUi::Generators::Components
+    names = components::EXTRA_STIMULUS.keys + components::SHARED_JS.keys + components::SHARED_RB.keys
+
+    assert_includes names, "gallery"
+    assert_empty names - components.supported
   end
 
   def test_command_has_js_controller
