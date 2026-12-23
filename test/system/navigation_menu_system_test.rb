@@ -95,6 +95,27 @@ class NavigationMenuSystemTest < BrowserTestCase
     assert_equal "Products", focused
   end
 
+  def test_focus_leaving_the_item_closes_it
+    focus_on "Products"
+    press :Enter
+    press :Tab
+
+    assert_open "Products", "Widgets"
+    press :Tab
+
+    assert_closed "Products", "Widgets"
+    assert_equal "Company", focused
+  end
+
+  def test_a_click_on_text_in_the_panel_leaves_it_open
+    focus_on "Products"
+    press :Enter
+    find("p", text: "New this week").click
+    wait_out_the_close_delay
+
+    assert_open "Products", "Widgets"
+  end
+
   def test_hover_opens_and_leaving_closes
     trigger("Products").hover
 
@@ -158,6 +179,19 @@ class NavigationMenuSystemTest < BrowserTestCase
     find("#outside").hover
     wait_out_the_close_delay
 
+    assert_open "Products", "Widgets"
+  end
+
+  def test_the_pointer_leaving_does_not_hide_the_focused_link
+    focus_on "Products"
+    trigger("Products").hover
+
+    assert_open "Products", "Widgets"
+    press :Tab
+    find("#outside").hover
+    wait_out_the_close_delay
+
+    assert_equal "Widgets", focused
     assert_open "Products", "Widgets"
   end
 
