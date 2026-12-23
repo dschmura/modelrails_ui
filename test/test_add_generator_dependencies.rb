@@ -96,4 +96,34 @@ class TestAddGeneratorDependencies < Minitest::Test
       end
     end
   end
+
+  def test_date_picker_brings_the_calendar_and_its_controller
+    Dir.mktmpdir do |root|
+      add_to_app(root, "date_picker")
+
+      assert_path_exists File.join(root, "app/components/ui/calendar_component.rb")
+      assert_path_exists File.join(root, "app/javascript/controllers/calendar_controller.js")
+    end
+  end
+
+  def test_date_picker_leaves_an_installed_calendar_alone
+    Dir.mktmpdir do |root|
+      mine = File.join(root, "app/components/ui/calendar_component.rb")
+      FileUtils.mkdir_p(File.dirname(mine))
+      File.write(mine, "# customised")
+      out = add_to_app(root, "date_picker")
+
+      assert_equal "# customised", File.read(mine)
+      assert_includes out, "calendar already installed — left alone (dependency of date_picker)"
+      assert_path_exists File.join(root, "app/components/ui/date_picker_component.rb")
+    end
+  end
+
+  private
+
+  def add_to_app(root, *names)
+    FileUtils.mkdir_p(File.join(root, "app/javascript/controllers"))
+    out, = capture_io { ModelrailsUi::Generators::AddGenerator.start(names, destination_root: root) }
+    out
+  end
 end
