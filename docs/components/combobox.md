@@ -94,6 +94,11 @@ Pass `input_id:` to name it yourself. The visible input deliberately has **no
 `name`**: the hidden input carries the form value, and a name here would post
 the typed label text alongside it.
 
+## On a page that refreshes itself
+
+Give it a fixed `id:`, or a Turbo refresh replaces it and drops the typed text. See
+[Dialog](dialog.md#on-a-page-that-refreshes-itself) for how to choose one.
+
 ## When to use
 
 - You need a single-choice control over a long, known list where free-text
