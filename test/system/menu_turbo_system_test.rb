@@ -68,6 +68,17 @@ class MenuTurboSystemTest < BrowserTestCase
         assert_closed
       end
     end
+
+    define_method(:"test_a_#{name}_is_closed_when_the_back_button_returns_to_it") do
+      visit_scenario("menu_turbo/#{name}/with_id")
+      open_menu(name)
+      leave_and_come_back
+
+      assert_closed
+      open_menu(name)
+
+      assert_open
+    end
   end
 
   private
