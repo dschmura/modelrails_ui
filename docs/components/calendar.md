@@ -24,7 +24,7 @@ Creates `app/components/ui/calendar_component.rb`.
 
 ## With a form
 
-Pass `name:` to add a hidden input that submits the selected date in ISO 8601 format (`YYYY-MM-DD`).
+Pass `name:` to add a hidden input that submits the selected date in ISO 8601 format (`YYYY-MM-DD`). Until a day is picked it submits a blank value, as an empty text field does.
 
 ```erb
 <%= form_with model: @booking do |f| %>
@@ -48,7 +48,12 @@ Pass `name:` to add a hidden input that submits the selected date in ISO 8601 fo
        max: Date.today + 90 %>
 ```
 
-Days outside `min`/`max` are rendered as disabled.
+Days outside `min`/`max` are disabled in every month, not only the first one shown.
+The previous and next buttons still turn to months outside the range, where every
+day is disabled. The keyboard stays inside the range: an arrow key does nothing
+when it would reach a disabled day, Home/End stop at the last allowed day of the
+row, and PageUp/PageDown do nothing when the month they would show has no allowed
+day.
 
 ## API
 
@@ -78,9 +83,10 @@ Days outside `min`/`max` are rendered as disabled.
   `role="columnheader"` cells; each day is a `role="gridcell"` wrapping a real
   `<button>` whose accessible name is the full localized date ("15 June 2026");
   the selected day carries `aria-selected="true"`, today carries
-  `aria-current="date"`; exactly one day is in the tab order (roving tabindex)
-  and the controller moves focus with ←/→ (day), ↑/↓ (week), Home/End (row
-  ends), PageUp/PageDown (month); prev/next are i18n-labelled `<button>`s (not
+  `aria-current="date"`; exactly one day is in the tab order (roving tabindex),
+  never a disabled one, so a grid with no allowed day has none; the controller
+  moves focus with ←/→ (day), ↑/↓ (week), Home/End (row ends), PageUp/PageDown
+  (month); prev/next are i18n-labelled `<button>`s (not
   icon-only-unlabelled); and every control carries the AAA offset `focus-ring`.
 - **You supply:** `selected:`/`month:` Dates and optional `min:`/`max:` bounds.
 - `month:` Date — controls which month is shown (defaults to today)

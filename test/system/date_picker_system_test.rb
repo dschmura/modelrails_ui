@@ -20,6 +20,13 @@ BrowserHarness.scenario("date_picker/bounded", controllers: %w[date-picker calen
     min: Date.new(2026, 1, 1), max: Date.new(2026, 12, 31)).render_in(view)
 end
 
+BrowserHarness.scenario("date_picker/this_month", controllers: %w[date-picker calendar],
+  modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
+  view = ActionController::Base.new.view_context
+  UI::DatePickerComponent.new(id: "dp", name: "due_on", label: "Due date", format: :iso, value: Date.today,
+    min: Date.today.beginning_of_month, max: Date.today.end_of_month).render_in(view)
+end
+
 # Two on one form: the case the issue names, where both dialogs used to carry the
 # same accessible name.
 BrowserHarness.scenario("date_picker/pair", controllers: %w[date-picker calendar],
@@ -139,6 +146,19 @@ class DatePickerSystemTest < BrowserTestCase
     refute_empty hidden
     assert_equal hidden, input.value
     assert_no_stimulus_errors
+  end
+
+  def test_the_calendar_allows_the_same_dates_as_typing_after_paging
+    visit_scenario("date_picker/this_month")
+    find("#dp-trigger").click
+    find("button[aria-label='Next month']").click
+    allowed = page.all("[role=gridcell] button:enabled").map { |day| day["data-calendar-date-param"] }
+
+    assert_empty allowed.reject { |date| Date.parse(date).month == Date.today.month }
+
+    find("button[aria-label='Previous month']").click
+
+    assert_selector "button[data-state=on][data-calendar-date-param='#{Date.today.iso8601}']"
   end
 
   # Two pickers on one form were indistinguishable by name: both dialogs carried

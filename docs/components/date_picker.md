@@ -1,8 +1,7 @@
 # DatePicker
 
-Trigger button that opens a Calendar popover for selecting a date. Submits the chosen date via a hidden input.
-The button is the accessible control (it carries the selected-date label);
-the calendar grid itself is owned by `UI::CalendarComponent` (this component
+A date field you can type in, with a button that opens a Calendar popover. Submits the chosen date via a hidden input.
+The calendar grid itself is owned by `UI::CalendarComponent` (this component
 does not re-implement it).
 
 Requires `date_picker_controller.js` and `calendar_controller.js` (both copied automatically by the generator).
@@ -121,7 +120,7 @@ calendar honours would be worthless if typing walked straight past it.
   so an announcement lands (a live region inserted already carrying its text is
   dropped by assistive tech); a rejected value sets `aria-invalid="true"`; the
   decorative calendar icon is `aria-hidden`; Escape and outside-click close the
-  popover and return focus to the trigger. Input and trigger carry the offset
+  popover, and Escape returns focus to the trigger. Input and trigger carry the offset
   `focus-ring` (never a box-shadow ring), and the icon-only trigger holds the AAA
   44px target floor.
 - **You supply:** an optional `label:` (the field caption / popover name; defaults
