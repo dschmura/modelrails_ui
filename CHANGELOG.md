@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `meter`: an amount within a range, such as storage used.
 - `sparkline`: a small trend line in inline SVG, with no JavaScript.
 - `add`, `list` and the gem's own `ui()` know other libraries' names for our components: `field` points you to `form_field`.
+- `rails g modelrails_ui:new_component price_tag` starts a component of your own: the component, a Lookbook preview, a component spec and a system spec.
 - `CONTRIBUTING.md` says how to build a component, and a new issue form requests one.
 
 ### Changed

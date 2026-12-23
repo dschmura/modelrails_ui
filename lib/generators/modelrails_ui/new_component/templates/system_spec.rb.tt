@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+# Give every variant and state a scenario in the preview, and add it to this list.
+# The audit sees only what a listed scenario shows.
+RSpec.describe "<%= human_name %> component accessibility", type: :system do
+  %w[default].each do |scenario|
+    it "#{scenario} shows its content and passes AAA in both themes" do
+      visit "/rails/view_components/ui/<%= component_name %>_component/#{scenario}"
+
+      expect(page).to have_text("Example content")
+      expect_aaa_in_both_themes
+    end
+  end
+end

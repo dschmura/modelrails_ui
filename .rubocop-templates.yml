@@ -20,6 +20,10 @@ AllCops:
   # unlinted in the first place.
   Include:
     - "lib/generators/**/templates/**/*.rb.tt"
+  # These hold ERB, so they are not Ruby yet. test/test_new_component_generator.rb
+  # lints what they generate against this same config.
+  Exclude:
+    - "lib/generators/modelrails_ui/new_component/templates/**/*"
 
 # A template is a fragment destined for a host app, not a file this gem loads.
 Style/FrozenStringLiteralComment:

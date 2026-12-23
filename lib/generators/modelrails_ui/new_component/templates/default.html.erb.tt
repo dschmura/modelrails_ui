@@ -1,0 +1,3 @@
+<%%= ui :<%= component_name %> do %>
+  Example content
+<%% end %>

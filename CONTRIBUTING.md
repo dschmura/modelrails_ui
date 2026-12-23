@@ -10,7 +10,22 @@ It may be here under another name.
 ## Request it or build it
 
 - **Request it:** open a [component request](https://github.com/dschmura/modelrails_ui/issues/new?template=component_request.yml). Tell us what you were building.
-- **Build it:** follow this page and open a pull request.
+- **Build it for your own app:** run the generator below. The component stays in your app.
+- **Build it for everyone:** follow this page from "The bar" on and open a pull request.
+
+## Build it for your own app
+
+```bash
+bin/rails g modelrails_ui:new_component price_tag
+```
+
+This writes a small component, a Lookbook preview, a component spec and a system spec. It then lists what is left to do. One example in the component spec fails on purpose, and its message says what to replace it with.
+
+- It stops if the gem already has that name, or knows it as another library's name for one of ours. Add `--anyway` to use another library's name for something else.
+- It skips the specs your app can't run and tells you what to check by hand.
+- `bin/rails destroy modelrails_ui:new_component price_tag` removes the files again.
+
+If other apps would use your component, offer it to the gem. "The bar" says what it needs first.
 
 ## The bar
 
@@ -37,7 +52,9 @@ It also ships with:
 
 ## The files
 
-Copy an existing component. Use `kbd` for one that only displays something, and `copy` for one people interact with.
+This table is for a component you add to the gem. Copy an existing one: `kbd` if it only displays something, `copy` if people interact with it.
+
+For one people interact with, start from a native `<button>` or `<input>` and write the keyboard tests first, in `test/system/`. Follow `popover_system_test.rb` there, because `copy` has no keyboard tests.
 
 Replace `<name>` with your component's snake_case name. `templates/` below means `lib/generators/modelrails_ui/add/templates/`, and `previews/` means `lib/generators/modelrails_ui/lookbook/templates/previews/`.
 

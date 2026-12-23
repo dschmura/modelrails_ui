@@ -10,6 +10,9 @@ module ModelrailsUi
 
       source_root File.expand_path("templates", __dir__)
 
+      desc "Copy components the gem ships into your app. " \
+        "To start one of your own, use modelrails_ui:new_component."
+
       argument :components, type: :array
 
       def copy_components

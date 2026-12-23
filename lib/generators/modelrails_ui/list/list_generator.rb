@@ -22,6 +22,7 @@ module ModelrailsUi
         Components::ALIASES.each { |other, ours| say format("%-18s -> %s", other, ours) }
 
         say "\nInstall: rails g modelrails_ui:add <name>\n", :cyan
+        say "Make your own: rails g modelrails_ui:new_component <name>\n", :cyan
         say "Audit adoption: rake modelrails_ui:adoption\n", :cyan
         say "Missing one? Request it: #{Components::REQUEST_URL}", :cyan
         say "Or build it: #{Components::GUIDE_URL}\n", :cyan
