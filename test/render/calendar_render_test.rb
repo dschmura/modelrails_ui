@@ -258,7 +258,7 @@ class CalendarRenderTest < ViewComponent::TestCase
   def test_the_root_carries_the_selection_the_bounds_and_the_week_start
     render_default(selected: JUNE, min: JUNE - 5, max: JUNE + 5, weekday_start: :monday)
 
-    assert_selector "div[data-calendar-week-start-value='1'][data-selected='2026-06-15']" \
+    assert_selector "div[data-calendar-week-start-value='1'][data-calendar-selected-value='2026-06-15']" \
                     "[data-calendar-min-value='2026-06-10'][data-calendar-max-value='2026-06-20']"
   end
 
@@ -266,7 +266,7 @@ class CalendarRenderTest < ViewComponent::TestCase
     midnight = Time.utc(2026, 6, 10)
     render_default(name: "due", selected: midnight, min: midnight, max: Time.utc(2026, 6, 20, 17))
 
-    assert_selector "div[data-selected='2026-06-10']" \
+    assert_selector "div[data-calendar-selected-value='2026-06-10']" \
                     "[data-calendar-min-value='2026-06-10'][data-calendar-max-value='2026-06-20']"
     assert_selector "input[name='due'][value='2026-06-10']", visible: :all
     assert_selector "button[data-calendar-date-param='2026-06-20']:not([disabled])"
@@ -281,6 +281,38 @@ class CalendarRenderTest < ViewComponent::TestCase
 
     assert_selector "div#due-date[data-controller='calendar'][data-testid='cal']"
     assert_selector "div[data-calendar-month-value='2026-06-01']"
+  end
+
+  def test_a_callers_data_adds_to_the_wiring_and_does_not_replace_it
+    render_default(selected: JUNE, data: {
+      :controller => "report", :selected => "row", "calendar_selected_value" => "2026-01-01", :calendar_month_value => "2026-01-01"
+    })
+    root = page.find("div[data-controller]")
+
+    assert_equal %w[calendar report], root["data-controller"].split
+    assert_equal %w[2026-06-15 2026-06-01 row],
+      [root["data-calendar-selected-value"], root["data-calendar-month-value"], root["data-selected"]]
+    assert_equal 1, rendered_content.scan("data-calendar-selected-value").size
+  end
+
+  def test_a_callers_dashed_data_keys_do_not_replace_the_wiring_either
+    render_default(selected: JUNE, data: {"calendar-month-value" => "2020-01-01", "calendar-selected-value" => "2020-01-01", "row-id" => 7})
+
+    assert_equal 1, rendered_content.scan("data-calendar-month-value").size
+    assert_selector "div[data-calendar-month-value='2026-06-01'][data-calendar-selected-value='2026-06-15'][data-row-id='7']"
+  end
+
+  def test_no_day_is_marked_pressed_or_selected_without_a_selection
+    render_default
+
+    assert_selector "[role=gridcell][aria-selected='false'] button[aria-pressed='false']", count: 42
+  end
+
+  def test_the_tab_stop_goes_outside_the_month_when_only_those_days_are_allowed
+    render_default(min: Date.new(2026, 7, 2), max: Date.new(2026, 7, 3))
+
+    assert_selector "button[tabindex='0']", count: 1
+    assert_selector "button[tabindex='0'][data-calendar-date-param='2026-07-02']"
   end
 
   # A caller-supplied class merges onto the root without clobbering the container tokens.
