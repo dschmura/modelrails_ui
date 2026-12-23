@@ -65,7 +65,10 @@ module UI
       unless SENTIMENTS.key?(@sentiment)
         raise ArgumentError, "UI::StatComponent sentiment: must be one of #{SENTIMENTS.keys.inspect}"
       end
-      raise ArgumentError, "UI::StatComponent direction: needs a delta: to describe" if @direction && @delta.blank?
+      return if @delta.present?
+
+      raise ArgumentError, "UI::StatComponent direction: needs a delta: to describe" if @direction
+      raise ArgumentError, "UI::StatComponent sentiment: needs a delta: to describe" unless @sentiment == :neutral
     end
 
     def delta_line

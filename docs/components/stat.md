@@ -56,7 +56,7 @@ turned into text with `to_s`. Format it first if you need to, for example with
 `number_with_delimiter`.
 
 These raise `ArgumentError`: a blank `label:`, no value, an unknown `direction:`
-or `sentiment:`, and a `direction:` with no `delta:`.
+or `sentiment:`, and a `direction:`, `:positive` or `:negative` with no `delta:`.
 
 The words come from `modelrails_ui.stat.up`, `.down`, `.flat`, `.good` and `.bad`
 in your locale file.

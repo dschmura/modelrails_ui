@@ -157,6 +157,16 @@ class StatRenderTest < ViewComponent::TestCase
     assert_match(/delta:/, error.message)
   end
 
+  def test_a_sentiment_without_a_delta_raises
+    [nil, ""].each do |delta|
+      error = assert_raises(ArgumentError) do
+        UI::StatComponent.new(label: "Sign-ups", delta: delta, sentiment: :positive)
+      end
+
+      assert_match(/sentiment: needs a delta:/, error.message)
+    end
+  end
+
   def test_a_blank_label_raises
     [nil, " "].each do |label|
       error = assert_raises(ArgumentError) { UI::StatComponent.new(label: label) }
