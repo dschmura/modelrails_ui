@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `add`, `list` and the gem's own `ui()` know other libraries' names for our components: `field` points you to `form_field`.
 - `rails g modelrails_ui:new_component price_tag` starts a component of your own: the component, a Lookbook preview, a component spec and a system spec.
 - `CONTRIBUTING.md` says how to build a component, and a new issue form requests one.
+- `fieldset`, `field_group` and `input_group`: a named group of fields, even spacing between fields, and a control with text, an icon or a button attached.
+- `separator` takes `label:`, for a divider with text in the middle.
+- The form builder wraps `time_field` and `datetime_field` (also `datetime_local_field`). They show hours and minutes, and seconds only when the value has some; `include_seconds:` decides it for you.
 
 ### Changed
 
