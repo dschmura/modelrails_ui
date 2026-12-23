@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The README's install line names the current version. It still said v0.16.0.
+
 ## [0.27.0] - 2026-12-23
 
 Eight new components, and a way to build or request one that is missing. An app
