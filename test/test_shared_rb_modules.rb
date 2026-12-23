@@ -110,4 +110,14 @@ class TestSharedRbGeneratorIdempotency < Minitest::Test
   ensure
     FileUtils.remove_entry(root)
   end
+
+  def test_metadata_list_and_stat_each_bring_the_block_value_module
+    %w[metadata_list stat].each do |component|
+      Dir.mktmpdir do |root|
+        run_add(component, root)
+
+        assert_path_exists File.join(root, "app/components/ui/block_value.rb"), component
+      end
+    end
+  end
 end
