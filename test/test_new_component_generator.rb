@@ -45,6 +45,13 @@ class TestNewComponentGenerator < Minitest::Test
     assert_refused "card_title", "The gem already has card_title. Run: bin/rails g modelrails_ui:add card"
   end
 
+  def test_refuses_the_name_of_the_class_every_component_inherits_from
+    %w[application ApplicationComponent].each do |name|
+      assert_refused name, "UI::ApplicationComponent would become the parent of every UI component"
+      assert_refused name, "Pick another name", "--anyway"
+    end
+  end
+
   def test_refuses_an_alias_and_names_our_component
     assert_refused "slider", "slider is called range here. Run: bin/rails g modelrails_ui:add range"
   end
@@ -96,7 +103,11 @@ class TestNewComponentGenerator < Minitest::Test
       run_generator(root, "price_tag", behavior: :revoke)
 
       ALL.each { |path| refute_path_exists File.join(root, path) }
-      assert_equal 1, run_generator(root, "badge", behavior: :revoke).status
+      result = run_generator(root, "badge", behavior: :revoke)
+
+      assert_equal 1, result.status
+      assert_includes result.output, "badge came from the gem, so this won't remove it. Delete its files by hand."
+      refute_includes result.output, "modelrails_ui:add"
       assert_path_exists File.join(root, "app/components/ui/badge_component.rb")
     end
   end
@@ -107,7 +118,7 @@ class TestNewComponentGenerator < Minitest::Test
 
       assert_equal [COMPONENT, PREVIEW, SCENARIO].sort, result.written
       assert_includes result.output, "Skipped both specs"
-      assert_includes result.output, "7:1"
+      assert_includes result.output, "at least 7:1"
       refute_includes result.output, "fails on purpose"
     end
   end
@@ -119,7 +130,7 @@ class TestNewComponentGenerator < Minitest::Test
 
       assert_equal ALL - [SYSTEM_SPEC], result.written
       assert_includes result.output, "Skipped the system spec"
-      assert_includes result.output, "7:1"
+      assert_includes result.output, "at least 7:1"
       refute_includes result.output, SYSTEM_SPEC
     end
   end
@@ -129,9 +140,20 @@ class TestNewComponentGenerator < Minitest::Test
       output = run_generator(root, "price_tag").output
 
       ["It is not finished", "fails on purpose", "Keyboard use", "accessible name", "color", "Reduce Motion",
-        "orced colors", "If people interact with it", "<button>", "keyboard test first", "`copy`"].each do |text|
+        "orced colors", "If people interact with it", "<button>", "keyboard test first",
+        "bin/rails g modelrails_ui:add copy", "It has no keyboard tests to follow", "@logical_path"].each do |text|
         assert_includes output, text
       end
+    end
+  end
+
+  def test_pretend_writes_nothing_and_claims_nothing
+    in_app do |root|
+      result = run_generator(root, "price_tag", "--pretend")
+
+      assert_equal [0, []], [result.status, result.written]
+      assert_includes result.output, "create  #{COMPONENT}"
+      ["Run its specs", "is a starting point", "Next,"].each { |claim| refute_includes result.output, claim }
     end
   end
 
@@ -155,6 +177,8 @@ class TestNewComponentGenerator < Minitest::Test
 
     assert_equal 2, source.scan(/^\s*it "/).size
     assert_match(/fail "Replace this example/, source)
+    assert_operator source.index('have_css(".text-text-heading"'), :<, source.index('class: "text-text-muted"'),
+      "without a render that finds the base class first, its absence proves nothing"
   end
 
   def test_the_system_spec_checks_the_content_before_it_audits

@@ -16,7 +16,7 @@ module ModelrailsUi
         desc: "Use a name that other libraries give to one of our components"
 
       def refuse_a_name_that_is_not_free
-        reason = unusable_name || shipped_name || (taken_name if behavior == :invoke)
+        reason = unusable_name || shipped_name || (parent_name || taken_name if behavior == :invoke)
         abort reason if reason
       end
 
@@ -42,16 +42,18 @@ module ModelrailsUi
       end
 
       def say_what_is_left
-        return if behavior == :revoke
+        return if behavior == :revoke || options[:pretend]
 
         say "\nUI::#{class_name} is a starting point. It is not finished.\n", :yellow
         say specs_message
         say <<~TEXT
 
           Next, fill in the preview's notes and give every variant and state a scenario.
+          Change its @logical_path if it belongs in another section than Data Display.
 
           If people interact with it, start from a native <button> or <input>.
-          Write the keyboard test first, and follow the `copy` component for structure.
+          Write the keyboard test first. For structure, see `copy`: bin/rails g modelrails_ui:add copy
+          It has no keyboard tests to follow.
 
           An accessibility audit can't prove these, so check them by hand:
             - Keyboard use
@@ -86,9 +88,18 @@ module ModelrailsUi
       # Destroy checks this too, so it can't delete a component copied from the gem.
       def shipped_name
         return unless Components.shipped?(component_name)
+        if behavior == :revoke
+          return "#{component_name} came from the gem, so this won't remove it. Delete its files by hand."
+        end
 
         "The gem already has #{component_name}. " \
           "Run: bin/rails g modelrails_ui:add #{Components.template_dir(component_name)}"
+      end
+
+      def parent_name
+        return unless component_name == "application"
+
+        "UI::ApplicationComponent would become the parent of every UI component. Pick another name."
       end
 
       def taken_name
@@ -114,7 +125,7 @@ module ModelrailsUi
       def specs_message
         return <<~TEXT unless rspec?
           Skipped both specs: this app has no spec/rails_helper.rb.
-          Check by hand that it renders, that a caller's class: wins, and that text contrast is 7:1 in light and dark.
+          Check by hand that it renders, that a caller's class: wins, and that text contrast is at least 7:1 in light and dark.
         TEXT
 
         run = "Run its specs: bundle exec rspec #{[component_spec_path, (system_spec_path if audit?)].compact.join(" ")}\n" \
@@ -124,7 +135,7 @@ module ModelrailsUi
         run + <<~TEXT
 
           Skipped the system spec: nothing in spec/support defines expect_aaa_in_both_themes.
-          Check by hand that text contrast is 7:1 in light and dark.
+          Check by hand that text contrast is at least 7:1 in light and dark.
         TEXT
       end
     end

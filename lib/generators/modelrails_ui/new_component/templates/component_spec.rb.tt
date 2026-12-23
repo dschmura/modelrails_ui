@@ -4,8 +4,10 @@ require "rails_helper"
 
 RSpec.describe UI::<%= class_name %>, type: :component do
   it "lets a caller's class win over the base class" do
-    render_inline(described_class.new(class: "text-text-muted")) { "Example content" }
+    render_inline(described_class.new) { "Example content" }
+    expect(page).to have_css(".text-text-heading", text: "Example content")
 
+    render_inline(described_class.new(class: "text-text-muted")) { "Example content" }
     expect(page).to have_css(".text-text-muted", text: "Example content")
     expect(page).to have_no_css(".text-text-heading")
   end
