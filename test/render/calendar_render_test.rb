@@ -262,6 +262,16 @@ class CalendarRenderTest < ViewComponent::TestCase
                     "[data-calendar-min-value='2026-06-10'][data-calendar-max-value='2026-06-20']"
   end
 
+  def test_a_time_is_read_as_its_date
+    midnight = Time.utc(2026, 6, 10)
+    render_default(name: "due", selected: midnight, min: midnight, max: Time.utc(2026, 6, 20, 17))
+
+    assert_selector "div[data-selected='2026-06-10']" \
+                    "[data-calendar-min-value='2026-06-10'][data-calendar-max-value='2026-06-20']"
+    assert_selector "input[name='due'][value='2026-06-10']", visible: :all
+    assert_selector "button[data-calendar-date-param='2026-06-20']:not([disabled])"
+  end
+
   # --- html_attrs passthrough -------------------------------------------------
 
   # html_attrs pass through onto the root AND the calendar controller wiring is

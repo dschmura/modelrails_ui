@@ -39,11 +39,11 @@ module UI
 
     def initialize(selected: nil, month: nil, name: nil, min: nil, max: nil,
                    weekday_start: :sunday, **html_attrs)
-      @selected = selected
+      @selected = selected&.to_date
       @month    = (month || Date.today).beginning_of_month
       @name     = name
-      @min      = min
-      @max      = max
+      @min      = min&.to_date
+      @max      = max&.to_date
 
       # Fail loud: an unknown weekday_start would silently mis-order the columns
       # (a correctness bug a caller can't see), so reject it rather than coerce.
