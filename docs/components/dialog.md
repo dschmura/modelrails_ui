@@ -20,7 +20,7 @@ Creates `app/components/ui/dialog_component.rb`.
 ## Usage
 
 ```erb
-<%= ui :dialog, title: "Edit profile", description: "Make changes to your profile here." do |dialog| %>
+<%= ui :dialog, id: "edit-profile", title: "Edit profile", description: "Make changes to your profile here." do |dialog| %>
   <% dialog.with_trigger { ui :button, "Open dialog" } %>
 
   <%= ui :form_field, label: "Name" do %>
@@ -72,6 +72,20 @@ The dialog closes automatically when the user presses `Escape`.
 ## Turbo Stream targeting
 
 When using `wrapper: true` without an explicit `id:` or `body_id:`, the component raises an `ArgumentError` in development and test environments. This fail-loud rule surfaces a silent bug: Turbo Streams aimed at a randomly-generated body id silently no-op in production, leaving the page out of sync. Always provide an explicit `id:` when using `wrapper: true`; `body_id` then derives as `"#{id}-body"`.
+
+## On a page that refreshes itself
+
+Give the component a fixed `id:` when the page refreshes itself with Turbo
+(`turbo_refreshes_with method: :morph`). Without one, the id is generated again on
+every render, so the refresh replaces the open component with a closed one. In a list,
+build the id from the record: `id: dom_id(project, :edit)`.
+
+With a fixed id, a refresh leaves the dialog open, with focus where it was, while its
+content follows the server. It closes when the server no longer renders it, and when a
+form inside it saves and redirects the page. A form inside a `<turbo-frame>` doesn't close it,
+and neither does one answered with a Turbo Stream. A save that redirects closes it even
+when the new page renders it with `open: true`, so put the steps of a longer form in a
+`<turbo-frame>`.
 
 ## When to use
 
