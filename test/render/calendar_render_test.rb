@@ -72,11 +72,11 @@ class CalendarRenderTest < ViewComponent::TestCase
       render_inline(UI::CalendarComponent.new(month: JUNE, selected: JUNE))
     end
 
-    today = page.find("button[aria-current='date']")
+    today = page.find("button[aria-current='date'][data-state='on']")
 
-    assert_includes today[:class], "bg-interactive"
-    assert_includes today[:class], "text-text-on-interactive"
-    refute_includes today[:class], "text-text-heading"
+    assert_includes today[:class].split, "data-[state=on]:bg-interactive"
+    assert_includes today[:class].split, "data-[state=on]:text-text-on-interactive"
+    refute_includes today[:class].split, "text-text-heading"
   end
 
   # --- Day buttons carry a full-date accessible name -------------------------
@@ -108,6 +108,16 @@ class CalendarRenderTest < ViewComponent::TestCase
     assert_selector "button[aria-current='date']", text: JUNE.day.to_s
   end
 
+  def test_today_and_the_days_outside_the_month_are_marked_before_the_controller_runs
+    travel_to(JUNE_NOON) do
+      render_inline(UI::CalendarComponent.new(month: JUNE))
+    end
+
+    assert_selector "button[data-today='true']", count: 1, text: "15"
+    assert_selector "button[data-outside='true']", count: 12
+    assert_selector "button[data-outside='false']", count: 30
+  end
+
   # No selection + a month that is not the current month ⇒ no aria-current/aria-selected.
   def test_no_selection_no_today_means_no_marked_day
     render_default # June 2026, no selected:
@@ -136,6 +146,25 @@ class CalendarRenderTest < ViewComponent::TestCase
 
     assert_selector "button[data-calendar-date-param][tabindex='0']", count: 1
     assert_selector "button[tabindex='0'][aria-label='1 March 2030']"
+  end
+
+  def test_the_tab_stop_is_the_first_allowed_day_when_the_first_is_disabled
+    render_inline(UI::CalendarComponent.new(month: Date.new(2030, 3, 1), min: Date.new(2030, 3, 5)))
+
+    assert_selector "button[data-calendar-date-param][tabindex='0']", count: 1
+    assert_selector "button[tabindex='0'][aria-label='5 March 2030']:not([disabled])"
+  end
+
+  def test_a_disabled_selected_day_is_not_the_tab_stop
+    render_default(selected: JUNE, min: JUNE + 1)
+
+    assert_selector "button[tabindex='0'][aria-label='16 June 2026']:not([disabled])"
+  end
+
+  def test_no_day_is_a_tab_stop_when_every_day_is_disabled
+    render_default(max: Date.new(2026, 1, 1))
+
+    assert_no_selector "button[data-calendar-date-param][tabindex='0']"
   end
 
   # Day buttons wire both selection and keyboard navigation actions.
@@ -210,6 +239,37 @@ class CalendarRenderTest < ViewComponent::TestCase
     render_default(name: "event[date]", selected: JUNE)
 
     assert_selector "input[type='hidden'][name='event[date]'][value='2026-06-15']", visible: :all
+  end
+
+  def test_renders_an_empty_hidden_input_when_named_and_nothing_is_selected
+    render_default(name: "event[date]")
+
+    assert_selector "input[type='hidden'][name='event[date]']:not([value])", visible: :all
+  end
+
+  def test_renders_no_hidden_input_without_a_name
+    render_default(selected: JUNE)
+
+    assert_no_selector "input[type='hidden']", visible: :all
+  end
+
+  # --- What the controller redraws the grid from ------------------------------
+
+  def test_the_root_carries_the_selection_the_bounds_and_the_week_start
+    render_default(selected: JUNE, min: JUNE - 5, max: JUNE + 5, weekday_start: :monday)
+
+    assert_selector "div[data-calendar-week-start-value='1'][data-selected='2026-06-15']" \
+                    "[data-calendar-min-value='2026-06-10'][data-calendar-max-value='2026-06-20']"
+  end
+
+  def test_a_time_is_read_as_its_date
+    midnight = Time.utc(2026, 6, 10)
+    render_default(name: "due", selected: midnight, min: midnight, max: Time.utc(2026, 6, 20, 17))
+
+    assert_selector "div[data-selected='2026-06-10']" \
+                    "[data-calendar-min-value='2026-06-10'][data-calendar-max-value='2026-06-20']"
+    assert_selector "input[name='due'][value='2026-06-10']", visible: :all
+    assert_selector "button[data-calendar-date-param='2026-06-20']:not([disabled])"
   end
 
   # --- html_attrs passthrough -------------------------------------------------

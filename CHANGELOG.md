@@ -35,6 +35,9 @@ that upgrades keeps the components it has until it runs `modelrails_ui:add` agai
 
 - `switch` renders one label, not two. The label now wraps the switch and its text, and has no `for`. A switch without `label:` renders no `<label>`, so a `form_field` label or an `aria-label` is its only name. In forced colors, on and off no longer look the same: the thumb shows, and the track fills when on. Run `rails g modelrails_ui:add switch` again to get the fix. (#281)
 - `chip_group` puts `aria_label:` on the checkbox. It was on the visible text, where ARIA does not allow a name and a screen reader may ignore it. Run `rails g modelrails_ui:add chip_group` again to get the fix. (#280)
+- `calendar` with `weekday_start: :monday` puts each date under its own weekday. Once its JavaScript ran, dates sat one column out. Run `rails g modelrails_ui:add calendar` again to get the fix.
+- `calendar` moves its disabled days, its selected day's colour, today's outline and the muted days outside the month with the dates. After you turned the month they stayed in the same squares, so allowed days could not be picked, and the colour did not move to a newly picked day. The keyboard now stays within `min:` and `max:`. `date_picker` had this too. Run `rails g modelrails_ui:add calendar` again to get the fix.
+- `calendar` with `name:` and no `selected:` submits the day picked, and a blank value until then. It submitted nothing before. Run `rails g modelrails_ui:add calendar` again to get the fix.
 
 ### Removed
 
