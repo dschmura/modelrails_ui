@@ -138,6 +138,12 @@ document.addEventListener("gallery:navigated", (event) => {
 })
 ```
 
+## On a page that refreshes itself
+
+An open lightbox keeps its picture when Turbo refreshes the page, and its counter
+follows the new set. If the server removed that picture, the next one shows. If none
+are left, the lightbox closes.
+
 ## API
 
 ### GalleryComponent
