@@ -117,6 +117,15 @@ class SwitchRenderTest < ViewComponent::TestCase
     assert_selector "span.peer-aria-invalid\\:border-danger"
   end
 
+  # Browser test tools treat an opacity of 0 as hidden, so a host's `check "Dark mode"` would find nothing.
+  def test_the_input_paints_nothing_but_still_counts_as_visible
+    render_inline(UI::SwitchComponent.new(name: "notifications"))
+    classes = page.find("input[role='switch']")[:class].split
+
+    assert_empty classes & %w[opacity-0 sr-only invisible hidden]
+    assert_empty %w(appearance-none border-0 bg-transparent bg-none shadow-none focus-visible:[outline:2px_solid_transparent]) - classes
+  end
+
   # Forced colors repaints the track and thumb in one color, so each state names its own.
   def test_the_track_names_a_system_color_for_on_and_for_disabled
     track, = part_classes

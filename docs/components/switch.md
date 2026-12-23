@@ -1,6 +1,6 @@
 # Switch
 
-Toggle switch built from a styled checkbox. Thumb slides on check; no JavaScript required. The checkbox is transparent, fills the 44px target and is the `peer`; the track and an `aria-hidden` thumb draw the switch and react via `peer-checked:` / `peer-focus-visible:` / `peer-disabled:`. With `label:`, one `<label>` wraps the checkbox, the track and the text.
+Toggle switch built from a styled checkbox. Thumb slides on check; no JavaScript required. The checkbox paints nothing itself, fills the 44px target and is the `peer`; the track and an `aria-hidden` thumb draw the switch and react via `peer-checked:` / `peer-focus-visible:` / `peer-disabled:`. With `label:`, one `<label>` wraps the checkbox, the track and the text.
 
 ## Installation
 
