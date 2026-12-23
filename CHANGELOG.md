@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The README's install line names the current version. It still said v0.16.0.
 - The examples in `docs/customization.md` match the components and tokens as they are now.
 
 ### Removed

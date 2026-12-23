@@ -47,7 +47,7 @@ and **[CHANGELOG.md](CHANGELOG.md)** for what changed in each release.
 ```ruby
 # Gemfile — scaffolding tool, not shipped to production
 group :development do
-  gem "modelrails_ui", git: "https://github.com/dschmura/modelrails_ui.git", tag: "v0.16.0"
+  gem "modelrails_ui", git: "https://github.com/dschmura/modelrails_ui.git", tag: "v0.27.0"
 end
 ```
 
