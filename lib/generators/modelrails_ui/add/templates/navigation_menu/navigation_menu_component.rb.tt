@@ -123,7 +123,7 @@ module UI
           style: "anchor-name: --#{@panel_id}",
           data: {
             controller: "navigation-menu",
-            action: "mouseenter->navigation-menu#open mouseleave->navigation-menu#scheduleClose " \
+            action: "pointerenter->navigation-menu#open pointerleave->navigation-menu#scheduleClose " \
                     "click@document->navigation-menu#closeOnClickOutside"
           }) do
           concat trigger_btn
@@ -138,7 +138,7 @@ module UI
           "aria-expanded": "false",
           "aria-haspopup": "true",
           "aria-controls": @panel_id,
-          data: { navigation_menu_target: "trigger", state: "closed" },
+          data: { navigation_menu_target: "trigger", state: "closed", action: "click->navigation-menu#toggle" },
           **@html_attrs) do
           concat @label
           concat chevron
@@ -152,10 +152,7 @@ module UI
           class: NavigationMenuComponent::CONTENT,
           style: "position-anchor: --#{@panel_id}",
           hidden: true,
-          data: {
-            navigation_menu_target: "content",
-            action: "mouseenter->navigation-menu#open mouseleave->navigation-menu#scheduleClose"
-          })
+          data: { navigation_menu_target: "content" })
       end
 
       def chevron

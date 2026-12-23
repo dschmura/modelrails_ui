@@ -69,6 +69,15 @@ class NavigationMenuRenderTest < ViewComponent::TestCase
     assert_no_selector "[data-controller='menu']"
   end
 
+  # The controller in 0.27.0 has these two, so hover works in a host that kept its own copy of it.
+  def test_the_mouse_calls_methods_the_older_controller_has
+    render_basic
+    actions = page.find("div[data-controller='navigation-menu']")["data-action"].split
+
+    assert_includes actions, "pointerenter->navigation-menu#open"
+    assert_includes actions, "pointerleave->navigation-menu#scheduleClose"
+  end
+
   # The chevron is decorative — kept out of the accessibility tree.
   def test_chevron_is_decorative
     render_basic

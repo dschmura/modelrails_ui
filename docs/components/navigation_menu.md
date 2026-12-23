@@ -1,7 +1,9 @@
 # NavigationMenu
 
-Horizontal navigation bar with plain links and optional flyout dropdown panels. The panel is
-hover/click managed with outside-click dismissal. A horizontal site-navigation bar (the WAI-ARIA APG **navigation-menu**, i.e. a `<nav>` of links where some entries open a **disclosure** flyout — NOT a `role="menu"` widget). Each flyout trigger is a real `<button>` whose `aria-expanded` is kept in sync (and `aria-controls` points at its panel) by the component-owned `navigation-menu` Stimulus controller; the panel is hover/click managed with outside-click dismissal.
+A horizontal bar of site links, where some entries open a flyout panel with more links.
+It is a `<nav>` that follows the WAI-ARIA APG
+[disclosure navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/)
+pattern, not a `role="menu"` widget.
 
 Requires `navigation_menu_controller.js` (copied automatically by the generator).
 
@@ -41,6 +43,17 @@ Omit `href:` to render a trigger button. Add any HTML content to the block — i
 <% end %>
 ```
 
+## Opening and closing a flyout
+
+| Input | What it does |
+|---|---|
+| Enter or Space on the button | Opens the flyout, or closes it. Focus stays on the button |
+| Tab, with the flyout open | Goes into its links |
+| Mouse over the entry | Opens it. It closes shortly after the mouse leaves, unless the keyboard opened it |
+| Mouse click on the button | Opens or closes it. The first click after a hover leaves it open |
+| Tap on the button | Opens or closes it |
+| Click or tap outside | Closes it |
+
 ## API
 
 ### NavigationMenuComponent
@@ -71,7 +84,8 @@ Omit `href:` to render a trigger button. Add any HTML content to the block — i
 
 - **Guarantees:** a **named** `<nav>` landmark (i18n default, override via `label:`);
   flyout triggers are real `<button>`s carrying `aria-expanded` (synced) +
-  `aria-controls` → their `id`'d panel (the disclosure pattern); the AAA offset
+  `aria-controls` → their `id`'d panel; every flyout opens and closes [without a mouse](#opening-and-closing-a-flyout);
+  the AAA offset
   `focus-ring` on every trigger, link and panel link; `aria-current="page"` on the
   active link; the chevron is decorative (`aria-hidden`).
   The `<ul>` carries an explicit `role="list"`: Tailwind's preflight sets
