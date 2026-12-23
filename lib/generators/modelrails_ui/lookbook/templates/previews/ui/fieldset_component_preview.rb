@@ -14,8 +14,9 @@ module UI
   #
   # ## Accessibility contract
   # - **Guarantees:** a real legend; the hint and error linked by `aria-describedby`,
-  #   error first; native `disabled`, which reaches every control inside.
+  #   error first; native `disabled`, which reaches every native form control inside.
   # - **You supply:** a short legend, and an `id:` when two on a page share a legend.
+  #   Turn off rich-text editors and links in a disabled fieldset yourself.
   #
   # ## Related
   # `field_group` · `form_field` · `radio_group` · `separator`
@@ -33,7 +34,8 @@ module UI
     def with_error
     end
 
-    # The browser disables every control inside.
+    # The browser disables every native form control inside. It does not reach
+    # rich-text editors or links, so turn those off yourself.
     def disabled
     end
 

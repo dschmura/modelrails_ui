@@ -50,7 +50,9 @@ that field.
 <% end %>
 ```
 
-The browser disables every control inside. Their values are not submitted.
+The browser disables every native form control inside: inputs, selects, textareas
+and buttons. Their values are not submitted. It does not reach a rich-text editor
+or a link, so turn those off yourself.
 
 ## A small legend
 
@@ -65,7 +67,7 @@ group reads as one more field, such as a set of radio buttons.
 | `legend_size` | Symbol | `:default` | `:default`, or `:label` to match a field's label. Anything else raises `ArgumentError` |
 | `hint` | String | `nil` | Help text under the legend |
 | `error` | String | `nil` | Error text after the hint, before the fields |
-| `disabled` | Boolean | `false` | Disables every control inside |
+| `disabled` | Boolean | `false` | Disables every native form control inside, but not rich-text editors or links |
 | `**html_attrs` | Hash | — | Forwarded to the `<fieldset>` |
 
 ## Spacing
@@ -90,9 +92,10 @@ as a control does below its label. Lines of text sit 4px apart.
 
 - **Guarantees:** a real `<fieldset>` whose first child is its `<legend>`; the hint
   and error linked by `aria-describedby`, error first; native `disabled`, which
-  reaches every control inside.
+  reaches every native form control inside.
 - **No live region:** the error is plain text, as in `form_field`. `error_summary`
   is what announces a failed submit.
 - **You supply:** a short legend, because some screen readers repeat it with every
-  field, and an `id:` when two fieldsets on a page have the same legend. Without
-  one, the hint and error ids come from the legend.
+  field; an `id:` when two fieldsets on a page have the same legend, because the
+  hint and error ids otherwise come from the legend; and, in a disabled fieldset,
+  your own way to turn off rich-text editors and links.
