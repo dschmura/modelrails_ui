@@ -34,6 +34,39 @@ class SparklineRenderTest < ViewComponent::TestCase
     end
   end
 
+  def test_the_label_decides_role_and_hiding
+    [{role: "presentation"}, {"aria-hidden": "false"}, {"aria-hidden" => "false"}, {aria: {hidden: false}}].each do |attrs|
+      render_inline(UI::SparklineComponent.new(values: [1, 2], **attrs))
+
+      assert_selector "svg[aria-hidden='true']:not([role])"
+
+      render_inline(UI::SparklineComponent.new(values: [1, 2], label: "Up", **attrs))
+
+      assert_selector "svg[role='img'][aria-label='Up']:not([aria-hidden])"
+    end
+  end
+
+  def test_a_name_given_any_other_way_raises
+    [{"aria-label": "Up"}, {"aria-label" => "Up"}, {aria: {label: "Up"}}, {"aria-labelledby": "trend"}].each do |attrs|
+      error = assert_raises(ArgumentError) { UI::SparklineComponent.new(values: [1, 2], **attrs) }
+
+      assert_match(/label:/, error.message)
+    end
+  end
+
+  def test_other_aria_attributes_pass_through
+    render_inline(UI::SparklineComponent.new(values: [1, 2], label: "Up", aria: {describedby: "note"}))
+
+    assert_selector "svg[aria-describedby='note']"
+  end
+
+  # svg opts out of forced colors by default, which would leave a dark line on a dark page.
+  def test_its_color_gives_way_to_forced_colors
+    render_inline(UI::SparklineComponent.new(values: [1, 2], class: "text-success"))
+
+    assert_selector "svg.forced-color-adjust-auto"
+  end
+
   # --- values ---------------------------------------------------------------
 
   def test_spreads_the_points_evenly_with_the_highest_at_the_top
@@ -87,7 +120,7 @@ class SparklineRenderTest < ViewComponent::TestCase
   end
 
   def test_merges_caller_classes_and_attributes
-    render_inline(UI::SparklineComponent.new(values: [1, 2], class: "w-full text-success", id: "trend"))
+    render_inline(UI::SparklineComponent.new(:values => [1, 2], "class" => "w-full text-success", :id => "trend"))
 
     assert_selector "svg#trend.w-full.text-success.h-6"
     assert_no_selector "svg.w-24"

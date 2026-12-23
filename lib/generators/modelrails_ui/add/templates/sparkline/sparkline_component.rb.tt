@@ -13,8 +13,9 @@ module UI
     def initialize(values:, label: nil, **html_attrs)
       @values = check(values)
       @label = label.presence
-      @extra_class = html_attrs.delete(:class)
+      html_attrs = aria_from_label(html_attrs)
       @html_attrs = html_attrs
+      @extra_class = @html_attrs.delete(:class)
     end
 
     def call
@@ -32,9 +33,21 @@ module UI
       values.map(&:to_r)
     end
 
+    # label: alone decides whether this is a named image or hidden, however aria is spelled.
+    def aria_from_label(html_attrs)
+      attrs = html_attrs.symbolize_keys
+      (attrs.delete(:aria) || {}).each { |key, value| attrs[:"aria-#{key.to_s.dasherize}"] = value }
+      if attrs.values_at(:"aria-label", :"aria-labelledby").any?
+        raise ArgumentError, "UI::SparklineComponent takes its name from label: and not from an aria attribute"
+      end
+
+      attrs.except(:role, :"aria-hidden", :"aria-label", :"aria-labelledby")
+    end
+
+    # svg opts out of forced colors by default, so a caller's dark color could vanish on black.
     def svg_attrs
       attrs = merge_html_attrs({
-        class: cn("inline-block h-6 w-24", @extra_class),
+        class: cn("inline-block h-6 w-24 forced-color-adjust-auto", @extra_class),
         viewBox: "0 0 #{WIDTH} #{HEIGHT}",
         preserveAspectRatio: "none"
       }, @html_attrs)
