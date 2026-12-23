@@ -22,7 +22,7 @@ class TestCatalogCompleteness < Minitest::Test
   # itself does not currently ship a `superseded:` marker file, so this list
   # is the single, reviewed, in-code source. Adding a non-superseded component
   # here is a review-blocking smell.
-  SUPERSEDED_EXEMPT = {}.freeze # pagination is NOT here — it must be fixed, not exempted
+  SUPERSEDED_EXEMPT = {}.freeze
 
   # Components exempt because they ship no `UI::*Component` class at all —
   # partial-only generator output, so there is nothing to preview or
