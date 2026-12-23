@@ -41,10 +41,11 @@ the items that don't apply when that says more.
 |---|---|
 | `:stacked` *(default)* | Under its label |
 | `:inline` | Beside its label, moving below when there isn't room |
-| `:aligned` | Beside its label, with every value starting at the same place; under it on a phone |
+| `:aligned` | Beside its label, with every value starting at the same place; all of them move below when the list is narrow |
 
 Use `:aligned` when labels differ in length and people scan down the values. A
-label longer than 8rem wraps.
+label longer than 8rem wraps. It goes by the width of the list and not of the
+screen, so it also works in a table cell or a sidebar.
 
 `columns:` is how many columns a wide screen gets. A phone always gets one, and
 three columns become two on a medium screen.
