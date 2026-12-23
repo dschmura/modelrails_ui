@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `docs/versioning.md` says what counts as a breaking change, what each kind of release may contain, and how to update a component you have copied.
+
+### Changed
+
+- The examples in `docs/customization.md` match the components and tokens as they are now.
+
 ### Removed
 
 - `ROADMAP.md` and `MODELRAILS_STATUS.md`, which were out of date. `COMPONENT_STATUS.md` lists every component and how far it has been tested.

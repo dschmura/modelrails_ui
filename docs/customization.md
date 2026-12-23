@@ -6,9 +6,9 @@ There are three levels of customization, from lightest to deepest:
 
 ---
 
-## Level 1 — Design tokens (colors, radius, spacing)
+## Level 1 — Design tokens (colors and control height)
 
-All visual properties are driven by CSS variables defined in `app/assets/stylesheets/modelrails_ui.css` (exact path depends on your setup — see `rails g modelrails_ui:install`).
+Colors and the height of form controls are driven by CSS variables defined in `app/assets/stylesheets/modelrails_ui.css` (exact path depends on your setup — see `rails g modelrails_ui:install`).
 
 Tokens come in **three layers**, and which one you override decides how far the
 change reaches:
@@ -147,40 +147,42 @@ change you want — it keeps both ends consistent.
 
 ## Level 2 — Component classes
 
-Each component file lives in `app/components/ui/` and is plain Ruby. The Tailwind classes are defined as constants at the top of the file — edit them directly:
+Each component file lives in `app/components/ui/` and is plain Ruby. Its Tailwind classes are mostly in constants at the top of the file, and you can edit them. Button's are in `COMBOS`, one entry for each pair of `variant` and `tone`:
 
 ```ruby
 # app/components/ui/button_component.rb
 
-BASE_CLASSES = "inline-flex items-center justify-center gap-2 rounded-md text-sm font-semibold ..."
-
-VARIANTS = {
-  default: "bg-primary text-primary-foreground hover:bg-primary/90",
-  outline: "border bg-background hover:bg-accent",
-  # Add a new variant:
-  brand:   "bg-gradient-to-r from-indigo-500 to-purple-600 text-white hover:opacity-90"
+COMBOS = {
+  [ :solid, :primary ] => "btn-primary",
+  [ :solid, :danger ] => "btn-danger",
+  [ :outline, :neutral ] => "btn-secondary",
+  [ :text, :primary ] => "btn-touch-target btn-text btn-text-interactive",
+  [ :text, :danger ] => "btn-touch-target btn-text btn-text-danger",
+  # Your addition:
+  [ :solid, :brand ] => "btn-primary bg-accent hover:bg-accent-hover"
 }.freeze
 ```
 
 Then use it:
 
 ```erb
-<%= ui :button, "Subscribe", variant: :brand %>
+<%= ui :button, "Subscribe", variant: :solid, tone: :brand %>
 ```
 
-### Adding a variant to Badge
+The `.btn-*` classes are in `modelrails_ui.css`.
+
+### Adding a tone to Badge
 
 ```ruby
 # app/components/ui/badge_component.rb
-VARIANTS = {
-  default:     "...",
-  secondary:   "...",
-  destructive: "...",
-  outline:     "...",
-  # Your additions:
-  success: "border-transparent bg-green-500 text-white",
-  warning: "border-transparent bg-yellow-400 text-foreground"
+COMBOS = {
+  # ...the entries already there, then your addition:
+  [ :soft, :accent ] => "bg-surface text-accent border-border"
 }.freeze
+```
+
+```erb
+<%= ui :badge, "New", variant: :soft, tone: :accent %>
 ```
 
 ### Changing the tag or structure
@@ -188,9 +190,10 @@ VARIANTS = {
 Components use `content_tag` in `call` — you can change the HTML tag or structure freely:
 
 ```ruby
-# Make Button render a <span> by default instead of <button>
+# app/components/ui/card_component.rb
+# Make Card render a <section> instead of a <div>
 def call
-  content_tag(:span, content.presence || @label, class: component_classes, **@html_attrs)
+  content_tag(:section, content, class: cn(BASE, @extra_class), **@html_attrs)
 end
 ```
 
@@ -198,20 +201,22 @@ end
 
 ## Level 3 — Per-instance overrides
 
-Pass `class:` to any component to append Tailwind utilities to the generated classes. Your classes are added **after** the base classes, so they win:
+Pass `class:` to a component to add Tailwind utilities. Where yours conflict with the component's own, yours win:
 
 ```erb
 <%# Wider button %>
 <%= ui :button, "Continue", class: "w-full" %>
 
 <%# Tighter card %>
-<%= ui :card, class: "p-3 gap-3" %>
+<%= ui :card, class: "p-3 gap-3" do %>
+  Body
+<% end %>
 
-<%# Muted badge with extra spacing %>
-<%= ui :badge, "Draft", variant: :outline, class: "ml-2 opacity-60" %>
+<%# Badge with extra spacing %>
+<%= ui :badge, "Draft", variant: :outline, tone: :neutral, class: "ml-2" %>
 ```
 
-This works because all components pass `@extra_class` last through the `cn()` helper, which joins and deduplicates class names.
+This works because components pass your classes last to `cn`, which uses `tailwind_merge` to drop the ones yours replace. The `.btn-*` classes are not utilities, so `cn` keeps them. Your utilities still win there, because Tailwind puts utilities after component classes.
 
 ---
 
@@ -257,10 +262,15 @@ deliberate about *where* a change lives:
 
 | Change | Where it belongs | Survives `--force`? |
 |---|---|---|
-| Brand colour, surfaces, spacing | A token override (Level 1) | Yes — different file |
+| Brand colour, surfaces | A token override (Level 1) | Yes — `add` never changes the token file. `install` asks before replacing it |
 | One call site needs different utilities | `class:` on that call (Level 3) | Yes — your view |
 | A component needs different behaviour everywhere | A subclass in your app that inherits from `UI::…` and overrides the one method | Yes — your file |
 | Editing the generated file directly (Level 2) | — | **No** |
+
+A subclass keeps your code, but the class under it still changes. Private methods,
+constants and Tailwind classes can change in any release
+([what the promise leaves out](versioning.md#what-the-promise-leaves-out)), so
+if your subclass uses or overrides one, check the diff when you update.
 
 Level 2 is still the right answer when you genuinely want to own a component and
 stop tracking upstream — just make that a decision rather than a surprise.
