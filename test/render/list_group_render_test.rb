@@ -67,6 +67,17 @@ class ListGroupRenderTest < ViewComponent::TestCase
     assert_selector "ul.divide-border"
   end
 
+  # Clipping the group to round its corners cuts off a focused row's outline (WCAG 2.4.7),
+  # so the first and last rows take the group's corners instead.
+  def test_the_group_rounds_its_rows_and_does_not_clip_their_outline
+    items = render_item("Home", href: "/") + render_item("Docs", href: "/docs")
+    group = render_inline(UI::ListGroupComponent.new(class: "rounded-xl")) { items }.at_css("ul")[:class].split
+
+    assert_empty group.grep(/overflow/)
+    assert_equal %w[*:first:rounded-t-[inherit] *:last:rounded-b-[inherit]], group.grep(/\*:/)
+    assert_selector 'li > a[class~="rounded-[inherit]"]', count: 2
+  end
+
   def test_static_item_is_a_plain_non_focusable_li
     render_inline(UI::ListGroupItemComponent.new("Billing"))
 
