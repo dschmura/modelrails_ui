@@ -290,6 +290,25 @@ class CalendarRenderTest < ViewComponent::TestCase
     assert_selector "div[data-calendar-month-value='2026-06-01']"
   end
 
+  def test_a_callers_data_adds_to_the_wiring_and_does_not_replace_it
+    render_default(selected: JUNE, data: {
+      :controller => "report", :selected => "row", "calendar_selected_value" => "2026-01-01", :calendar_month_value => "2026-01-01"
+    })
+    root = page.find("div[data-controller]")
+
+    assert_equal %w[calendar report], root["data-controller"].split
+    assert_equal %w[2026-06-15 2026-06-01 row],
+      [root["data-calendar-selected-value"], root["data-calendar-month-value"], root["data-selected"]]
+    assert_equal 1, rendered_content.scan("data-calendar-selected-value").size
+  end
+
+  def test_a_callers_dashed_data_keys_do_not_replace_the_wiring_either
+    render_default(selected: JUNE, data: {"calendar-month-value" => "2020-01-01", "calendar-selected-value" => "2020-01-01", "row-id" => 7})
+
+    assert_equal 1, rendered_content.scan("data-calendar-month-value").size
+    assert_selector "div[data-calendar-month-value='2026-06-01'][data-calendar-selected-value='2026-06-15'][data-row-id='7']"
+  end
+
   def test_no_day_is_marked_pressed_or_selected_without_a_selection
     render_default
 

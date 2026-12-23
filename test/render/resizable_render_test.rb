@@ -54,6 +54,13 @@ class ResizableRenderTest < ViewComponent::TestCase
     assert_selector "div.focus-ring[role='separator']"
   end
 
+  # The group clips what is outside it, and the handle runs from edge to edge.
+  def test_the_handles_focus_outline_is_drawn_inside_the_handle
+    render_basic
+
+    assert_selector %(div[role='separator'][class~="focus-visible:-outline-offset-2"])
+  end
+
   # The keyboard path is wired: arrow/Home/End resize routes through onKeydown.
   def test_handle_wires_the_keyboard_resize_action
     render_basic

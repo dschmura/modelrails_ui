@@ -40,6 +40,13 @@ class CarouselRenderTest < ViewComponent::TestCase
     assert_selector "[data-carousel-target='dots'] button[aria-current='true']", count: 1
   end
 
+  # The carousel clips what is outside it, and the dots sit on its bottom edge.
+  def test_a_dots_focus_outline_is_drawn_inside_the_dot
+    carousel
+
+    assert_selector %([data-carousel-target='dots'] button.focus-ring[class~="focus-visible:-outline-offset-2"]), count: 3
+  end
+
   def test_pause_button_present_only_when_autoplay_set
     carousel(autoplay: 4000)
 

@@ -146,7 +146,8 @@ module BrowserHarness
         <main tabindex="-1">
         #{scenario[:body].call}
         </main>
-        <script type="module">
+        <!-- As in an app, a Turbo visit keeps the Stimulus that is already running. -->
+        <script type="module" data-turbo-eval="false">
           import { Application } from "@hotwired/stimulus"
           const application = Application.start()
           // Stimulus catches errors thrown in lifecycle callbacks and routes them here
@@ -177,6 +178,8 @@ Capybara.server = :webrick
 Capybara.app = BrowserHarness::APP
 Capybara.default_driver = :cuprite_gem
 Capybara.default_max_wait_time = 5
+
+BrowserHarness.refreshing_scenario("elsewhere", controllers: []) { "Another page" }
 
 # js_errors: true above turns an exception inside a controller into a test failure rather
 # than a silently dead component — the failure mode this lane exists to catch.
@@ -219,6 +222,19 @@ class BrowserTestCase < Minitest::Test
   # Two frames on, Stimulus has handled the mutations the morph caused.
   def wait_for_the_morph
     Timeout.timeout(5) { sleep 0.02 until page.evaluate_script("window.__morphed === true") }
+    page.evaluate_async_script("requestAnimationFrame(() => requestAnimationFrame(arguments[0]))")
+  end
+
+  # Leaves with Turbo and returns with the Back button, to Turbo's copy of the page as it was left.
+  def leave_and_come_back
+    page.execute_script("Turbo.visit('/elsewhere')")
+
+    assert_text "Another page"
+    # Clear of everything, or the page coming back under the pointer opens a panel itself.
+    page.driver.browser.mouse.move(x: 1100, y: 850)
+    page.go_back
+
+    assert_no_text "Another page"
     page.evaluate_async_script("requestAnimationFrame(() => requestAnimationFrame(arguments[0]))")
   end
 

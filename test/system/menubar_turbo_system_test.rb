@@ -1,0 +1,42 @@
+# frozen_string_literal: true
+
+require "system_test_helper"
+load_component "menubar", "menubar_menu_component.rb.tt"
+load_component "menubar", "menubar_component.rb.tt"
+
+{"with_ids" => ["x", "y"], "without_ids" => []}.each do |name, (file, edit)|
+  BrowserHarness.refreshing_scenario("menubar_turbo/#{name}", controllers: %w[menu menubar],
+    modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
+    UI::MenubarComponent.new(label: "Main").render_in(ActionController::Base.new.view_context) do |bar|
+      bar.with_menu(label: "File", **{id: file}.compact) { |menu| menu.with_item { "New" } }
+      bar.with_menu(label: "Edit", **{id: edit}.compact) { |menu| menu.with_item { "Undo" } }
+    end
+  end
+end
+
+# The server sends every item of the bar out of the tab order.
+class MenubarTurboSystemTest < BrowserTestCase
+  def test_tab_reaches_the_menubar_after_a_refresh
+    ["with_ids", "without_ids", "with_ids/guarded", "without_ids/guarded"].each do |name|
+      visit_scenario("menubar_turbo/#{name}")
+      refresh_page
+      page.execute_script("document.querySelector('main').focus()")
+      press(:Tab)
+
+      assert_equal "File", page.evaluate_script("document.activeElement.textContent"), name
+    end
+  end
+
+  def test_the_focused_item_is_the_one_tab_stop_after_a_refresh
+    ["", "/guarded"].each do |guard|
+      visit_scenario("menubar_turbo/with_ids#{guard}")
+      find_button("File").click
+      press(:Escape)
+      press(:Right)
+      refresh_page
+
+      assert_equal "Edit", page.evaluate_script("document.activeElement.textContent")
+      assert_selector "[role=menubar] > div > [tabindex='0']", count: 1, text: "Edit"
+    end
+  end
+end
