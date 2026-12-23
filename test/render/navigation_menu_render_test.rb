@@ -45,16 +45,22 @@ class NavigationMenuRenderTest < ViewComponent::TestCase
   def test_flyout_trigger_is_a_button_with_focus_ring_and_aria_expanded
     render_basic
 
-    assert_selector "button.focus-ring[type='button'][aria-expanded='false'][aria-haspopup='true']",
-      text: "Products"
+    assert_selector "button.focus-ring[type='button'][aria-expanded='false']", text: "Products"
     assert_selector "button[data-navigation-menu-target='trigger']", text: "Products"
+  end
+
+  # `aria-haspopup` would announce a menu; the flyout is a group of links.
+  def test_flyout_trigger_does_not_promise_a_menu
+    render_basic
+
+    assert_no_selector "[aria-haspopup]", visible: :all
   end
 
   # Disclosure wiring: the trigger's aria-controls points at its id'd, hidden flyout panel.
   def test_trigger_aria_controls_points_at_its_hidden_flyout_panel
     render_basic
 
-    trigger = page.find("button[aria-haspopup='true']")
+    trigger = page.find("button[aria-controls]")
     panel_id = trigger["aria-controls"]
 
     refute_nil panel_id
@@ -82,7 +88,7 @@ class NavigationMenuRenderTest < ViewComponent::TestCase
   def test_chevron_is_decorative
     render_basic
 
-    assert_selector "button[aria-haspopup='true'] svg[aria-hidden='true']"
+    assert_selector "button[aria-controls] svg[aria-hidden='true']"
   end
 
   # align: drives the list justification via a fail-loud enum.

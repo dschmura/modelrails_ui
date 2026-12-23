@@ -84,7 +84,8 @@ Omit `href:` to render a trigger button. Add any HTML content to the block — i
 
 - **Guarantees:** a **named** `<nav>` landmark (i18n default, override via `label:`);
   flyout triggers are real `<button>`s carrying `aria-expanded` (synced) +
-  `aria-controls` → their `id`'d panel; every flyout opens and closes [without a mouse](#opening-and-closing-a-flyout);
+  `aria-controls` → their `id`'d panel, and no `aria-haspopup`, which would announce a
+  menu; every flyout opens and closes [without a mouse](#opening-and-closing-a-flyout);
   the AAA offset
   `focus-ring` on every trigger, link and panel link; `aria-current="page"` on the
   active link; the chevron is decorative (`aria-hidden`).
