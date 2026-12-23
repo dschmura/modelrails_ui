@@ -126,7 +126,8 @@ module UI
             action: "pointerenter->navigation-menu#open pointerleave->navigation-menu#scheduleClose " \
                     "focusout->navigation-menu#closeOnFocusOut " \
                     "keydown.esc@document->navigation-menu#closeOnEscape " \
-                    "click@document->navigation-menu#closeOnClickOutside"
+                    "click@document->navigation-menu#closeOnClickOutside " \
+                    "navigation-menu:open@document->navigation-menu#closeForAnother"
           }) do
           concat trigger_btn
           concat flyout

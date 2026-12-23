@@ -57,6 +57,8 @@ Omit `href:` to render a trigger button. Add any HTML content to the block — i
 | Click or tap outside | Closes it |
 | Opening a dialog from the panel | Leaves it open behind the dialog, so focus can come back to it |
 
+Opening one flyout closes any other, except one behind an open dialog.
+
 ## API
 
 ### NavigationMenuComponent

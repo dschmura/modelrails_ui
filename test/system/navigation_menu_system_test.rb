@@ -233,6 +233,27 @@ class NavigationMenuSystemTest < BrowserTestCase
     assert_field "search", with: "widg"
   end
 
+  def test_opening_one_flyout_closes_the_other
+    trigger("Products").hover
+
+    assert_open "Products", "Widgets"
+    trigger("Company").hover
+
+    assert_open "Company", "About"
+    assert_equal 1, all("button[aria-expanded=true]", wait: 0).size
+  end
+
+  def test_a_flyout_closed_by_another_hands_focus_to_its_trigger
+    focus_on "Products"
+    press :Enter
+    press :Tab
+    trigger("Company").hover
+
+    assert_open "Company", "About"
+    assert_closed "Products", "Widgets"
+    assert_equal "Products", focused
+  end
+
   def test_a_tap_opens_and_the_next_tap_closes
     tap trigger("Products")
     wait_out_the_close_delay
