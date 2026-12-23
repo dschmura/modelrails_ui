@@ -72,11 +72,11 @@ class CalendarRenderTest < ViewComponent::TestCase
       render_inline(UI::CalendarComponent.new(month: JUNE, selected: JUNE))
     end
 
-    today = page.find("button[aria-current='date']")
+    today = page.find("button[aria-current='date'][data-state='on']")
 
-    assert_includes today[:class], "bg-interactive"
-    assert_includes today[:class], "text-text-on-interactive"
-    refute_includes today[:class], "text-text-heading"
+    assert_includes today[:class].split, "data-[state=on]:bg-interactive"
+    assert_includes today[:class].split, "data-[state=on]:text-text-on-interactive"
+    refute_includes today[:class].split, "text-text-heading"
   end
 
   # --- Day buttons carry a full-date accessible name -------------------------
@@ -136,6 +136,25 @@ class CalendarRenderTest < ViewComponent::TestCase
 
     assert_selector "button[data-calendar-date-param][tabindex='0']", count: 1
     assert_selector "button[tabindex='0'][aria-label='1 March 2030']"
+  end
+
+  def test_the_tab_stop_is_the_first_allowed_day_when_the_first_is_disabled
+    render_inline(UI::CalendarComponent.new(month: Date.new(2030, 3, 1), min: Date.new(2030, 3, 5)))
+
+    assert_selector "button[data-calendar-date-param][tabindex='0']", count: 1
+    assert_selector "button[tabindex='0'][aria-label='5 March 2030']:not([disabled])"
+  end
+
+  def test_a_disabled_selected_day_is_not_the_tab_stop
+    render_default(selected: JUNE, min: JUNE + 1)
+
+    assert_selector "button[tabindex='0'][aria-label='16 June 2026']:not([disabled])"
+  end
+
+  def test_no_day_is_a_tab_stop_when_every_day_is_disabled
+    render_default(max: Date.new(2026, 1, 1))
+
+    assert_no_selector "button[data-calendar-date-param][tabindex='0']"
   end
 
   # Day buttons wire both selection and keyboard navigation actions.
@@ -222,6 +241,15 @@ class CalendarRenderTest < ViewComponent::TestCase
     render_default(selected: JUNE)
 
     assert_no_selector "input[type='hidden']", visible: :all
+  end
+
+  # --- What the controller redraws the grid from ------------------------------
+
+  def test_the_root_carries_the_selection_the_bounds_and_the_week_start
+    render_default(selected: JUNE, min: JUNE - 5, max: JUNE + 5, weekday_start: :monday)
+
+    assert_selector "div[data-calendar-week-start-value='1'][data-selected='2026-06-15']" \
+                    "[data-calendar-min-value='2026-06-10'][data-calendar-max-value='2026-06-20']"
   end
 
   # --- html_attrs passthrough -------------------------------------------------

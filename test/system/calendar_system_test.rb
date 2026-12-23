@@ -6,6 +6,8 @@ load_component "calendar", "calendar_component.rb.tt"
 {
   "sunday" => {},
   "monday" => {weekday_start: :monday},
+  "selected" => {selected: Date.new(2026, 3, 10)},
+  "bounded" => {selected: Date.new(2026, 3, 10), min: Date.new(2026, 3, 5), max: Date.new(2026, 4, 9)},
   "named" => {name: "booking[date]"}
 }.each do |name, options|
   BrowserHarness.scenario("calendar/#{name}", controllers: %w[calendar]) do
@@ -22,9 +24,25 @@ class CalendarSystemTest < BrowserTestCase
 
   def month = find("[data-calendar-target=monthLabel]").text
 
+  def dates(css) = page.all(css).map { |button| button["data-calendar-date-param"] }
+
+  def allowed_days = dates("button[data-calendar-date-param]:enabled")
+
+  def tab_stops = dates("button[data-calendar-date-param][tabindex='0']")
+
   def focused_day = page.evaluate_script("document.activeElement.dataset.calendarDateParam")
 
   def focus(iso) = page.execute_script("document.querySelector(arguments[0]).focus()", "button[data-calendar-date-param='#{iso}']")
+
+  # No stylesheet here, so read which days a fill class applies to, not a computed colour.
+  def filled_days
+    page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll("button[data-calendar-date-param]"))
+        .filter((day) => day.classList.contains("bg-interactive") ||
+          (day.classList.contains("data-[state=on]:bg-interactive") && day.dataset.state === "on"))
+        .map((day) => day.dataset.calendarDateParam)
+    JS
+  end
 
   def days_under_the_wrong_weekday
     page.evaluate_script(<<~JS)
@@ -67,6 +85,130 @@ class CalendarSystemTest < BrowserTestCase
     assert_equal "2026-03-15", focused_day
   end
 
+  def test_the_servers_selected_day_stays_selected_once_the_controller_runs
+    visit_scenario("calendar/selected")
+
+    assert_equal ["2026-03-10"], filled_days
+    assert_equal ["2026-03-10"], dates("[aria-selected=true] button[aria-pressed=true]")
+    assert_equal ["2026-03-10"], tab_stops
+  end
+
+  def test_the_selected_colour_follows_the_date_through_paging
+    visit_scenario("calendar/selected")
+    turn_to("Next month")
+
+    assert_empty filled_days
+
+    turn_to("Previous month")
+
+    assert_equal ["2026-03-10"], filled_days
+  end
+
+  def test_the_selected_colour_moves_to_the_day_clicked
+    visit_scenario("calendar/selected")
+    day("2026-03-20").click
+
+    assert_equal ["2026-03-20"], filled_days
+    assert_equal ["2026-03-20"], dates("button[aria-pressed=true]")
+  end
+
+  def test_the_days_allowed_follow_the_dates_through_paging
+    visit_scenario("calendar/bounded")
+
+    assert_equal %w[2026-03-05 2026-04-09], allowed_days.minmax
+
+    turn_to("Next month")
+
+    assert_equal %w[2026-03-29 2026-04-09], allowed_days.minmax
+
+    day("2026-04-09").click
+
+    assert_equal ["2026-04-09"], filled_days
+  end
+
+  def test_a_month_with_no_allowed_day_has_no_tab_stop_and_can_be_left
+    visit_scenario("calendar/bounded")
+    2.times { turn_to("Next month") }
+
+    assert_equal "May 2026", month
+    assert_empty allowed_days
+    assert_empty tab_stops
+
+    turn_to("Previous month")
+
+    assert_equal ["2026-04-01"], tab_stops
+  end
+
+  def test_the_tab_stop_skips_disabled_days
+    visit_scenario("calendar/bounded")
+    day("2026-03-20").click
+    turn_to("Next month")
+    turn_to("Previous month")
+
+    assert_equal ["2026-03-20"], tab_stops
+
+    turn_to("Next month")
+    day("2026-04-02").click
+    turn_to("Previous month")
+
+    assert_equal ["2026-04-02"], tab_stops
+  end
+
+  def test_arrows_stay_put_at_the_edge_of_the_range
+    visit_scenario("calendar/bounded")
+    focus("2026-03-05")
+    press(:left)
+    press(:up)
+
+    assert_equal "2026-03-05", focused_day
+
+    focus("2026-04-09")
+    press(:right)
+    press(:down)
+
+    assert_equal "2026-04-09", focused_day
+    assert_equal "March 2026", month
+    assert_equal ["2026-04-09"], tab_stops
+  end
+
+  def test_home_and_end_stop_at_the_edge_of_the_range
+    visit_scenario("calendar/bounded")
+    focus("2026-03-06")
+    press(:home)
+
+    assert_equal "2026-03-05", focused_day
+
+    focus("2026-04-08")
+    press(:end)
+
+    assert_equal "2026-04-09", focused_day
+  end
+
+  def test_page_keys_land_on_an_allowed_day_and_stop_where_there_is_none
+    visit_scenario("calendar/bounded")
+    focus("2026-03-10")
+    press(:pagedown)
+
+    assert_equal "April 2026", month
+    assert_equal "2026-04-01", focused_day
+
+    press(:pagedown)
+
+    assert_equal "April 2026", month
+    assert_equal "2026-04-01", focused_day
+
+    press(:pageup)
+
+    assert_equal "March 2026", month
+    assert_equal "2026-03-05", focused_day
+    assert_equal ["2026-03-05"], tab_stops
+
+    press(:pageup)
+
+    assert_equal "March 2026", month
+    assert_equal "2026-03-05", focused_day
+  end
+
   def test_a_named_calendar_submits_blank_until_a_day_is_picked
     visit_scenario("calendar/named")
 
@@ -75,5 +217,27 @@ class CalendarSystemTest < BrowserTestCase
     day("2026-03-20").click
 
     assert_equal "2026-03-20", submitted_date
+  end
+
+  def test_a_calendar_without_bounds_pages_with_the_keyboard_as_far_as_you_like
+    visit_scenario("calendar/sunday")
+    focus("2026-03-01")
+    press(:left)
+
+    assert_equal "2026-02-28", focused_day
+
+    3.times { press(:pagedown) }
+
+    assert_equal "May 2026", month
+    assert_equal ["2026-05-01"], tab_stops
+    assert_no_stimulus_errors
+  end
+
+  def test_axe_is_clean_after_paging_a_bounded_calendar
+    visit_scenario("calendar/bounded")
+    turn_to("Next month")
+
+    assert_axe_clean
+    assert_no_stimulus_errors
   end
 end
