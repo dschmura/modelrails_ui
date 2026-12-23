@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.1] - 2026-12-23
+
+Fixes for pages that refresh themselves, the Back button, the keyboard and focus outlines.
+
+An app that upgrades keeps its own copies until it copies them again. This copies every component fixed below; leave out the ones you don't have:
+
+```bash
+rails g modelrails_ui:add dialog sheet drawer gallery calendar date_picker timepicker data_table combobox carousel banner popover dropdown_menu context_menu menubar navbar speed_dial navigation_menu mega_menu hover_card list_group table resizable form_draft
+```
+
 ### Added
 
 - `docs/versioning.md` says what counts as a breaking change, what each kind of release may contain, and how to update a component you have copied.
@@ -15,6 +25,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The README's install line names the current version. It still said v0.16.0.
 - The examples in `docs/customization.md` match the components and tokens as they are now.
+
+### Fixed
+
+- `dialog`, `sheet` and `drawer`: an open one with a fixed `id:` stays open, with focus where it was. Before, it vanished and left the whole page dead to clicks and keys. It closes when a form inside it saves and redirects the page. Copy `gallery` again too: it shares their controller, and without its update a refresh leaves an open lightbox blank.
+- `gallery`: an open lightbox keeps its picture, caption and counter. If that picture is gone, the next one shows; if none are left, it closes.
+- `calendar`: the month you turned to stays, and the days, their names and the pressed day agree.
+- `calendar`: focus on a day that becomes disabled moves to one you can pick, or to the button that leads back to one. It was lost.
+- `calendar`: a `data:` of your own adds to its controller and can't replace its month or selection.
+- `date_picker`: the pressed day follows the field when you type or clear a date, with or without a refresh.
+- `date_picker`: the calendar opens on the month of its date, typed or picked. Without one it opens on the nearest month `min:` and `max:` allow. It always opened on the current month.
+- `date_picker` and `timepicker`: one click opens a popover that a refresh closed. It took two. The new `date_picker` needs the new `calendar`.
+- `data_table`: the sort, the search text and the page stay, and new rows are sorted and filtered in. A third click on a sorted column now returns the rows to their original order.
+- `combobox`: an open list stays open with the typed text and the active option, and the text, the marked option and the submitted value agree.
+- `carousel`: the slide, the dots, the pause button and the spoken position stay in step.
+- `banner`: a dismissed one stays dismissed until its message changes. It is now hidden, not removed from the page.
+- `popover`, `dropdown_menu`, `context_menu` and `menubar`: one click opens a panel that a refresh closed, in an app that keeps browser-changed attributes through a refresh. It took two, and the button still said open.
+- `popover`, `dropdown_menu`, `context_menu` and `menubar`: one that an app keeps open through a refresh closes again with Escape or a click elsewhere. It could stay open for good.
+- `menubar`: Tab still reaches it after a refresh. It dropped out of the tab order.
+- `navbar`, `speed_dial` and `navigation_menu`: the button says its panel is closed after a refresh closed it, in an app that keeps browser-changed attributes. It still said open.
+- `popover`, `dropdown_menu`, `context_menu`, `menubar`, `mega_menu`, `navigation_menu`, `date_picker` and `timepicker`: a panel left open by leaving the page is closed when you come back with the Back button, and opens again in one go. It was invisible while its button said open.
+- `hover_card`: one no longer comes back open with the Back button.
+- `navigation_menu`: the keyboard can open a flyout. Enter, Space and a click or tap open and close it, Tab goes into its links, Escape closes it from anywhere on the page, after any dialog or `dropdown_menu` open on top, and moving focus away closes it. It opened only on hover. Opening one closes any other, except one behind an open dialog. Take the component and the controller together. If you changed either file, merge the new version into yours: with only one of the two, a flyout still opens on hover but not with the keyboard, and a tap may not hold it open.
+- `navigation_menu`: the flyout button no longer has `aria-haspopup`, which announced a menu that isn't there. Update any test that looks for it.
+- `navigation_menu`: a `data:` on an entry with a flyout adds to its button's wiring and can't replace it.
+- `list_group`: a focused row shows its whole outline. The group cut it off, and a group with one row showed almost none. Something of yours that fills a row to its edge now has to round its own corners.
+- `table`, `data_table`, `carousel` and `resizable`: the focus outline shows whole on a table's sideways scroll area and header links, a sort button, a slide's dot and the resize handle. It was cut off, and the scroll area showed none.
+- `form_draft`: Recover and Discard keep focus in the form when it has no ordinary field, such as one with only a rich-text editor. It was lost.
+- `add menubar` also installs the `menu` controller its menus need. Alone, it left them unable to open. Nothing to copy again if your menus open.
+- `add date_picker` also installs `calendar`, and `add form_field` also installs `label`, which they need to render. One you already have is left alone, so nothing to copy again.
 
 ### Removed
 
