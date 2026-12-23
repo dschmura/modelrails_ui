@@ -40,10 +40,13 @@ The line keeps its thickness at any size.
 
 | Values | Drawn as |
 |---|---|
-| Two or more | A line from the lowest value to the highest |
+| Two or more | A line from the first value to the last |
 | All the same | A flat line in the middle |
 | One | A short flat line in the middle |
 | None | An empty space of the same size |
+
+With no values, a `label:` is still read out though nothing is drawn. Make it say
+so, such as "No sign-ups yet", or leave the sparkline out.
 
 The lowest value always sits at the bottom, so two sparklines side by side don't
 share a scale.
@@ -56,7 +59,11 @@ share a scale.
 | `label` | String | `nil` | What the line shows, for screen readers |
 | `**html_attrs` | Hash | — | Forwarded to the `<svg>` |
 
-A `nil`, a string or any other value that isn't a finite number raises
+`label:` alone decides how screen readers treat the line. A `role` or `aria-hidden`
+you pass is ignored, and an `aria-label` or `aria-labelledby` raises
+`ArgumentError`.
+
+In `values:`, a `nil`, a string or any other value that isn't a finite number raises
 `ArgumentError`. Decide what a gap in your data means before you pass it: leave
 the point out, or use `0`.
 
@@ -72,7 +79,8 @@ the point out, or use `0`.
 ## Accessibility contract
 
 - **Guarantees:** with a `label:`, one named image; without one, hidden from
-  screen readers; the line follows the text color, including in forced colors mode.
+  screen readers; the line follows the text color. In forced colors mode it takes the
+  reader's own text color, even if you set a color with `class:`.
 - **You supply:** a `label:` that states the trend, such as "Sign-ups rose from 3
   to 12 this week", unless text beside the line already does. "Sparkline" or
   "chart" says nothing useful.

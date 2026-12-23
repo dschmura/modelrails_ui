@@ -35,6 +35,11 @@ full" does here.
 | Example | 7 GB of 10 GB used | An upload that is 70% done |
 | Is full good? | It depends | Yes, the task is finished |
 
+Decimals are rounded to two places, or to more when the range is small.
+
+When `min:` isn't `0`, "18 of 25" doesn't tell the whole story. Use `value_text:`
+to give the range, such as "18 °C, between 15 °C and 25 °C".
+
 ### Values outside the range
 
 A value below `min:` or above `max:` is moved to the nearest end. This applies to

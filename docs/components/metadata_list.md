@@ -26,7 +26,11 @@ Creates `app/components/ui/metadata_list_component.rb`.
 ### Empty values
 
 An item with no block, or a blank one, shows a dash. Screen readers hear "None"
-instead. A value of `0` is not empty and shows as "0".
+instead.
+
+Anything else the block returns is turned into text with `to_s`, so a date, `0` or
+`false` shows up. Use `l(date)` to show a date the way your readers write it. A
+list is not a value: join it first, for example with `to_sentence`.
 
 If every value could be missing, you still get a full list of dashes. Leave out
 the items that don't apply when that says more.

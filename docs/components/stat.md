@@ -33,11 +33,12 @@ news. Rising costs go up and are bad:
 
 ```erb
 <%= ui :stat, label: "Running costs", delta: "12%", direction: :up,
-       sentiment: :negative, hint: "Over budget" do %>$4,310<% end %>
+       sentiment: :negative do %>$4,310<% end %>
 ```
 
-`sentiment:` only changes the color, so some readers won't see it. If good or bad
-matters, say it in words too, as "Over budget" does here.
+A good or bad change gets a color and an icon: a check in a circle for good, a
+warning triangle for bad. Screen readers hear "Up 12% bad". `:neutral` adds
+nothing. Without a `delta:`, `sentiment:` has nothing to mark.
 
 ## API
 
@@ -46,18 +47,19 @@ matters, say it in words too, as "Over budget" does here.
 | `label` | String | required | What the number counts |
 | `delta` | String | `nil` | The size of the change |
 | `direction` | Symbol | `nil` | `:up`, `:down` or `:flat`. Adds the word and an arrow |
-| `sentiment` | Symbol | `:neutral` | `:neutral`, `:positive` or `:negative` |
+| `sentiment` | Symbol | `:neutral` | `:neutral`, `:positive` or `:negative`. Colors the delta, and adds an icon and a hidden word |
 | `hint` | String | `nil` | A short line under the number |
 | `**html_attrs` | Hash | — | Forwarded to the outer `<div>` |
 
-The value is the block. It appears exactly as you pass it, so format it first,
-for example with `number_with_delimiter`.
+The value is the block. A string appears as you pass it, and anything else is
+turned into text with `to_s`. Format it first if you need to, for example with
+`number_with_delimiter`.
 
 These raise `ArgumentError`: a blank `label:`, no value, an unknown `direction:`
 or `sentiment:`, and a `direction:` with no `delta:`.
 
-The words come from `modelrails_ui.stat.up`, `.down` and `.flat` in your locale
-file.
+The words come from `modelrails_ui.stat.up`, `.down`, `.flat`, `.good` and `.bad`
+in your locale file.
 
 ## When to use
 
@@ -73,7 +75,8 @@ file.
 ## Accessibility contract
 
 - **Guarantees:** the direction is a visible word, not only an arrow or a color;
-  the arrow is hidden from screen readers; no heading element, so a row of stats
-  doesn't change the page's outline; 7:1 text contrast.
-- **You supply:** a label that makes sense on its own, a heading above a group of
-  stats, and words for good or bad news when that matters.
+  good and bad differ by icon as well as color, and screen readers hear the
+  word; the icons are hidden from screen readers; no heading element, so a row of
+  stats doesn't change the page's outline; 7:1 text contrast.
+- **You supply:** a label that makes sense on its own, and a heading above a group
+  of stats.

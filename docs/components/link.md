@@ -29,8 +29,9 @@ The text can also be a block. If you pass both, the block wins.
 ```
 
 `external: true` sets `target="_blank"` and adds `noopener` to any `rel:` you
-pass. Screen readers hear "(opens in a new tab)" after the text. Nothing visible
-says so. If sighted readers need to know too, say it in the text around the link.
+pass. A small icon after the text shows that the link opens a new tab, and screen
+readers hear "(opens in a new tab)". The icon stays on the same line as the last
+word.
 
 ### The current page
 
@@ -46,7 +47,7 @@ This sets `aria-current="page"`. It doesn't change how the link looks.
 |---|---|---|---|
 | `text` | String | `nil` | The link text, passed first. Or use a block |
 | `href` | String | required | Where the link goes |
-| `external` | Boolean | `false` | Opens a new tab and says so to screen readers |
+| `external` | Boolean | `false` | Opens a new tab, with an icon and hidden text that say so |
 | `current` | Boolean | `false` | Sets `aria-current="page"` |
 | `**html_attrs` | Hash | — | Forwarded to the `<a>` |
 
@@ -75,5 +76,6 @@ The hidden text comes from `modelrails_ui.link.new_tab` in your locale file.
   it a 44px box with `class: "inline-flex min-h-input min-w-11 items-center"`.
 - **You supply:** text that makes sense read on its own. "Read the setup guide"
   works, and "click here" doesn't.
-- **Avoid:** `bg-surface-sunken` behind a link in the light theme. The link color
-  measures 6.86:1 there, just under 7:1.
+- **On `bg-surface-sunken`:** pass `class: "text-text-heading"`. In the light theme
+  the link color measures 6.86:1 there, which misses our 7:1 rule. The heading
+  color passes, and the underline still marks the link.
