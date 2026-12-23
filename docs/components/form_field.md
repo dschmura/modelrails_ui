@@ -13,8 +13,8 @@ Creates `app/components/ui/form_field_component.rb`.
 ## Usage
 
 ```erb
-<%= ui :form_field, label: "Email" do %>
-  <%= ui :input, type: "email", name: "user[email]", id: "user_email" %>
+<%= ui :form_field, label: "Email" do |f| %>
+  <%= ui :input, type: "email", name: "user[email]", **f.input_attrs %>
 <% end %>
 ```
 
@@ -34,10 +34,8 @@ The control arrives as a block, so the component yields its field context
 <%= ui :form_field,
        label: "Username",
        hint:  "Letters and numbers only.",
-       error: @user.errors[:username].first do %>
-  <%= ui :input, name: "user[username]", id: "user_username",
-                 value: @user.username,
-                 "aria-invalid": @user.errors[:username].any? %>
+       error: @user.errors[:username].first do |f| %>
+  <%= ui :input, name: "user[username]", value: @user.username, **f.input_attrs %>
 <% end %>
 ```
 
@@ -46,8 +44,8 @@ Both the hint and error render; `aria-describedby` names the error first so assi
 ## Required field
 
 ```erb
-<%= ui :form_field, label: "Password", required: true do %>
-  <%= ui :input, type: "password", name: "user[password]", id: "user_password" %>
+<%= ui :form_field, label: "Password", required: true do |f| %>
+  <%= ui :input, type: "password", name: "user[password]", **f.input_attrs %>
 <% end %>
 ```
 
@@ -59,13 +57,13 @@ FormField works with any input component:
 
 ```erb
 <%# With select %>
-<%= ui :form_field, label: "Country" do %>
-  <%= ui :select, name: "user[country]", options: ["US", "CA", "MX"] %>
+<%= ui :form_field, label: "Country" do |f| %>
+  <%= ui :select, name: "user[country]", options: ["US", "CA", "MX"], **f.input_attrs %>
 <% end %>
 
 <%# With textarea %>
-<%= ui :form_field, label: "Bio", hint: "Max 280 characters." do %>
-  <%= ui :textarea, name: "user[bio]", id: "user_bio" %>
+<%= ui :form_field, label: "Bio", hint: "Max 280 characters." do |f| %>
+  <%= ui :textarea, name: "user[bio]", **f.input_attrs %>
 <% end %>
 ```
 
@@ -91,6 +89,7 @@ FormField works with any input component:
   component already.
 - The control renders its own `<label>`, as `checkbox` and `radio_group` do — a
   second label names the control twice.
+- Several fields share one name, such as an address — use `fieldset`.
 
 ## Accessibility contract
 

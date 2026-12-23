@@ -53,8 +53,9 @@ wiring). Four buckets:
 **Wrapped** — render through `FormFieldComponent` + a `UI::*` control, with
 full label/hint/error/aria wiring: `text_field`, `email_field`,
 `password_field` (defaults `autocomplete: "new-password"`), `url_field`,
-`tel_field`, `number_field`, `date_field`, `search_field`, `text_area`,
-`file_field`, `select`. Plus two more that don't go through
+`tel_field`, `number_field`, `date_field`, `time_field`, `datetime_field` (+
+`datetime_local_field`), `search_field`, `text_area`, `file_field`, `select`.
+Plus two more that don't go through
 `FormFieldComponent` but are still builder-aware: `submit` (see below) and
 `error_summary` (a shim, not a Rails-named override — see below).
 
@@ -75,10 +76,10 @@ intercept them.
 **Known-unwrapped** — also Rails' own implementation, but *not yet* wrapped,
 so you get no aria wiring from the builder: `rich_text_area`, `radio_button`
 (the bare-input primitive; use `collection_radio_buttons` for the wrapped
-group), `collection_select`, `datetime_local_field`. The `date_select`
+group), `collection_select`. The `date_select`
 multiparameter family (`date_select`, `time_select`, `datetime_select`) is
-**never** wrapped — reach for `date_picker` instead of Rails' multiparameter
-selects.
+**never** wrapped — reach for `date_picker`, `time_field` or `datetime_field`
+instead of Rails' multiparameter selects.
 
 ### Why `check_box` needs a re-alias, not just an override
 
@@ -88,6 +89,29 @@ alias-definition time. Overriding only `check_box` would leave `f.checkbox`
 walking straight past this builder. The template defines `checkbox` and then
 re-aliases `check_box` to it, so both names produce identical, wrapped
 output (see `test_check_box_legacy_name_produces_identical_output`).
+
+## Times
+
+```erb
+<%= f.time_field :opens_at %>
+<%= f.datetime_field :starts_at, help: "In your time zone." %>
+```
+
+- **Format:** a saved time shows as `09:30`, and a date-time as
+  `2026-12-22T09:30`.
+- **Seconds:** they show only when the value has some, so saving the form doesn't
+  lose them. Rails' own fields always show them. Pass `include_seconds: true` to
+  always show seconds, or `false` to never show them. With `false`, saving drops
+  any stored seconds.
+- **Step:** when seconds show, the field gets `step="1"`, because a browser
+  otherwise accepts whole minutes only. Milliseconds get `step="0.001"`. Your own
+  `step:` wins.
+- **Time zone:** a time zone aware attribute shows its wall time in `Time.zone`, as
+  Rails' own field does.
+- **After an error:** what the person typed comes back. A value your code assigned
+  in another shape, such as `"2026-12-22 09:30:00 UTC"`, is formatted first, because
+  a browser shows nothing for a value it can't read.
+- **`min:`, `max:` and `value:`** take a time or a string, as in Rails.
 
 ## Checkbox family
 
