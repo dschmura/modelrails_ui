@@ -19,10 +19,14 @@ Creates `app/components/ui/input_group_component.rb`.
   <%= ui :input_group do |g| %>
     <% g.with_leading { "$" } %>
     <% g.with_trailing { "USD" } %>
-    <%= ui :number_input, name: "product[price]", **g.input_attrs(**f.input_attrs) %>
+    <%= ui :number_input, name: "product[price]", value: @product.price_before_type_cast,
+          **g.input_attrs(**f.input_attrs) %>
   <% end %>
 <% end %>
 ```
+
+`price_before_type_cast` keeps what the person typed after an error, even when it
+isn't a number.
 
 The block holds one control: `input`, `select`, `textarea` or `number_input`.
 
@@ -50,20 +54,26 @@ link, so it raises `ArgumentError`.
 ## With a button
 
 ```erb
-<%= ui :input_group do |g| %>
-  <% g.with_trailing do %>
-    <%= ui :button, "Apply", variant: :text %>
+<%= ui :form_field, label: "Discount code", id: "order_code" do |f| %>
+  <%= ui :input_group do |g| %>
+    <% g.with_trailing do %>
+      <%= ui :button, "Apply", variant: :text %>
+    <% end %>
+    <%= ui :input, name: "order[code]", value: @order.code, **g.input_attrs(**f.input_attrs) %>
   <% end %>
-  <%= ui :input, name: "code", **g.input_attrs(id: "code") %>
 <% end %>
 ```
 
 A button has its own name, so it does not describe the control. When it has focus,
 it shows its own outline.
 
+A slot holds text or a button, not both. Text beside a button raises
+`ArgumentError`, because its link to the control would be lost. Text inside the
+button's own wrapper, such as a tooltip, is fine.
+
 ## With an icon
 
-Hide a decorative icon with `aria-hidden="true"`. If the icon carries meaning, give
+Hide a decorative icon with `aria-hidden="true"`; it is not linked to the control. If the icon carries meaning, give
 it a name with `role="img"` and `aria-label`.
 
 ## Invalid and disabled
@@ -88,7 +98,7 @@ added text stays easy to read. A button in a slot stays on, so disable it yourse
 
 | Method | Returns |
 |--------|---------|
-| `input_attrs(id:, **attrs)` | The attributes to spread into the control. A missing id raises `ArgumentError` |
+| `input_attrs(id:, **attrs)` | The attributes to spread into the control. Without an id it raises `ArgumentError`: pass `id:` here, or to the `form_field` |
 
 ## When to use
 

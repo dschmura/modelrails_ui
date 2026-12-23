@@ -30,6 +30,13 @@ class InputGroupRenderTest < ViewComponent::TestCase
     end
   end
 
+  def render_slot(html)
+    render_inline(UI::InputGroupComponent.new) do |g|
+      g.with_leading { html.html_safe }
+      input(**g.input_attrs(id: "price"))
+    end
+  end
+
   # --- structure ------------------------------------------------------------
 
   def test_the_parts_sit_in_reading_order_inside_one_control
@@ -107,10 +114,46 @@ class InputGroupRenderTest < ViewComponent::TestCase
     assert_no_selector "[data-slot='input-group-addon'].pe-3"
   end
 
-  def test_input_attrs_need_an_id
-    error = assert_raises(ArgumentError) { render_price({}) }
+  def test_input_attrs_need_an_id_and_say_where_to_put_it
+    field = UI::FormFieldComponent.new
+    error = assert_raises(ArgumentError) { render_price(field.input_attrs) }
 
-    assert_includes error.message, "id"
+    assert_includes error.message, "form_field"
+    assert_includes error.message, "id:"
+  end
+
+  def test_a_slot_with_nothing_to_say_is_not_linked
+    ['<svg aria-hidden="true"><title>Globe</title></svg>', "<svg></svg>", '<i aria-hidden="true">*</i>'].each do |icon|
+      render_slot(icon)
+
+      assert_no_selector "input[aria-describedby]"
+      assert_selector "[data-slot='input-group-addon'].ps-3:not([id])"
+    end
+  end
+
+  def test_a_named_icon_is_linked
+    ['<svg role="img" aria-label="Weight"></svg>', "<svg><title>Weight</title></svg>", '<img alt="Weight">'].each do |icon|
+      render_slot(icon)
+
+      assert_selector "input[aria-describedby='price-leading']"
+    end
+  end
+
+  def test_text_beside_a_button_in_one_slot_raises_instead_of_losing_its_link
+    ["kg <button>Apply</button>", "<span>kg</span><button>Apply</button>"].each do |mixed|
+      error = assert_raises(ArgumentError) { render_slot(mixed) }
+
+      assert_includes error.message, "not both"
+    end
+  end
+
+  def test_a_button_with_its_own_wrapper_or_icon_is_fine
+    ["<button>Apply</button>\n", '<svg aria-hidden="true"></svg><button>Apply</button>',
+      '<div><button>?</button><span role="tooltip">Help</span></div>'].each do |allowed|
+      render_slot(allowed)
+
+      assert_no_selector "input[aria-describedby]"
+    end
   end
 
   def test_a_slot_filled_after_input_attrs_raises_instead_of_losing_its_link
