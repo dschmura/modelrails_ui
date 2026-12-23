@@ -91,6 +91,10 @@ class FormBuilderRenderTest < ViewComponent::TestCase
     page_for(event_builder(event).public_send(helper, :starts_at, options)).find("input")[:value]
   end
 
+  def step_of(event, **options)
+    page_for(event_builder(event).time_field(:starts_at, options)).find("input")[:step]
+  end
+
   def rails_value_of(event, helper, **options)
     html = vc_test_controller.view_context.public_send(helper, :b1_event, :starts_at, object: event, **options)
     page_for(html).find("input")[:value]
@@ -267,22 +271,69 @@ class FormBuilderRenderTest < ViewComponent::TestCase
 
   def test_a_saved_time_shows_hours_and_minutes_in_the_local_zone
     in_new_york do
-      event = B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30, 15))
+      event = B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30))
 
       assert_equal "09:30", value_of(event, :time_field)
       assert_equal "2026-12-22T09:30", value_of(event, :datetime_field)
     end
   end
 
-  def test_include_seconds_matches_rails_own_format
+  # Showing only minutes would zero the stored seconds on the next save.
+  def test_stored_seconds_are_shown_so_saving_keeps_them
     in_new_york do
       event = B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30, 15))
 
       %i[time_field datetime_field].each do |helper|
-        assert_equal rails_value_of(event, helper), value_of(event, helper, include_seconds: true)
-        assert_equal rails_value_of(event, helper, include_seconds: false), value_of(event, helper)
+        assert_equal rails_value_of(event, helper), value_of(event, helper)
       end
     end
+  end
+
+  def test_an_explicit_include_seconds_wins_and_matches_rails_own_format
+    in_new_york do
+      [15, 0].product(%i[time_field datetime_field], [true, false]).each do |seconds, helper, include_seconds|
+        event = B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30, seconds))
+
+        assert_equal rails_value_of(event, helper, include_seconds: include_seconds),
+          value_of(event, helper, include_seconds: include_seconds)
+      end
+    end
+  end
+
+  def test_include_seconds_false_also_trims_what_was_typed
+    event = B1Event.new(starts_at: "2026-12-22T09:30:15")
+
+    assert_equal "2026-12-22T09:30", value_of(event, :datetime_field, include_seconds: false)
+  end
+
+  # Without a step, a browser accepts whole minutes only.
+  def test_step_allows_seconds_whenever_they_are_shown
+    with_seconds = B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30, 15))
+    without = B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30))
+
+    assert_equal "1", step_of(with_seconds)
+    assert_equal "1", step_of(B1Event.new(starts_at: "09:30:15"))
+    assert_equal "1", step_of(without, include_seconds: true)
+  end
+
+  def test_step_is_left_alone_when_only_minutes_show_or_the_caller_sets_it
+    with_seconds = B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30, 15))
+
+    assert_nil step_of(B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30)))
+    assert_nil step_of(with_seconds, include_seconds: false)
+    assert_equal "5", step_of(with_seconds, step: 5)
+  end
+
+  def test_step_allows_milliseconds_when_the_time_has_them
+    assert_equal "0.001", step_of(B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30, 15.5r)))
+  end
+
+  # A max cut to the minute would sit before the value and block the form.
+  def test_min_and_max_show_seconds_when_the_value_does
+    time = Time.utc(2026, 12, 22, 14, 30, 15)
+    input = page_for(event_builder(B1LoadedEvent.new(starts_at: time)).datetime_field(:starts_at, max: time)).find("input")
+
+    assert_equal "2026-12-22T14:30:15", input[:max]
   end
 
   def test_include_seconds_never_reaches_the_input

@@ -98,11 +98,14 @@ output (see `test_check_box_legacy_name_produces_identical_output`).
 ```
 
 - **Format:** a saved time shows as `09:30`, and a date-time as
-  `2026-12-22T09:30`. Rails' own fields show seconds unless you pass
-  `include_seconds: false`. Here it is the other way round: pass
-  `include_seconds: true` to get Rails' format with seconds.
-- **Seconds are dropped on save:** if a stored value has seconds that matter, pass
-  `include_seconds: true`. Without it, saving the form sets them to zero.
+  `2026-12-22T09:30`.
+- **Seconds:** they show only when the value has some, so saving the form doesn't
+  lose them. Rails' own fields always show them. Pass `include_seconds: true` to
+  always show seconds, or `false` to never show them. With `false`, saving drops
+  any stored seconds.
+- **Step:** when seconds show, the field gets `step="1"`, because a browser
+  otherwise accepts whole minutes only. Milliseconds get `step="0.001"`. Your own
+  `step:` wins.
 - **Time zone:** a time zone aware attribute shows its wall time in `Time.zone`, as
   Rails' own field does.
 - **After an error:** what the person typed comes back. A value your code assigned

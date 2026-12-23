@@ -27,7 +27,7 @@ module UI
     CHECKBOX_ROW_CLASSES = "flex min-h-input items-center gap-3 text-sm text-text-body"
     LEGEND_CLASSES = "text-sm font-medium text-text-body"
 
-    # Minutes by default, unlike Rails. `seconds` is Rails' own format; `typed` is what a browser submits.
+    # The two formats are Rails' own, with and without seconds; `typed` is what a browser submits.
     TIME_FORMATS = {
       "time" => { minutes: "%H:%M", seconds: "%T.%L", typed: /\A\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?\z/ },
       "datetime-local" => { minutes: "%Y-%m-%dT%H:%M", seconds: "%Y-%m-%dT%T",
@@ -338,25 +338,41 @@ module UI
       end
     end
 
+    # Seconds show when the caller asks, or when hiding them would lose them on save.
     def time_input_field(method, type, options)
       options = options.dup
       formats = TIME_FORMATS.fetch(type)
-      format = formats.fetch(options.delete(:include_seconds) ? :seconds : :minutes)
-      value = options.fetch(:value) { time_value(method, formats.fetch(:typed)) }
+      include_seconds = !!options.delete(:include_seconds) if options.key?(:include_seconds)
+      value = options.fetch(:value) { time_value(method, formats.fetch(:typed), include_seconds) }
+      include_seconds = seconds?(value) if include_seconds.nil?
+      format = formats.fetch(include_seconds ? :seconds : :minutes)
 
       options[:value] = format_time(value, format)
+      options[:step] = seconds_step(options[:value]) if include_seconds && !options.key?(:step)
       %i[min max].each { |limit| options[limit] = format_time(parse_time(options[limit]), format) if options[limit] }
       input_field(method, type, options)
     end
 
     # What a browser submitted goes back as typed. Anything else goes through the reader,
     # which gives the zone's wall time and a shape the browser can show.
-    def time_value(method, typed)
+    def time_value(method, typed, include_seconds)
       raw = field_value(method, {})
-      return raw if raw.is_a?(String) && raw.match?(typed)
+      trim = include_seconds == false && raw.to_s.count(":") > 1
+      return raw if raw.is_a?(String) && raw.match?(typed) && !trim
 
       cast = object.public_send(method) if object.respond_to?(method)
       cast.nil? && raw.is_a?(String) ? raw : cast
+    end
+
+    def seconds?(value)
+      return value[/\d{2}:\d{2}:([\d.]+)/, 1].to_f.positive? if value.is_a?(String)
+
+      value.respond_to?(:sec) && value.sec.positive?
+    end
+
+    # Browsers accept whole minutes only unless a step says otherwise.
+    def seconds_step(value)
+      value.to_s[/\.(\d+)\z/, 1].to_i.positive? ? "0.001" : 1
     end
 
     def format_time(value, format)

@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CONTRIBUTING.md` says how to build a component, and a new issue form requests one.
 - `fieldset`, `field_group` and `input_group`: a named group of fields, even spacing between fields, and a control with text, an icon or a button attached.
 - `separator` takes `label:`, for a divider with text in the middle.
-- The form builder wraps `time_field` and `datetime_field` (also `datetime_local_field`). They show hours and minutes; pass `include_seconds: true` for seconds.
+- The form builder wraps `time_field` and `datetime_field` (also `datetime_local_field`). They show hours and minutes, and seconds only when the value has some; `include_seconds:` decides it for you.
 
 ### Changed
 
