@@ -178,6 +178,17 @@ module ModelrailsUi
         @supported ||= Dir.children(TEMPLATE_ROOT).sort.freeze
       end
 
+      # The template directory a component comes from: card_title comes from card.
+      def self.template_dir(name)
+        return name if supported.include?(name)
+
+        supported.find { |dir| File.exist?(File.join(TEMPLATE_ROOT, dir, "#{name}_component.rb.tt")) }
+      end
+
+      def self.shipped?(name)
+        !template_dir(name).nil?
+      end
+
       def self.suggest(name)
         ALIASES.fetch(name) { DidYouMean::SpellChecker.new(dictionary: supported).correct(name).first }
       end

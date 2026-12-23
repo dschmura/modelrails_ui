@@ -5,6 +5,7 @@ require "tmpdir"
 require "rails/generators"
 require "generators/modelrails_ui/add/add_generator"
 require "generators/modelrails_ui/list/list_generator"
+require "generators/modelrails_ui/new_component/new_component_generator"
 
 class TestComponentAliases < Minitest::Test
   Components = ModelrailsUi::Generators::Components
@@ -82,6 +83,17 @@ class TestComponentAliases < Minitest::Test
       assert_includes output, Components::REQUEST_URL
       assert_includes output, Components::GUIDE_URL
     end
+  end
+
+  def test_add_and_new_component_name_each_other_in_their_help
+    assert_includes ModelrailsUi::Generators::AddGenerator.desc, "modelrails_ui:new_component"
+    assert_includes ModelrailsUi::Generators::NewComponentGenerator.desc, "modelrails_ui:add"
+  end
+
+  def test_list_says_how_to_make_your_own
+    output, = capture_io { ModelrailsUi::Generators::ListGenerator.start([]) }
+
+    assert_includes output, "Make your own: rails g modelrails_ui:new_component <name>"
   end
 
   private
