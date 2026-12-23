@@ -80,7 +80,7 @@ module UI
         calendar_min_value: @min&.iso8601,
         calendar_max_value: @max&.iso8601,
         calendar_week_start_value: (@week_offset unless @week_offset.zero?),
-        selected: @selected&.iso8601
+        calendar_selected_value: @selected&.iso8601
       }.compact
     end
 
@@ -136,7 +136,7 @@ module UI
     end
 
     def day_cell(date)
-      selected = @selected && date == @selected
+      selected = date == @selected
       content_tag(:div,
         role: "gridcell",
         class: CELL_CLS,
