@@ -147,6 +147,18 @@ class NavigationMenuOverlaysSystemTest < BrowserTestCase
     assert_selector "nav button[aria-expanded=false]", text: "Products"
   end
 
+  # With reduced motion the dialog closes during the click, before the click reaches the document.
+  def test_the_click_that_closes_a_dialog_is_not_a_click_outside_the_flyout
+    page.driver.browser.page.command("Emulation.setEmulatedMedia", features: [{name: "prefers-reduced-motion", value: "reduce"}])
+    visit_scenario("navigation_menu_overlays/dialog_outside")
+    find_button("Products").execute_script("this.focus()")
+    %i[Enter Tab Enter].each { |key| press key }
+    click_button "Close"
+
+    assert_no_selector "dialog[open]", visible: :all
+    assert_equal ["true", "Open dialog"], [expanded, focused]
+  end
+
   private
 
   # Longer than the delay before a flyout the mouse left closes.
