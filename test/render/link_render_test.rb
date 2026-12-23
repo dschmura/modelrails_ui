@@ -56,8 +56,28 @@ class LinkRenderTest < ViewComponent::TestCase
   def test_external_opens_a_new_tab_and_says_so
     render_inline(UI::LinkComponent.new("Read the guide", href: "https://example.com", external: true))
 
-    assert_selector "a[target='_blank'][rel='noopener']", text: "Read the guide (opens in a new tab)"
+    assert_selector "a[target='_blank'][rel='noopener']", text: "Read the guide"
     assert_selector "a > span.sr-only", text: "(opens in a new tab)"
+  end
+
+  def test_external_shows_an_icon_joined_to_the_last_word
+    render_inline(UI::LinkComponent.new(href: "https://example.com", external: true)) { "<b>Guide</b> \n ".html_safe }
+
+    assert_selector "a > b + span.whitespace-nowrap[aria-hidden='true'] > svg.inline"
+    assert_equal "Guide\u2060 (opens in a new tab)", page.find("a").native.text
+  end
+
+  def test_a_plain_link_has_no_icon
+    render_inline(UI::LinkComponent.new("Read the guide", href: "/guide"))
+
+    assert_no_selector "svg"
+  end
+
+  def test_external_text_is_still_escaped
+    render_inline(UI::LinkComponent.new("<b>Guide</b> ", href: "https://example.com", external: true))
+
+    assert_no_selector "a b"
+    assert_selector "a", text: "<b>Guide</b>"
   end
 
   def test_external_keeps_the_callers_rel
@@ -94,7 +114,7 @@ class LinkRenderTest < ViewComponent::TestCase
   end
 
   def test_merges_caller_classes_and_attributes
-    render_inline(UI::LinkComponent.new("Read the guide", href: "/guide", class: "ml-2", data: {turbo_frame: "_top"}))
+    render_inline(UI::LinkComponent.new("Read the guide", :href => "/guide", "class" => "ml-2", :data => {turbo_frame: "_top"}))
 
     assert_selector "a.ml-2.underline[data-turbo-frame='_top']"
   end

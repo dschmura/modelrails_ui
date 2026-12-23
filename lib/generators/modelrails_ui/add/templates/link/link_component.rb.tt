@@ -9,6 +9,9 @@ module UI
     BASE = "rounded-sm text-interactive underline underline-offset-4 transition-colors " \
            "hover:text-interactive-hover focus-ring"
 
+    # A box with an arrow leaving it.
+    ICON = "M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+
     def initialize(text = nil, href:, external: false, current: false, **html_attrs)
       raise ArgumentError, "UI::LinkComponent href: can't be nil" if href.nil?
 
@@ -16,15 +19,16 @@ module UI
       @href = href
       @external = external
       @current = current
-      @extra_class = html_attrs.delete(:class)
-      @html_attrs = html_attrs
+      @html_attrs = html_attrs.symbolize_keys
+      @extra_class = @html_attrs.delete(:class)
     end
 
     def call
       text = content.presence || @text
       raise ArgumentError, "UI::LinkComponent needs text: pass it first or as a block" if text.blank?
 
-      content_tag(:a, safe_join([ text, new_tab_text ].compact), **link_attrs)
+      text = safe_join([ trim_end(text), new_tab_icon, new_tab_text ]) if @external
+      content_tag(:a, text, **link_attrs)
     end
 
     private
@@ -41,10 +45,22 @@ module UI
       (Array(rel).join(" ").split | [ "noopener" ]).join(" ")
     end
 
-    # The space sits inside the hidden span, so the underline stops at the last word.
-    def new_tab_text
-      return unless @external
+    # A trailing space would let the icon wrap onto a line of its own.
+    def trim_end(text)
+      trimmed = text.to_s.rstrip
+      text.html_safe? ? trimmed.html_safe : trimmed
+    end
 
+    # The word joiner (U+2060) keeps the icon on the same line as the last word.
+    def new_tab_icon
+      svg = content_tag(:svg,
+        content_tag(:path, nil, d: ICON, "stroke-linecap": "round", "stroke-linejoin": "round"),
+        class: "ml-1 inline size-[0.875em] align-baseline", viewBox: "0 0 24 24", fill: "none",
+        stroke: "currentColor", "stroke-width": "2")
+      content_tag(:span, safe_join([ "\u2060", svg ]), class: "whitespace-nowrap", "aria-hidden": "true")
+    end
+
+    def new_tab_text
       label = I18n.t("modelrails_ui.link.new_tab", default: "(opens in a new tab)")
       content_tag(:span, " #{label}", class: "sr-only")
     end
