@@ -1,0 +1,172 @@
+# frozen_string_literal: true
+
+require "system_test_helper"
+load_component "calendar", "calendar_component.rb.tt"
+load_component "date_picker", "date_picker_component.rb.tt"
+
+BrowserHarness.refreshing_scenario("refresh/date_picker", controllers: %w[date-picker calendar],
+  modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
+  view = ActionController::Base.new.view_context
+  state = {day: 5, name: "due_on", format: :iso}.merge(BrowserHarness.server_state.to_h)
+  UI::DatePickerComponent.new(id: "dp", name: state[:name], label: "Due date", format: state[:format],
+    value: state[:time] || (state[:day] && Date.current.change(day: state[:day]))).render_in(view)
+end
+
+# The picker opens on today's month, so every date here is in it.
+class DatePickerRefreshSystemTest < BrowserTestCase
+  def guarded = ""
+
+  def open_picker(**state)
+    BrowserHarness.server_state = state
+    visit_scenario("refresh/date_picker#{guarded}")
+    find("#dp-input")
+  end
+
+  def day(number) = Date.current.change(day: number).iso8601
+
+  def type(text)
+    find("#dp-input").set(text)
+    find("#dp-input").send_keys(:enter)
+  end
+
+  def pressed_days
+    page.evaluate_script(<<~JS)
+      Array.from(document.querySelectorAll("button[aria-pressed=true]"), (day) => day.dataset.calendarDateParam)
+    JS
+  end
+
+  def keep_inputs
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:before-morph-element", (event) => {
+        if (event.target.matches("input")) event.preventDefault()
+      })
+    JS
+  end
+
+  def in_german
+    page.driver.browser.page.command("Emulation.setLocaleOverride", locale: "de-DE")
+    yield
+  ensure
+    page.driver.browser.page.command("Emulation.setLocaleOverride")
+  end
+
+  def field = find("[data-date-picker-target=hidden]", visible: :all).value
+
+  def test_the_fields_day_is_pressed_from_the_start
+    open_picker
+
+    assert_equal [day(5)], pressed_days
+  end
+
+  ["due_on", nil].each do |name|
+    kind = name ? "named" : "nameless"
+
+    define_method(:"test_no_day_is_pressed_once_a_#{kind}_field_is_cleared") do
+      open_picker(name: name)
+      type("")
+
+      assert_empty pressed_days
+    end
+
+    define_method(:"test_the_typed_day_is_pressed_in_a_#{kind}_field") do
+      open_picker(name: name)
+      type(day(20))
+
+      assert_equal [day(20)], pressed_days
+    end
+
+    define_method(:"test_a_#{kind}_field_and_its_calendar_agree_after_a_refresh") do
+      open_picker(name: name)
+      type(day(20))
+      refresh_page(name: name, day: 7)
+
+      assert_equal day(7), find("#dp-input").value
+      assert_equal [day(7)], pressed_days
+    end
+
+    define_method(:"test_a_#{kind}_field_the_server_emptied_leaves_no_day_pressed") do
+      open_picker(name: name)
+      refresh_page(name: name, day: nil)
+
+      assert_equal "", find("#dp-input").value
+      assert_empty pressed_days
+    end
+  end
+
+  def test_a_value_with_a_time_keeps_its_day_pressed_after_a_refresh
+    noon = Time.utc(Date.current.year, Date.current.month, 5, 12)
+    open_picker(time: noon)
+
+    assert_equal [day(5)], pressed_days
+    refresh_page
+
+    assert_equal [day(5)], pressed_days
+  end
+
+  def test_a_cleared_field_stays_cleared_while_paging
+    open_picker
+    type("")
+    find("#dp-trigger").click
+    find("button[aria-label='Next month']").click
+    find("button[aria-label='Previous month']").click
+
+    assert_empty pressed_days
+  end
+
+  def test_a_picked_day_gives_way_to_a_typed_one
+    open_picker
+    find("#dp-trigger").click
+    find("button[data-calendar-date-param='#{day(12)}']").click
+
+    assert_equal [day(12)], pressed_days
+    type(day(20))
+
+    assert_equal [day(20)], pressed_days
+  end
+
+  def test_a_rejected_entry_leaves_the_stored_day_pressed
+    open_picker
+    type("not a date")
+
+    assert_equal [field], pressed_days
+  end
+
+  # The server writes English month names, which the script can't read in another language.
+  def test_a_nameless_fields_day_stays_pressed_in_a_german_browser
+    in_german do
+      open_picker(name: nil, format: :long)
+      refresh_page
+
+      assert_equal [day(5)], pressed_days
+      refresh_page(name: nil, format: :long, day: 7)
+
+      assert_equal [day(7)], pressed_days
+    end
+  end
+
+  def test_a_nameless_field_whose_rejected_text_the_host_keeps_shows_the_servers_day
+    open_picker(name: nil)
+    type("not a date")
+    keep_inputs
+    refresh_page
+
+    assert_equal "not a date", find("#dp-input").value
+    assert_equal [day(5)], pressed_days
+  end
+
+  # A host may keep a visitor's unsaved value through a refresh.
+  def test_a_value_the_host_keeps_stays_pressed
+    open_picker
+    type(day(20))
+    keep_inputs
+    refresh_page
+
+    assert_equal day(20), field
+    assert_equal [day(20)], pressed_days
+    assert_no_stimulus_errors
+  end
+end
+
+class DatePickerRefreshBesideAGuardSystemTest < DatePickerRefreshSystemTest
+  def guarded = "/guarded"
+end
