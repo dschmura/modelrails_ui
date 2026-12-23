@@ -1,0 +1,110 @@
+# frozen_string_literal: true
+
+require "system_test_helper"
+load_component "navigation_menu", "navigation_menu_component.rb.tt"
+load_component "dropdown_menu", "dropdown_menu_component.rb.tt"
+
+module FlyoutScenario
+  module_function
+
+  def add(name)
+    BrowserHarness.scenario("navigation_menu_overlays/#{name}", controllers: %w[navigation-menu modal menu], modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
+      yield ActionController::Base.new.view_context
+    end
+  end
+
+  def flyout(view, &panel)
+    UI::NavigationMenuComponent.new.render_in(view) { |nav| nav.with_item(label: "Products", &panel) }
+  end
+
+  def dialog_opener(view) = view.tag.button("Open dialog", type: "button", data: {action: "modal#open"})
+
+  # `opener` holds the button that opens the dialog.
+  def dialog(view, opener, content)
+    panel = view.tag.div(content, data: {modal_target: "panel"})
+    view.tag.div(opener + view.tag.dialog(panel, data: {modal_target: "dialog"}), data: {controller: "modal"})
+  end
+end
+
+FlyoutScenario.add("dialog_inside") do |view|
+  FlyoutScenario.flyout(view) { FlyoutScenario.dialog(view, FlyoutScenario.dialog_opener(view), "In the dialog") }
+end
+
+FlyoutScenario.add("inside_a_dialog") do |view|
+  flyout = FlyoutScenario.flyout(view) { view.tag.a("Widgets", href: "#widgets") }
+  FlyoutScenario.dialog(view, FlyoutScenario.dialog_opener(view), flyout)
+end
+
+FlyoutScenario.add("menu_inside") do |view|
+  FlyoutScenario.flyout(view) do
+    UI::DropdownMenuComponent.new.render_in(view) do |menu|
+      menu.with_trigger { "More" }
+      menu.with_item { "Rename" }
+    end
+  end
+end
+
+# A flyout with something else open on top of it.
+class NavigationMenuOverlaysSystemTest < BrowserTestCase
+  def test_escape_closes_the_dialog_in_a_flyout_and_then_the_flyout
+    visit_scenario("navigation_menu_overlays/dialog_inside")
+    find_button("Products").hover
+    click_button "Open dialog"
+
+    assert_text "In the dialog"
+    press :Escape
+
+    assert_no_selector "dialog[open]", visible: :all
+    assert_equal ["true", "Open dialog"], [expanded, focused]
+    press :Escape
+
+    assert_equal %w[false Products], [expanded, focused]
+  end
+
+  def test_escape_reaches_the_dialog_when_nothing_has_focus
+    visit_scenario("navigation_menu_overlays/dialog_inside")
+    find_button("Products").hover
+    click_button "Open dialog"
+    page.execute_script("document.activeElement.blur()")
+    press :Escape
+
+    assert_no_selector "dialog[open]", visible: :all
+    assert_equal "true", expanded
+  end
+
+  def test_escape_closes_a_flyout_in_a_dialog_and_then_the_dialog
+    visit_scenario("navigation_menu_overlays/inside_a_dialog")
+    click_button "Open dialog"
+    find_button("Products").execute_script("this.focus()")
+    press :Enter
+
+    assert_equal "true", expanded
+    press :Escape
+
+    assert_selector "dialog[open] button[aria-expanded=false]", text: "Products"
+    press :Escape
+
+    assert_no_selector "dialog[open]", visible: :all
+  end
+
+  def test_escape_closes_a_menu_in_a_flyout_and_then_the_flyout
+    visit_scenario("navigation_menu_overlays/menu_inside")
+    find_button("Products").hover
+    click_button "More"
+
+    assert_equal "Rename", focused
+    press :Escape
+
+    assert_no_text "Rename"
+    assert_equal %w[true More], [expanded, focused]
+    press :Escape
+
+    assert_equal %w[false Products], [expanded, focused]
+  end
+
+  private
+
+  def expanded = find("nav > ul > li > div > button", visible: :all)["aria-expanded"]
+
+  def focused = page.evaluate_script("document.activeElement.textContent.trim()")
+end
