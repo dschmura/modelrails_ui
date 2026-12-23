@@ -44,6 +44,7 @@ Creates `app/components/ui/progress_component.rb`.
 ## When not to use
 
 - The wait is indeterminate — use `spinner`.
+- It is an amount, such as storage used, not a task being finished — use `meter`.
 - The bar has no accessible name and no nearby text — pass `label:` so screen
   readers can announce what is progressing.
 
