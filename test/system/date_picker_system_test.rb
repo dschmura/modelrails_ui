@@ -27,6 +27,13 @@ BrowserHarness.scenario("date_picker/this_month", controllers: %w[date-picker ca
     min: Date.today.beginning_of_month, max: Date.today.end_of_month).render_in(view)
 end
 
+BrowserHarness.scenario("date_picker/opening", controllers: %w[date-picker calendar],
+  modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
+  view = ActionController::Base.new.view_context
+  state = {name: "due_on"}.merge(BrowserHarness.server_state.to_h)
+  UI::DatePickerComponent.new(id: "dp", label: "Due date", format: :iso, **state).render_in(view)
+end
+
 # Two on one form: the case the issue names, where both dialogs used to carry the
 # same accessible name.
 BrowserHarness.scenario("date_picker/pair", controllers: %w[date-picker calendar],
@@ -161,6 +168,69 @@ class DatePickerSystemTest < BrowserTestCase
     assert_selector "button[data-state=on][data-calendar-date-param='#{Date.today.iso8601}']"
   end
 
+  def test_the_calendar_opens_on_the_values_month
+    value = Date.today.beginning_of_month >> 3
+    open_calendar(value: value)
+
+    assert_equal value.strftime("%B %Y"), month
+    assert_selector "button[aria-pressed=true][data-calendar-date-param='#{value.iso8601}']"
+  end
+
+  def test_without_a_value_the_calendar_opens_on_the_nearest_month_with_an_allowed_day
+    later = Date.today >> 3
+    earlier = Date.today << 3
+    open_calendar(min: later)
+
+    assert_equal later.strftime("%B %Y"), month
+    open_calendar(max: earlier)
+
+    assert_equal earlier.strftime("%B %Y"), month
+    open_calendar(min: earlier, max: later)
+
+    assert_equal Date.today.strftime("%B %Y"), month
+  end
+
+  def test_the_calendar_opens_on_the_month_of_a_typed_date
+    typed = Date.today.beginning_of_month >> 5
+    open_calendar
+    find("#dp-trigger").click
+    input.set(typed.iso8601)
+    input.send_keys(:enter)
+    2.times { find("#dp-trigger").click }
+
+    assert_equal typed.strftime("%B %Y"), month
+    assert_selector "button[aria-pressed=true][data-calendar-date-param='#{typed.iso8601}']"
+  end
+
+  def test_the_calendar_opens_on_the_values_month_again_after_paging_away
+    open_calendar(value: Date.today)
+    find("button[aria-label='Next month']").click
+    2.times { find("#dp-trigger").click }
+
+    assert_equal Date.today.strftime("%B %Y"), month
+  end
+
+  def test_a_cleared_date_opens_on_the_nearest_allowed_month
+    [{}, {max: Date.today << 3}].each do |bounds|
+      open_calendar(value: Date.today << 12, **bounds)
+      type("")
+      2.times { find("#dp-trigger").click }
+
+      assert_equal (bounds[:max] || Date.today).strftime("%B %Y"), month
+    end
+  end
+
+  def test_a_refused_date_does_not_turn_the_calendar
+    ["due_on", nil].each do |name|
+      open_calendar(name: name, value: Date.today, max: Date.today)
+      type((Date.today >> 24).iso8601)
+      2.times { find("#dp-trigger").click }
+
+      assert_equal "true", aria_invalid
+      assert_equal Date.today.strftime("%B %Y"), month
+    end
+  end
+
   # Two pickers on one form were indistinguishable by name: both dialogs carried
   # the same aria-label, and the trigger took the caption's text.
   def test_two_pickers_on_one_form_have_distinct_names
@@ -184,4 +254,19 @@ class DatePickerSystemTest < BrowserTestCase
 
     assert_axe_clean
   end
+
+  private
+
+  def type(text)
+    input.set(text)
+    input.send_keys(:enter)
+  end
+
+  def open_calendar(**state)
+    BrowserHarness.server_state = state
+    visit_scenario("date_picker/opening")
+    find("#dp-trigger").click
+  end
+
+  def month = find("[data-calendar-target=monthLabel]").text
 end
