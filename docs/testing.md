@@ -84,11 +84,21 @@ The page is served with a **real importmap** wiring the gem's own controller tem
 shared modules. A controller importing a bare specifier that nothing pins fails here the
 same way it would in a fork — which is the point.
 
+### A page that refreshes itself
+
+`BrowserHarness.refreshing_scenario` registers a page that real Turbo refreshes by
+morphing. It registers it twice: `name`, and `name/guarded`, which adds `kept_state.js`,
+a small stand-in for a host app's guard that keeps attributes the browser changed. Run
+the same tests on both. The scenario body runs on every request, so it can read
+`BrowserHarness.server_state` to render something different next time.
+
 ### Helpers
 
 - `visit_scenario(name)` — loads the page and waits for Stimulus to boot. Without the wait
   an action can be dispatched before the controller connects, and the test fails for the
   wrong reason.
+- `refresh_page(state)` — sends Turbo's refresh stream, as a broadcast would, and waits for
+  the morph. `state` becomes `BrowserHarness.server_state` for the new render.
 - `press(:Escape)` — real key input. **Do not use Capybara's `send_keys`**: it resolves an
   element and *clicks it* to take focus, which on a menu activates an item and closes it
   before the key is ever sent. A spec written that way passes regardless of the handler.

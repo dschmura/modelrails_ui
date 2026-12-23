@@ -43,6 +43,8 @@ module BrowserHarness
   STIMULUS_JS = Dir.glob(
     File.join(Gem::Specification.find_by_name("stimulus-rails").gem_dir, "app/assets/javascripts/stimulus.min.js")
   ).first
+  TURBO_JS = File.join(Gem::Specification.find_by_name("turbo-rails").gem_dir, "app/assets/javascripts/turbo.min.js")
+  KEPT_STATE_JS = File.expand_path("kept_state.js", __dir__)
   # axe is injected on demand rather than shipped in the page, so it never influences the
   # DOM under test until an assertion asks for it.
   AXE_JS = Dir.glob(
@@ -53,10 +55,21 @@ module BrowserHarness
   SCENARIOS = {}
 
   class << self
+    # What the server would render differently next time. A scenario body reads it on every request.
+    attr_accessor :server_state
+
     # controllers: stimulus identifiers to register, resolved to <component>/<name>_controller.js
     # modules:     shared ES modules (Components::SHARED_JS namespaces) the controllers import
     def scenario(name, controllers: [], modules: [], &body)
       SCENARIOS[name.to_s] = {controllers: controllers, modules: modules, body: body}
+    end
+
+    # A page real Turbo refreshes by morphing. "<name>/guarded" is the same page in an app
+    # that also keeps the attributes the browser changed (kept_state.js).
+    def refreshing_scenario(name, controllers:, modules: [], &body)
+      {name => %w[turbo], "#{name}/guarded" => %w[turbo kept_state]}.each do |path, libraries|
+        SCENARIOS[path] = {controllers: controllers, modules: modules, body: body, libraries: libraries}
+      end
     end
 
     def controller_source(identifier)
@@ -88,7 +101,14 @@ module BrowserHarness
     if (m = path.match(%r{\A/js/modules/([^/]+)/(.+)\.js\z}))
       return [200, {"content-type" => "text/javascript"}, [BrowserHarness.module_source(m[1], m[2])]]
     end
-    return [200, {"content-type" => "text/javascript"}, [File.read(STIMULUS_JS)]] if path == "/js/stimulus.js"
+    libraries = {"/js/stimulus.js" => STIMULUS_JS, "/js/turbo.js" => TURBO_JS, "/js/kept_state.js" => KEPT_STATE_JS}
+    return [200, {"content-type" => "text/javascript"}, [File.read(libraries[path])]] if libraries.key?(path)
+    if path == "/stream"
+      stream = '<turbo-stream action="append" targets="main"><template><p>One more</p></template></turbo-stream>'
+      return [200, {"content-type" => "text/vnd.turbo-stream.html"}, [stream]]
+    end
+    # A form's own save: redirect back to the page it was sent from.
+    return [303, {"location" => path.delete_prefix("/save")}, []] if path.start_with?("/save/")
 
     scenario = SCENARIOS[path.delete_prefix("/")]
     return [404, {"content-type" => "text/plain"}, ["no scenario at #{path}"]] unless scenario
@@ -110,15 +130,20 @@ module BrowserHarness
       "application.register(\"#{c}\", C_#{c.tr("-", "_")})"
     end.join("\n")
 
+    libraries = scenario.fetch(:libraries, [])
+    turbo_tags = '<meta name="turbo-refresh-method" content="morph">' if libraries.any?
+    library_tags = libraries.map { |name| %(<script type="module" src="/js/#{name}.js"></script>) }.join
+
     <<~HTML
       <!doctype html>
       <html lang="en"><head><meta charset="utf-8"><title>harness</title>
       <script type="importmap">#{{imports: imports}.to_json}</script>
+      #{turbo_tags}#{library_tags}
       </head>
       <body>
         <!-- A landmark wrapper so axe's `region` rule reports on the COMPONENT rather than
              on the harness page having no landmarks of its own. -->
-        <main>
+        <main tabindex="-1">
         #{scenario[:body].call}
         </main>
         <script type="module">
@@ -161,6 +186,7 @@ class BrowserTestCase < Minitest::Test
 
   def teardown
     Capybara.reset_sessions!
+    BrowserHarness.server_state = nil
     super
   end
 
@@ -169,6 +195,31 @@ class BrowserTestCase < Minitest::Test
     # Stimulus boots asynchronously; without this an action can be dispatched before the
     # controller connects and the assertion fails for the wrong reason.
     Timeout.timeout(5) { sleep 0.02 until page.evaluate_script("window.__stimulusReady === true") }
+  end
+
+  # Turbo's own refresh stream, as a broadcast delivers it: fetch this page again, morph it in.
+  def refresh_page(server_state = BrowserHarness.server_state)
+    BrowserHarness.server_state = server_state
+    expect_a_morph
+    page.execute_script(<<~JS)
+      document.body.insertAdjacentHTML("beforeend", '<turbo-stream action="refresh"></turbo-stream>')
+    JS
+    wait_for_the_morph
+  end
+
+  def expect_a_morph
+    page.execute_script(<<~JS)
+      window.__morphed = false
+      document.addEventListener("turbo:render", (event) => {
+        window.__morphed = event.detail.renderMethod === "morph"
+      }, { once: true })
+    JS
+  end
+
+  # Two frames on, Stimulus has handled the mutations the morph caused.
+  def wait_for_the_morph
+    Timeout.timeout(5) { sleep 0.02 until page.evaluate_script("window.__morphed === true") }
+    page.evaluate_async_script("requestAnimationFrame(() => requestAnimationFrame(arguments[0]))")
   end
 
   def press(key) = page.driver.browser.keyboard.type(key)

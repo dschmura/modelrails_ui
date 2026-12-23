@@ -42,8 +42,13 @@ ADD_TEMPLATES = File.expand_path("../../lib/generators/modelrails_ui/add/templat
 
 # Eval a component template (.rb.tt is plain Ruby) into a real class under the
 # real ViewComponent::Base hierarchy.
+# Once per template: a second pass would declare the same slots again, which raises.
+LOADED_TEMPLATES = Set.new
+
 def load_component(*parts)
   path = File.join(ADD_TEMPLATES, *parts)
+  return unless LOADED_TEMPLATES.add?(path)
+
   eval File.read(path), TOPLEVEL_BINDING, path # rubocop:disable Security/Eval
 end
 
