@@ -55,6 +55,7 @@ Omit `href:` to render a trigger button. Add any HTML content to the block — i
 | Mouse click on the button | Opens or closes it. The first click after a hover leaves it open |
 | Tap on the button | Opens or closes it |
 | Click or tap outside | Closes it |
+| Opening a dialog from the panel | Leaves it open behind the dialog, so focus can come back to it |
 
 ## API
 

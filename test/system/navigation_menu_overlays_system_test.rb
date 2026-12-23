@@ -30,6 +30,12 @@ FlyoutScenario.add("dialog_inside") do |view|
   FlyoutScenario.flyout(view) { FlyoutScenario.dialog(view, FlyoutScenario.dialog_opener(view), "In the dialog") }
 end
 
+FlyoutScenario.add("dialog_outside") do |view|
+  flyout = FlyoutScenario.flyout(view) { FlyoutScenario.dialog_opener(view) }
+  close = view.tag.button("Close", type: "button", data: {action: "modal#close"})
+  FlyoutScenario.dialog(view, flyout, view.tag.p("In the dialog") + close)
+end
+
 FlyoutScenario.add("inside_a_dialog") do |view|
   flyout = FlyoutScenario.flyout(view) { view.tag.a("Widgets", href: "#widgets") }
   FlyoutScenario.dialog(view, FlyoutScenario.dialog_opener(view), flyout)
@@ -100,6 +106,30 @@ class NavigationMenuOverlaysSystemTest < BrowserTestCase
     press :Escape
 
     assert_equal %w[false Products], [expanded, focused]
+  end
+
+  def test_a_dialog_opened_with_the_keyboard_gives_focus_back_to_the_flyout
+    visit_scenario("navigation_menu_overlays/dialog_outside")
+    find_button("Products").execute_script("this.focus()")
+    %i[Enter Tab Enter].each { |key| press key }
+
+    assert_text "In the dialog"
+    press :Escape
+
+    assert_no_selector "dialog[open]", visible: :all
+    assert_equal ["true", "Open dialog"], [expanded, focused]
+  end
+
+  def test_a_dialog_opened_with_the_mouse_gives_focus_back_to_the_flyout
+    visit_scenario("navigation_menu_overlays/dialog_outside")
+    find_button("Products").hover
+    click_button "Open dialog"
+    find("p", text: "In the dialog").click
+    sleep 0.3 # longer than the delay before a flyout the mouse left closes
+    click_button "Close"
+
+    assert_no_selector "dialog[open]", visible: :all
+    assert_equal ["true", "Open dialog"], [expanded, focused]
   end
 
   private
