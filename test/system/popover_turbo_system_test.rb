@@ -45,7 +45,25 @@ class PopoverTurboSystemTest < BrowserTestCase
     end
   end
 
+  def test_a_popover_is_closed_when_the_back_button_returns_to_it
+    [-> { click_button "Info" }, -> { focus_the_button_and_press_enter }].each do |open|
+      visit_scenario("popover_turbo/with_id")
+      click_button "Info"
+      leave_and_come_back
+
+      assert_closed
+      open.call
+
+      assert_open
+    end
+  end
+
   private
+
+  def focus_the_button_and_press_enter
+    find_button("Info").execute_script("this.focus()")
+    press :Enter
+  end
 
   def assert_open
     assert_selector "button[aria-expanded=true]", text: "Info"
