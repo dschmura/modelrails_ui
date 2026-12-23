@@ -61,7 +61,11 @@ class NavigationMenuSystemTest < BrowserTestCase
 
   def tap(element)
     x, y = element.evaluate_script("(() => { const r = this.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })()")
-    page.driver.browser.page.command("Input.synthesizeTapGesture", x: x, y: y)
+    # Input.synthesizeTapGesture sends no click on headless Linux.
+    browser = page.driver.browser.page
+    browser.command("Emulation.setTouchEmulationEnabled", enabled: true)
+    browser.command("Input.dispatchTouchEvent", type: "touchStart", touchPoints: [{x: x, y: y}])
+    browser.command("Input.dispatchTouchEvent", type: "touchEnd", touchPoints: [])
   end
 
   {enter: :Enter, space: :Space}.each do |name, key|
