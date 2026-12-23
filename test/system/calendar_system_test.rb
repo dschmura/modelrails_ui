@@ -32,7 +32,7 @@ class CalendarSystemTest < BrowserTestCase
 
   def focused_day = page.evaluate_script("document.activeElement.dataset.calendarDateParam")
 
-  def focus(iso) = page.execute_script("document.querySelector(arguments[0]).focus()", "button[data-calendar-date-param='#{iso}']")
+  def focus_day(iso) = page.execute_script("document.querySelector(arguments[0]).focus()", "button[data-calendar-date-param='#{iso}']")
 
   # No stylesheet here, so read which days a fill class applies to, not a computed colour.
   def filled_days
@@ -75,7 +75,7 @@ class CalendarSystemTest < BrowserTestCase
 
   def test_home_and_end_go_to_the_ends_of_a_week_that_starts_on_monday
     visit_scenario("calendar/monday")
-    focus("2026-03-11")
+    focus_day("2026-03-11")
     press(:home)
 
     assert_equal "2026-03-09", focused_day
@@ -156,13 +156,13 @@ class CalendarSystemTest < BrowserTestCase
 
   def test_arrows_stay_put_at_the_edge_of_the_range
     visit_scenario("calendar/bounded")
-    focus("2026-03-05")
+    focus_day("2026-03-05")
     press(:left)
     press(:up)
 
     assert_equal "2026-03-05", focused_day
 
-    focus("2026-04-09")
+    focus_day("2026-04-09")
     press(:right)
     press(:down)
 
@@ -173,25 +173,20 @@ class CalendarSystemTest < BrowserTestCase
 
   def test_home_and_end_stop_at_the_edge_of_the_range
     visit_scenario("calendar/bounded")
-    focus("2026-03-06")
+    focus_day("2026-03-06")
     press(:home)
 
     assert_equal "2026-03-05", focused_day
 
-    focus("2026-04-08")
+    focus_day("2026-04-08")
     press(:end)
 
     assert_equal "2026-04-09", focused_day
   end
 
-  def test_page_keys_land_on_an_allowed_day_and_stop_where_there_is_none
+  def test_page_keys_land_on_an_allowed_day
     visit_scenario("calendar/bounded")
-    focus("2026-03-10")
-    press(:pagedown)
-
-    assert_equal "April 2026", month
-    assert_equal "2026-04-01", focused_day
-
+    focus_day("2026-03-10")
     press(:pagedown)
 
     assert_equal "April 2026", month
@@ -202,11 +197,20 @@ class CalendarSystemTest < BrowserTestCase
     assert_equal "March 2026", month
     assert_equal "2026-03-05", focused_day
     assert_equal ["2026-03-05"], tab_stops
+  end
 
+  def test_page_keys_do_nothing_when_the_month_has_no_allowed_day
+    visit_scenario("calendar/bounded")
+    focus_day("2026-03-10")
     press(:pageup)
 
     assert_equal "March 2026", month
-    assert_equal "2026-03-05", focused_day
+    assert_equal "2026-03-10", focused_day
+
+    2.times { press(:pagedown) }
+
+    assert_equal "April 2026", month
+    assert_equal "2026-04-01", focused_day
   end
 
   def test_a_named_calendar_submits_blank_until_a_day_is_picked
@@ -221,7 +225,7 @@ class CalendarSystemTest < BrowserTestCase
 
   def test_a_calendar_without_bounds_pages_with_the_keyboard_as_far_as_you_like
     visit_scenario("calendar/sunday")
-    focus("2026-03-01")
+    focus_day("2026-03-01")
     press(:left)
 
     assert_equal "2026-02-28", focused_day
