@@ -62,6 +62,13 @@ en:
     input_otp:
       label: "One-time passcode"
       digit: "Digit %{index} of %{total}"
+    link:
+      new_tab: "(opens in a new tab)"
+    metadata_list:
+      # Read out in place of the dash an empty value shows.
+      none: "None"
+    meter:
+      readout: "%{value} of %{max}"
     navigation_menu:
       nav_label: "Main"
     qr_code:
@@ -85,6 +92,10 @@ en:
       # %{name} is the table's caption. Named distinctly from the caption itself so
       # a screen reader does not announce the same words twice.
       scroll_region: "%{name}, scrolls sideways"
+    stat:
+      up: "Up %{delta}"
+      down: "Down %{delta}"
+      flat: "Flat, %{delta}"
     stepper:
       progress: "Progress"
       completed: "Completed"
