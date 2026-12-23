@@ -35,8 +35,8 @@ which you commit. **Production carries no runtime dependency on `modelrails_ui`*
   (`required`/`invalid`/`describedby` → ARIA) and are drivable by a custom `FormBuilder` *or*
   standalone. The `Dialog` is a native `<dialog>` with focus-trap/restore.
 
-See **`MODELRAILS_STATUS.md`** for the per-component maturity record (solid / pre-release /
-broken / kept-app-native) and **`CHANGELOG.md`** for the fork changes.
+See **[COMPONENT_STATUS.md](COMPONENT_STATUS.md)** for how far each component has been tested,
+and **[CHANGELOG.md](CHANGELOG.md)** for what changed in each release.
 
 ## Requirements
 
@@ -160,8 +160,6 @@ component-hardening program
 Rendering/ARIA is also verified by **integration specs in the consuming app** (a real
 view context), where each adopted component is asserted for correct markup and ARIA.
 
-## Known gaps
+## Component status
 
-None outstanding for component generation. `form_field`, `qr_code`, `input_otp` and
-`embed` were listed here as broken; all four generate, render and are covered by
-`test/render/`. The component-hardening program proved all 82.
+[COMPONENT_STATUS.md](COMPONENT_STATUS.md) lists every component and how far it has been tested.
