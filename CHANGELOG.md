@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `docs/versioning.md` says what counts as a breaking change, what each kind of release may contain, and how to update a component you have copied.
+
 ### Changed
 
 - The README's install line names the current version. It still said v0.16.0.
