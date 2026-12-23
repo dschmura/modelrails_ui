@@ -31,10 +31,39 @@ class PopoverTurboSystemTest < BrowserTestCase
     end
   end
 
+  def test_a_popover_the_host_keeps_open_through_a_refresh_can_be_closed
+    [-> { press(:Escape) }, -> { click_button "Elsewhere" }].product(["", "/guarded"]).each do |close, guard|
+      visit_scenario("popover_turbo/with_id#{guard}")
+      click_button "Info"
+      keep_only_the_panel
+      refresh_page
+
+      assert_open
+      close.call
+
+      assert_closed
+    end
+  end
+
   private
 
   def assert_open
     assert_selector "button[aria-expanded=true]", text: "Info"
     assert_selector "[role=dialog]", text: "Body"
+  end
+
+  def assert_closed
+    assert_selector "button[aria-expanded=false]", text: "Info"
+    assert_no_selector "[role=dialog]"
+  end
+
+  # A host's guard may keep the panel as it is, and nothing around it.
+  def keep_only_the_panel
+    page.execute_script(<<~JS)
+      document.addEventListener("turbo:before-morph-element", (event) => {
+        if (event.target.matches("[role=dialog]")) event.preventDefault()
+      })
+      document.addEventListener("turbo:before-morph-attribute", (event) => event.stopImmediatePropagation(), true)
+    JS
   end
 end
