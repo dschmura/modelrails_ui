@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-23
+
+Eight new components, and a way to build or request one that is missing. An app
+that upgrades keeps the components it has until it runs `modelrails_ui:add` again.
+
 ### Added
 
 - `link`: an underlined text link that can open a new tab, with an icon and hidden text that say so.
