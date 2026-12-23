@@ -58,7 +58,7 @@ module UI
     def call
       content_tag(:div,
         class: cn(CONTAINER, @extra_class),
-        data: { controller: "calendar", calendar_month_value: @month.iso8601 }.merge(@html_data),
+        data: controller_data.merge(@html_data),
         **@html_attrs) do
         concat hidden_input if @name
         concat header_row
@@ -67,6 +67,14 @@ module UI
     end
 
     private
+
+    def controller_data
+      {
+        controller: "calendar",
+        calendar_month_value: @month.iso8601,
+        calendar_week_start_value: (@week_offset unless @week_offset.zero?)
+      }.compact
+    end
 
     def hidden_input
       tag.input(type: "hidden", name: @name, value: @selected&.iso8601)
