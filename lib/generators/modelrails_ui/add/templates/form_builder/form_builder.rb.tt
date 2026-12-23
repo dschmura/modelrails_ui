@@ -27,6 +27,13 @@ module UI
     CHECKBOX_ROW_CLASSES = "flex min-h-input items-center gap-3 text-sm text-text-body"
     LEGEND_CLASSES = "text-sm font-medium text-text-body"
 
+    # Minutes by default, unlike Rails. `seconds` is Rails' own format; `typed` is what a browser submits.
+    TIME_FORMATS = {
+      "time" => { minutes: "%H:%M", seconds: "%T.%L", typed: /\A\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?\z/ },
+      "datetime-local" => { minutes: "%Y-%m-%dT%H:%M", seconds: "%Y-%m-%dT%T",
+                            typed: /\A\d{4,}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?\z/ }
+    }.freeze
+
     def text_field(method, options = {})
       input_field(method, "text", options)
     end
@@ -55,6 +62,15 @@ module UI
     def date_field(method, options = {})
       input_field(method, "date", options)
     end
+
+    def time_field(method, options = {})
+      time_input_field(method, "time", options)
+    end
+
+    def datetime_field(method, options = {})
+      time_input_field(method, "datetime-local", options)
+    end
+    alias_method :datetime_local_field, :datetime_field
 
     def search_field(method, options = {})
       input_field(method, "search", options)
@@ -320,6 +336,37 @@ module UI
           **opts
         ))
       end
+    end
+
+    def time_input_field(method, type, options)
+      options = options.dup
+      formats = TIME_FORMATS.fetch(type)
+      format = formats.fetch(options.delete(:include_seconds) ? :seconds : :minutes)
+      value = options.fetch(:value) { time_value(method, formats.fetch(:typed)) }
+
+      options[:value] = format_time(value, format)
+      %i[min max].each { |limit| options[limit] = format_time(parse_time(options[limit]), format) if options[limit] }
+      input_field(method, type, options)
+    end
+
+    # What a browser submitted goes back as typed. Anything else goes through the reader,
+    # which gives the zone's wall time and a shape the browser can show.
+    def time_value(method, typed)
+      raw = field_value(method, {})
+      return raw if raw.is_a?(String) && raw.match?(typed)
+
+      cast = object.public_send(method) if object.respond_to?(method)
+      cast.nil? && raw.is_a?(String) ? raw : cast
+    end
+
+    def format_time(value, format)
+      value.respond_to?(:strftime) ? value.strftime(format) : value
+    end
+
+    def parse_time(value)
+      value.is_a?(String) ? DateTime.parse(value) : value
+    rescue ArgumentError
+      nil
     end
 
     # Component kwargs for a UI control: invalid/describedby from the field,

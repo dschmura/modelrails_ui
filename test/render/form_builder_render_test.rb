@@ -50,6 +50,30 @@ class B1LoadedArticle < B1Article
   end
 end
 
+# Active Record's time attributes: the reader gives the zone's wall time, and
+# *_before_type_cast gives back whatever was assigned.
+class B1Event
+  include ActiveModel::Model
+
+  attr_reader :starts_at_before_type_cast
+
+  def starts_at=(value)
+    @starts_at_before_type_cast = value
+  end
+
+  def starts_at
+    value = starts_at_before_type_cast
+    value.is_a?(String) ? Time.zone.parse(value) : value&.in_time_zone
+  rescue ArgumentError
+    nil
+  end
+end
+
+# As loaded from the database: stored in UTC, and not from the user.
+class B1LoadedEvent < B1Event
+  def starts_at_came_from_user? = false
+end
+
 class FormBuilderRenderTest < ViewComponent::TestCase
   def builder(object = B1Article.new, object_name: :b1_article)
     UI::FormBuilder.new(object_name, object, vc_test_controller.view_context, {})
@@ -57,6 +81,19 @@ class FormBuilderRenderTest < ViewComponent::TestCase
 
   def page_for(html)
     Capybara::Node::Simple.new(html.to_s)
+  end
+
+  def event_builder(event) = builder(event, object_name: :b1_event)
+
+  def in_new_york(&block) = Time.use_zone("America/New_York", &block)
+
+  def value_of(event, helper, **options)
+    page_for(event_builder(event).public_send(helper, :starts_at, options)).find("input")[:value]
+  end
+
+  def rails_value_of(event, helper, **options)
+    html = vc_test_controller.view_context.public_send(helper, :b1_event, :starts_at, object: event, **options)
+    page_for(html).find("input")[:value]
   end
 
   # -- wrapped field wiring ---------------------------------------------------
@@ -204,6 +241,85 @@ class FormBuilderRenderTest < ViewComponent::TestCase
 
       assert page.has_css?("input[type='#{type}']"), "expected an input[type=#{type}]"
     end
+  end
+
+  # -- time and date-time -------------------------------------------------
+
+  def test_time_field_and_datetime_field_are_wired_like_every_other_input
+    {time_field: "time", datetime_field: "datetime-local"}.each do |helper, type|
+      event = B1Event.new
+      event.errors.add(:starts_at, "is in the past")
+      page = page_for(event_builder(event).public_send(helper, :starts_at, help: "Local time", required: true))
+
+      assert page.has_css?("label[for='b1_event_starts_at']", text: "Starts at")
+      assert page.has_css?("[data-slot='control'] input#b1_event_starts_at.min-h-input[type='#{type}']" \
+                           "[name='b1_event[starts_at]'][aria-invalid='true'][aria-required='true']" \
+                           "[aria-describedby='b1_event_starts_at-error b1_event_starts_at-hint']")
+      refute page.has_css?("input[required]")
+    end
+  end
+
+  def test_datetime_local_field_is_the_same_helper
+    event = B1Event.new
+
+    assert_equal event_builder(event).datetime_field(:starts_at), event_builder(event).datetime_local_field(:starts_at)
+  end
+
+  def test_a_saved_time_shows_hours_and_minutes_in_the_local_zone
+    in_new_york do
+      event = B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30, 15))
+
+      assert_equal "09:30", value_of(event, :time_field)
+      assert_equal "2026-12-22T09:30", value_of(event, :datetime_field)
+    end
+  end
+
+  def test_include_seconds_matches_rails_own_format
+    in_new_york do
+      event = B1LoadedEvent.new(starts_at: Time.utc(2026, 12, 22, 14, 30, 15))
+
+      %i[time_field datetime_field].each do |helper|
+        assert_equal rails_value_of(event, helper), value_of(event, helper, include_seconds: true)
+        assert_equal rails_value_of(event, helper, include_seconds: false), value_of(event, helper)
+      end
+    end
+  end
+
+  def test_include_seconds_never_reaches_the_input
+    html = event_builder(B1Event.new).time_field(:starts_at, include_seconds: true)
+
+    refute_includes html, "include_seconds"
+  end
+
+  def test_what_the_person_typed_comes_back
+    in_new_york do
+      assert_equal "2026-12-22T09:30", value_of(B1Event.new(starts_at: "2026-12-22T09:30"), :datetime_field)
+      assert_equal "09:30:15", value_of(B1Event.new(starts_at: "09:30:15"), :time_field)
+      assert_equal "half nine", value_of(B1Event.new(starts_at: "half nine"), :time_field)
+    end
+  end
+
+  # A browser drops a value it cannot read, so these would show an empty field.
+  def test_an_assigned_value_in_another_shape_is_formatted_in_the_local_zone
+    in_new_york do
+      ["2026-12-22 14:30:00 UTC", "2026-12-22T14:30:00Z", Time.utc(2026, 12, 22, 14, 30)].each do |assigned|
+        assert_equal "2026-12-22T09:30", value_of(B1Event.new(starts_at: assigned), :datetime_field)
+      end
+    end
+  end
+
+  def test_an_empty_time_renders_no_value
+    assert_nil value_of(B1Event.new, :time_field)
+    assert_nil page_for(event_builder(nil).datetime_field(:starts_at)).find("input")[:value]
+  end
+
+  def test_a_callers_value_min_and_max_are_formatted_as_rails_does
+    options = {value: Time.utc(2026, 1, 2, 3, 4), min: "2026-01-01 08:00", max: Time.utc(2026, 12, 31, 23, 59)}
+    input = page_for(event_builder(B1Event.new).datetime_field(:starts_at, options.freeze)).find("input")
+
+    assert_equal "2026-01-02T03:04", input[:value]
+    assert_equal "2026-01-01T08:00", input[:min]
+    assert_equal "2026-12-31T23:59", input[:max]
   end
 
   # -- file_field ---------------------------------------------------------
