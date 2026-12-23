@@ -91,6 +91,22 @@ class NavigationMenuRenderTest < ViewComponent::TestCase
     assert_selector "button[aria-controls] svg[aria-hidden='true']"
   end
 
+  # Every spelling Rails accepts reaches the button once, beside the wiring that opens it.
+  {
+    "symbols" => {data: {testid: "x", action: "click->shop#track", navigation_menu_target: "mine", state: "open"}},
+    "strings" => {data: {"testid" => "x", "action" => "click->shop#track", "navigation-menu-target" => "mine", "state" => "open"}},
+    "flat attributes" => {"data-testid": "x", "data-action": "click->shop#track", "data-navigation-menu-target": "mine", "data-state": "open"}
+  }.each do |spelling, attrs|
+    define_method(:"test_a_callers_data_as_#{spelling}_adds_to_the_flyout_buttons_wiring") do
+      render_inline(UI::NavigationMenuComponent.new) { |nav| nav.with_item(label: "Shop", **attrs) { "Links" } }
+      button = page.find("button")
+
+      assert_equal ["x", "trigger", "closed"], [button["data-testid"], button["data-navigation-menu-target"], button["data-state"]]
+      assert_equal "click->navigation-menu#toggle click->shop#track", button["data-action"]
+      assert_equal 1, rendered_content[/<button[^>]*>/].scan("data-action=").size
+    end
+  end
+
   # align: drives the list justification via a fail-loud enum.
   def test_align_drives_list_justification
     render_basic(align: :end)

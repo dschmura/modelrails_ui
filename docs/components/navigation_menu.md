@@ -74,7 +74,7 @@ Opening one flyout closes any other, except one behind an open dialog.
 | `label` | String | required | Link or trigger text |
 | `href` | String | `nil` | Present → plain link; absent → trigger with flyout |
 | `active` | Boolean | `false` | Applies `aria-current="page"` styling |
-| `**html_attrs` | Hash | — | Forwarded to the `<a>` or `<button>` element |
+| `**html_attrs` | Hash | — | Forwarded to the `<a>` or `<button>` element. On a `<button>`, a `data:` adds to the wiring that opens the flyout and can't replace it |
 
 ## When to use
 
