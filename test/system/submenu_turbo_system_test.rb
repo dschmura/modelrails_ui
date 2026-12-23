@@ -27,6 +27,15 @@ class SubmenuTurboSystemTest < BrowserTestCase
     end
   end
 
+  def test_a_submenu_is_closed_when_the_back_button_returns_to_it
+    visit_scenario("submenu_turbo")
+    open_both
+    leave_and_come_back
+
+    assert_selector "[data-submenu-target=trigger][aria-expanded=false]", visible: :all
+    assert_selector "[data-submenu-target=panel][hidden]", visible: :all
+  end
+
   private
 
   # A click from the script, so the pointer over it doesn't open the submenu first.
