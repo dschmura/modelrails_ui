@@ -212,6 +212,18 @@ class CalendarRenderTest < ViewComponent::TestCase
     assert_selector "input[type='hidden'][name='event[date]'][value='2026-06-15']", visible: :all
   end
 
+  def test_renders_an_empty_hidden_input_when_named_and_nothing_is_selected
+    render_default(name: "event[date]")
+
+    assert_selector "input[type='hidden'][name='event[date]']:not([value])", visible: :all
+  end
+
+  def test_renders_no_hidden_input_without_a_name
+    render_default(selected: JUNE)
+
+    assert_no_selector "input[type='hidden']", visible: :all
+  end
+
   # --- html_attrs passthrough -------------------------------------------------
 
   # html_attrs pass through onto the root AND the calendar controller wiring is
