@@ -53,6 +53,21 @@ class TestComponentAliases < Minitest::Test
     assert_includes add("buton"), "Did you mean button?"
   end
 
+  def test_add_says_what_to_use_for_something_we_leave_to_another_library
+    output = add("pagination")
+
+    assert_includes output, "@pagy.series_nav"
+    assert_includes output, "docs/components/pagination.md"
+    refute_includes output, Components::REQUEST_URL
+  end
+
+  def test_what_we_leave_to_another_library_is_neither_a_component_nor_an_alias
+    names = Components::USE_INSTEAD.keys
+
+    assert_empty names & (Components.supported + Components::ALIASES.keys)
+    names.each { |name| assert_path_exists File.expand_path("../docs/components/#{name}.md", __dir__) }
+  end
+
   def test_add_keeps_both_urls_beside_a_guess
     output = add("tags")
 
