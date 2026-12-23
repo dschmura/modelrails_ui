@@ -87,8 +87,8 @@ Creates `app/components/ui/resizable_component.rb`.
 ## Accessibility contract
 
 - **Guarantees (WCAG 2.1.1 keyboard):** every handle is a focusable
-  `role="separator"` tab stop carrying the `focus-ring` indicator (the offset
-  outline, never `focus:ring-*`), a named splitter (`aria-label`, i18n default),
+  `role="separator"` tab stop carrying the `focus-ring` indicator (an
+  outline drawn inside the handle, never `focus:ring-*`), a named splitter (`aria-label`, i18n default),
   the `aria-orientation` it splits across, and the `aria-valuenow/valuemin/
   valuemax` range its controller keeps in sync. Arrow keys (← → for a
   horizontal split, ↑ ↓ for a vertical one) resize it; Home/End jump to the
