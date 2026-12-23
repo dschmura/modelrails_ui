@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The README's install line names the current version. It still said v0.16.0.
 
+### Removed
+
+- `ROADMAP.md` and `MODELRAILS_STATUS.md`, which were out of date. `COMPONENT_STATUS.md` lists every component and how far it has been tested.
+
 ## [0.27.0] - 2026-12-23
 
 Eight new components, and a way to build or request one that is missing. An app
