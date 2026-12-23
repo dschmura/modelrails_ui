@@ -55,6 +55,9 @@ stored as ISO in the hidden input, and written back into the box in the display
 format. Picking a day in the calendar does the same thing from the other side and
 syncs the text.
 
+The calendar opens on the month of the stored date, typed or picked. Without one it
+opens on this month, or on the nearest month `min:`/`max:` allow.
+
 Enter commits without submitting the surrounding form, so a date field inside a
 filter form applies the date rather than sending the form.
 
