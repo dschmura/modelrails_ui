@@ -47,8 +47,5 @@ are commands, not navigation — see *Choosing › Overlays*.
 
 ## Paging through a list
 
-| Component    | Reach for it when                                              | Otherwise → |
-|--------------|-------------------------------------------------------------------|-------------|
-| `pagination` | splitting a long collection across numbered pages (prev/next nav) | —           |
-
-<%= embed UI::PaginationComponentPreview %>
+We ship no component for this. Use Pagy's `@pagy.series_nav`, styled with the
+design system's tokens; `docs/components/pagination.md` in the gem shows how.

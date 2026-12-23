@@ -111,7 +111,6 @@ load_tt "hover_card/hover_card_component.rb.tt"
 
 # Load Phase 4
 load_tt "breadcrumb/breadcrumb_component.rb.tt"
-load_tt "pagination/pagination_component.rb.tt"
 load_tt "stepper/stepper_component.rb.tt"
 load_tt "bottom_nav/bottom_nav_component.rb.tt"
 load_tt "footer/footer_component.rb.tt"
@@ -1121,54 +1120,6 @@ class TestBreadcrumbComponent < Minitest::Test
     c = UI::BreadcrumbComponent.new(class: "mt-2")
 
     assert_equal "mt-2", c.instance_variable_get(:@extra_class)
-  end
-end
-
-class TestPaginationComponent < Minitest::Test
-  def test_stores_current_page
-    c = UI::PaginationComponent.new(current_page: 3, total_pages: 10, url: ->(p) { "/posts?page=#{p}" })
-
-    assert_equal 3, c.instance_variable_get(:@current)
-  end
-
-  def test_stores_total_pages
-    c = UI::PaginationComponent.new(current_page: 1, total_pages: 5, url: ->(p) { p.to_s })
-
-    assert_equal 5, c.instance_variable_get(:@total)
-  end
-
-  def test_default_window
-    c = UI::PaginationComponent.new(current_page: 1, total_pages: 10, url: ->(p) { p.to_s })
-
-    assert_equal 2, c.instance_variable_get(:@window)
-  end
-
-  def test_custom_window
-    c = UI::PaginationComponent.new(current_page: 1, total_pages: 10, url: ->(p) { p.to_s }, window: 3)
-
-    assert_equal 3, c.instance_variable_get(:@window)
-  end
-
-  def test_pages_all_when_small_range
-    c = UI::PaginationComponent.new(current_page: 3, total_pages: 5, url: ->(p) { p.to_s })
-    pages = c.send(:pages)
-
-    assert_equal [1, 2, 3, 4, 5], pages
-  end
-
-  def test_pages_includes_ellipsis_when_large_range
-    c = UI::PaginationComponent.new(current_page: 6, total_pages: 20, url: ->(p) { p.to_s })
-    pages = c.send(:pages)
-
-    assert_includes pages, :ellipsis
-  end
-
-  def test_pages_always_includes_first_and_last
-    c = UI::PaginationComponent.new(current_page: 10, total_pages: 20, url: ->(p) { p.to_s })
-    pages = c.send(:pages)
-
-    assert_equal 1, pages.first
-    assert_equal 20, pages.last
   end
 end
 
