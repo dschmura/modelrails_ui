@@ -34,6 +34,7 @@ that upgrades keeps the components it has until it runs `modelrails_ui:add` agai
 ### Fixed
 
 - `switch` renders one label, not two. The label now wraps the switch and its text, and has no `for`. A switch without `label:` renders no `<label>`, so a `form_field` label or an `aria-label` is its only name. Run `rails g modelrails_ui:add switch` again to get the fix. (#281)
+- `chip_group` puts `aria_label:` on the checkbox. It was on the visible text, where ARIA does not allow a name and a screen reader may ignore it. Run `rails g modelrails_ui:add chip_group` again to get the fix. (#280)
 
 ## [0.26.0] - 2026-11-20
 

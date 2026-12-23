@@ -54,9 +54,11 @@ Pass `include_hidden: false` if your form already carries its own.
 ## Abbreviated chips
 
 `aria_label:` is the spoken name when the visible text is an abbreviation — a chip
-reading "Mon" that announces "Monday". Omit it whenever the label is already a
-whole word; an empty `aria-label` would strip the accessible name entirely, which
-is worse than no override.
+reading "Mon" that announces "Monday". It becomes the checkbox's `aria-label`, and
+the short text stays visible. Omit it whenever the label is already a whole word.
+
+The spoken name must contain the visible text, as "Monday" contains "Mon": someone
+using speech control says what they see (WCAG 2.5.3 Label in Name).
 
 ## API
 
