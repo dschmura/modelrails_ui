@@ -4,7 +4,7 @@ A date field you can type in, with a button that opens a Calendar popover. Submi
 The calendar grid itself is owned by `UI::CalendarComponent` (this component
 does not re-implement it).
 
-Requires `date_picker_controller.js` and `calendar_controller.js` (both copied automatically by the generator).
+Requires `calendar`, `date_picker_controller.js` and `calendar_controller.js` (all copied automatically by the generator).
 
 ## Installation
 
@@ -12,7 +12,9 @@ Requires `date_picker_controller.js` and `calendar_controller.js` (both copied a
 rails g modelrails_ui:add date_picker
 ```
 
-Creates `app/components/ui/date_picker_component.rb`.
+Creates `app/components/ui/date_picker_component.rb` and installs `calendar`. A calendar
+you already have is left alone. To take this version of both, name both:
+`rails g modelrails_ui:add date_picker calendar`. It asks before replacing a file you changed.
 
 ## Usage
 

@@ -31,6 +31,29 @@ BrowserHarness.scenario("form_draft/lifecycle", controllers: %w[form-draft]) do
   HTML
 end
 
+# Forms with no native field to put focus in: a rich-text editor's, and one with only a button.
+{
+  "rich_text" => %(<div id="body" contenteditable="true" role="textbox" aria-label="Body">text</div>),
+  "no_field" => %(<textarea hidden></textarea>)
+}.each do |name, field|
+  BrowserHarness.scenario("form_draft/#{name}", controllers: %w[form-draft]) do
+    <<~HTML
+      <meta name="form-draft-scope" content="digest-one">
+      <meta name="form-draft-key" content="#{FormDraftTestKeys::KEY_ONE}">
+      <form id="draft-form" action="/articles" method="post" data-controller="form-draft" data-action="input->form-draft#save">
+        <div data-form-draft-target="notice" hidden>
+          <button type="button" data-action="form-draft#recover">Recover draft</button>
+          <button type="button" data-action="form-draft#discard">Discard draft</button>
+        </div>
+        <div data-form-draft-target="status" role="status"></div>
+        <input type="hidden" name="body" value="text">
+        #{field}
+        <button type="submit">Save</button>
+      </form>
+    HTML
+  end
+end
+
 # The render lane proves the markup contract; only this lane can see the two
 # lifecycle bugs from the 2026-07 review: an announcement timer outliving its
 # controller (#74) and the module-level key cache surviving a scope-digest
@@ -48,6 +71,35 @@ class FormDraftSystemTest < BrowserTestCase
 
     assert page.has_css?('[data-form-draft-target="status"]', text: "Draft discarded.")
     assert_no_stimulus_errors
+  end
+
+  %w[Recover Discard].product([%w[rich_text body], %w[no_field draft-form]]).each do |choice, (form, landing)|
+    define_method(:"test_#{choice.downcase}_keeps_focus_in_a_#{form}_form") do
+      visit_with_a_draft("form_draft/#{form}")
+      find_button("#{choice} draft").execute_script("this.focus()")
+      press :Enter
+
+      assert_no_button "Recover draft"
+      assert_equal landing, page.evaluate_script("document.activeElement.id")
+    end
+  end
+
+  # Another tab can use the draft up while its buttons still show here.
+  def test_recover_keeps_focus_in_the_form_when_the_draft_is_gone
+    visit_with_a_draft("form_draft/rich_text")
+    page.execute_script("localStorage.clear()")
+    find_button("Recover draft").execute_script("this.focus()")
+    press :Enter
+
+    assert_no_button "Recover draft"
+    assert_equal "body", page.evaluate_script("document.activeElement.id")
+  end
+
+  def visit_with_a_draft(name)
+    visit_scenario(name)
+    page.execute_script(%(document.getElementById("draft-form").dispatchEvent(new Event("input", { bubbles: true }))))
+    Timeout.timeout(5) { sleep 0.02 until page.evaluate_script("localStorage.length") > 0 }
+    visit_scenario(name)
   end
 
   # #74: announce() schedules rAF -> setTimeout(100ms); disconnect() must

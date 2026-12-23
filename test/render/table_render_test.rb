@@ -119,6 +119,14 @@ class TableRenderTest < ViewComponent::TestCase
     assert_includes region[:class], "focus-ring"
   end
 
+  # The card clips what is outside it, so an outline around the region would not show at all.
+  def test_the_focus_outline_is_drawn_inside_what_the_card_clips
+    render_table(scroll: :horizontal)
+
+    assert_selector 'div[role=region][class~="focus-visible:-outline-offset-2"]', visible: :all
+    assert_selector 'thead[class~="[&_:focus-visible]:-outline-offset-2"]', visible: :all
+  end
+
   # Named DIFFERENTLY from the caption on purpose: an identical name makes a
   # screen reader announce the same words twice, once for the region and once
   # for the table.
