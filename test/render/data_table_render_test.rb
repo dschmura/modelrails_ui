@@ -37,6 +37,13 @@ class DataTableRenderTest < ViewComponent::TestCase
     assert_selector "th[aria-sort='none'] button[data-data-table-key-param='email']"
   end
 
+  # The table clips what is outside it, and the first column's button touches its edge.
+  def test_the_sort_buttons_focus_outline_is_drawn_inside_the_button
+    render_default
+
+    assert_selector 'th button.focus-ring[class~="focus-visible:-outline-offset-2"]', count: 2
+  end
+
   # The click handler must live on the BUTTON, not the (non-focusable) <th>.
   def test_sort_action_is_not_on_the_th_itself
     render_default
