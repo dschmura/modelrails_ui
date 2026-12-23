@@ -267,6 +267,11 @@ deliberate about *where* a change lives:
 | A component needs different behaviour everywhere | A subclass in your app that inherits from `UI::…` and overrides the one method | Yes — your file |
 | Editing the generated file directly (Level 2) | — | **No** |
 
+A subclass keeps your code, but the class under it still changes. Private methods,
+constants and Tailwind classes can change in any release
+([what the promise leaves out](versioning.md#what-the-promise-leaves-out)), so
+if your subclass uses or overrides one, check the diff when you update.
+
 Level 2 is still the right answer when you genuinely want to own a component and
 stop tracking upstream — just make that a decision rather than a surprise.
 

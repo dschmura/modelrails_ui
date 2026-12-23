@@ -24,6 +24,16 @@ So a breaking change here is one that can break your app once you take the new c
 
 An accessibility fix may change how a component looks. In 0.22.0 the links in `navigation_menu` panels grew to 44px. The changelog says when this happens.
 
+## What the promise leaves out
+
+These can change in any release, including a patch:
+
+- private methods
+- constants, such as `COMBOS` in `button`
+- the Tailwind classes inside a component
+
+If your app overrides or edits any of these, check the diff when you update.
+
 ## What we promise
 
 | | Before 1.0 | From 1.0 |
