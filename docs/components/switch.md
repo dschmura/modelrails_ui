@@ -68,7 +68,8 @@ Inside a `form_field`, the field's label names the switch, so leave `label:` off
 
 - **Guarantees:** a real `role="switch"` checkbox whose **native `checked` state**
   conveys on/off to assistive tech (no JS, no stale ARIA), and a >=44px clickable
-  target (AAA 2.5.5) even though the visual track is smaller.
+  target (AAA 2.5.5) even though the visual track is smaller. In forced colors, the
+  thumb's position and the track's fill still tell on from off, disabled included.
 - **You supply:** one accessible name: `label:`, an `aria-label:`, or the label of a
   `form_field` around it. You also supply the initial `checked:` state, and a `name:` so the value posts.
 

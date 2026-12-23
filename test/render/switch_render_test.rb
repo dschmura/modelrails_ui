@@ -117,6 +117,29 @@ class SwitchRenderTest < ViewComponent::TestCase
     assert_selector "span.peer-aria-invalid\\:border-danger"
   end
 
+  # Forced colors repaints the track and thumb in one color, so each state names its own.
+  def test_the_track_names_a_system_color_for_on_and_for_disabled
+    track, = part_classes
+
+    assert_includes track, "forced-colors:peer-checked:bg-[Highlight]"
+    assert_includes track, "forced-colors:peer-disabled:border-[GrayText]"
+    assert_includes track, "forced-colors:peer-checked:peer-disabled:bg-[GrayText]"
+  end
+
+  def test_the_thumb_names_a_system_color_that_shows_on_each_track
+    _, thumb = part_classes
+
+    assert_includes thumb, "forced-colors:bg-[CanvasText]"
+    assert_includes thumb, "forced-colors:peer-checked:bg-[HighlightText]"
+  end
+
+  def test_a_disabled_thumb_names_a_system_color_that_shows_on_each_track
+    _, thumb = part_classes
+
+    assert_includes thumb, "forced-colors:peer-disabled:bg-[GrayText]"
+    assert_includes thumb, "forced-colors:peer-checked:peer-disabled:bg-[Canvas]"
+  end
+
   def test_describedby_sets_aria_describedby_on_the_input
     render_inline(UI::SwitchComponent.new(name: "notifications", describedby: "notify_hint"))
 
@@ -151,5 +174,13 @@ class SwitchRenderTest < ViewComponent::TestCase
     render_inline(UI::SwitchComponent.new)
 
     assert_selector "input[role='switch'][id^='switch_']"
+  end
+
+  private
+
+  def part_classes
+    render_inline(UI::SwitchComponent.new(name: "notifications"))
+
+    page.all("input[role='switch'] ~ span").map { |part| part[:class].split }
   end
 end
