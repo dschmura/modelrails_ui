@@ -31,7 +31,7 @@ class SidebarSystemTest < BrowserTestCase
 
   def toggle = find("aside button[aria-controls]")
 
-  def cookie = page.driver.browser.cookies.all[COOKIE]&.value
+  def cookie = page.driver.browser.cookies[COOKIE]&.value
 
   def test_reports_expanded_before_the_first_toggle
     visit_scenario("sidebar/default")
