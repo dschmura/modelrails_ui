@@ -91,6 +91,28 @@ class DropdownMenuSystemTest < BrowserTestCase
     assert_no_selector "[data-submenu-target=panel]"
   end
 
+  def test_choosing_a_submenu_item_closes_the_whole_menu
+    press(:Down)
+    press(:Right)
+    press(:Enter)
+
+    assert_no_selector "[role=menu]"
+    assert_equal "Actions", page.evaluate_script("document.activeElement.textContent.trim()")
+    assert_selector "[data-menu-target=trigger][aria-expanded=false]"
+  end
+
+  def test_the_menu_opens_again_after_a_submenu_choice
+    find("[data-submenu-target=trigger]").hover
+    find_button("Copy link").click
+
+    assert_no_selector "[role=menu]"
+
+    press(:Enter)
+
+    assert_selector "[data-menu-target=menu]"
+    assert_no_selector "[data-submenu-target=panel]"
+  end
+
   # Checkable items toggle in place and keep the menu open (APG); plain items close it.
   def test_escape_closes_only_the_topmost_layer
     press(:Down)
