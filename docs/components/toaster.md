@@ -40,6 +40,8 @@ Pass toasts via the slot when you want to render them from Rails (e.g. after a f
 <% end %>
 ```
 
+A toast also shows when it arrives with a Turbo refresh of the same page.
+
 ## Client-side toasts
 
 Dispatch the `toaster:add` window event from any Stimulus controller or JavaScript:
