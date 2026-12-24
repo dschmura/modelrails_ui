@@ -55,6 +55,8 @@ stored as ISO in the hidden input, and written back into the box in the display
 format. Picking a day in the calendar does the same thing from the other side and
 syncs the text.
 
+A form's Reset button puts back the text, the submitted value and the calendar's day.
+
 The calendar opens on the month of the stored date, typed or picked. Without one it
 opens on this month, or on the nearest month `min:`/`max:` allow.
 
