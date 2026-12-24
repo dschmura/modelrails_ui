@@ -85,6 +85,12 @@ With more than one image, the lightbox automatically gains prev/next buttons,
 a caption region, and a counter ("1 / 3"). Left/Right arrow keys navigate as
 well. With exactly one image, none of that nav renders.
 
+## The name of an enlarge button
+
+Each button is named "Enlarge" and the picture's `alt`. A caption that `alt` doesn't
+already contain is added after it, as in "Enlarge City street, Downtown", so people who
+speak the words they see can reach the button.
+
 ## Trigger contract
 
 Each grid cell is a `<button>` wired with `data-action="gallery#open modal#open"`

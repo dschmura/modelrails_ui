@@ -19,7 +19,7 @@ class GalleryRefreshSystemTest < BrowserTestCase
 
   def open_picture(name)
     visit_scenario("refresh/gallery#{guarded}")
-    find("button[aria-label='Enlarge #{name}']").click
+    find("button[aria-label='Enlarge #{name}, A #{name} tree']").click
     find("dialog[open]")
   end
 
@@ -115,10 +115,10 @@ class GalleryRefreshSystemTest < BrowserTestCase
     press(:Escape)
 
     assert_no_selector "dialog[open]"
-    page.execute_script(%(document.querySelector("button[aria-label='Enlarge Ash']").focus()))
+    page.execute_script(%(document.querySelector("button[aria-label='Enlarge Ash, A Ash tree']").focus()))
     refresh_page(pictures: %w[Ash])
 
-    assert_equal "Enlarge Ash", page.evaluate_script("document.activeElement.getAttribute('aria-label')")
+    assert_equal "Enlarge Ash, A Ash tree", page.evaluate_script("document.activeElement.getAttribute('aria-label')")
     assert_no_selector "dialog[open]"
     assert_no_stimulus_errors
   end
