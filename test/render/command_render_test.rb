@@ -99,6 +99,16 @@ class CommandRenderTest < ViewComponent::TestCase
     assert_selector "button.focus-ring[data-command-value='Settings']", text: "Settings"
   end
 
+  # The panel clips an outline outside the row, so this one is drawn inside it.
+  def test_the_search_row_shows_that_its_field_has_focus
+    render_basic
+    row = page.find("input[role='combobox']").find(:xpath, "..")
+
+    %w[outline outline-2 -outline-offset-2 outline-interactive-focus].each do |name|
+      assert_includes row[:class].split, "has-[:focus-visible]:#{name}"
+    end
+  end
+
   # Semantic AAA tokens, not raw palette: the panel sits on the overlay surface and
   # the scrim uses the neutral ramp (no literal `bg-black`).
   def test_renders_with_semantic_tokens_not_raw_palette
