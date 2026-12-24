@@ -27,6 +27,7 @@ PopoverScenario.add("in_a_popover") do |view, popover|
     popover
   end
 end
+PopoverScenario.add("dialog_beside") { |view, popover| popover + view.tag.dialog(view.tag.button("Understood", type: "button"), id: "beside") }
 PopoverScenario.add("in_a_flyout") do |view, popover|
   UI::NavigationMenuComponent.new.render_in(view) { |nav| nav.with_item(label: "Products") { popover } }
 end
@@ -87,6 +88,43 @@ class PopoverDismissalSystemTest < BrowserTestCase
     press :Escape
 
     assert_closed
+  end
+
+  def test_a_click_elsewhere_leaves_focus_where_the_click_put_it
+    visit_scenario("popover_dismissal/alone")
+    open_with_the_keyboard
+    click_button "elsewhere"
+
+    assert_closed
+    assert_equal "elsewhere", focused
+  end
+
+  # A toolbar button can keep focus where it is by cancelling mousedown.
+  def test_a_click_that_leaves_focus_in_the_popover_gives_it_to_the_button
+    visit_scenario("popover_dismissal/alone")
+    find_button("elsewhere").execute_script("this.addEventListener('mousedown', (event) => event.preventDefault())")
+    open_with_the_keyboard
+    press :Tab
+
+    assert_equal "Sign out", focused
+    click_button "elsewhere"
+
+    assert_closed
+    assert_equal "Open popover", focused
+  end
+
+  def test_a_click_in_a_dialog_on_top_leaves_it_open
+    visit_scenario("popover_dismissal/dialog_beside")
+    open_with_the_keyboard
+    press :Tab
+    find("#beside", visible: :all).execute_script("this.showModal()")
+    click_button "Understood"
+
+    assert_open
+    press :Escape
+
+    assert_no_selector "#beside[open]", visible: :all
+    assert_equal "Sign out", focused
   end
 
   private
