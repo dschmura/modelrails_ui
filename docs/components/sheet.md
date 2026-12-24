@@ -3,7 +3,7 @@
 Slide-in panel attached to one edge of the viewport. Use for secondary content, filters, or navigation drawers on desktop.
 Behavior lives in the `modal` Stimulus controller with per-side slide transform values.
 
-Requires `sheet_controller.js` (copied automatically by the generator).
+Requires `modal_controller.js` (copied automatically by the generator).
 
 ## Installation
 
