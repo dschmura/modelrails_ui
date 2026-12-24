@@ -46,13 +46,14 @@ class ChartRenderTest < ViewComponent::TestCase
 
   # The text alternative: a visually-hidden data table wired to the canvas via
   # aria-describedby, carrying the real numbers a bitmap can't.
+  # A table does not shrink to the 1px of sr-only, so the class goes on a box around it.
   def test_renders_a_visually_hidden_data_table_as_the_text_alternative
     render_basic
 
-    assert_selector "table.sr-only", visible: :all
-    assert_selector "table.sr-only caption", text: "Quarterly revenue", visible: :all
+    assert_selector ".sr-only > table", visible: :all
+    assert_selector ".sr-only > table caption", text: "Quarterly revenue", visible: :all
     # canvas points at the table id.
-    table_id = page.find("table.sr-only", visible: :all)[:id]
+    table_id = page.find(".sr-only > table", visible: :all)[:id]
 
     assert_selector "canvas[aria-describedby='#{table_id}']", visible: :all
   end
@@ -61,17 +62,17 @@ class ChartRenderTest < ViewComponent::TestCase
   def test_data_table_has_scoped_headers
     render_basic
 
-    assert_selector "table.sr-only th[scope='col']", text: "Revenue", visible: :all
-    assert_selector "table.sr-only th[scope='col']", text: "Costs", visible: :all
-    assert_selector "table.sr-only th[scope='row']", text: "Jan", visible: :all
+    assert_selector ".sr-only > table th[scope='col']", text: "Revenue", visible: :all
+    assert_selector ".sr-only > table th[scope='col']", text: "Costs", visible: :all
+    assert_selector ".sr-only > table th[scope='row']", text: "Jan", visible: :all
   end
 
   # Every data point lands in a cell.
   def test_data_table_renders_a_cell_per_data_point
     render_basic
 
-    assert_selector "table.sr-only td", text: "100", visible: :all
-    assert_selector "table.sr-only td", text: "110", visible: :all
+    assert_selector ".sr-only > table td", text: "100", visible: :all
+    assert_selector ".sr-only > table td", text: "110", visible: :all
   end
 
   # Fail loud: an unknown type raises rather than silently coercing to :bar.
