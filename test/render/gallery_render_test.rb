@@ -60,6 +60,13 @@ class GalleryRenderTest < ViewComponent::TestCase
     assert_no_selector "figcaption.text-white"
   end
 
+  # The class only. That a focused picture then shows its caption takes compiled CSS.
+  def test_a_caption_shows_on_keyboard_focus_as_on_hover
+    gallery
+
+    assert_selector %(button.group figcaption[class~="group-hover:opacity-100"][class~="group-focus-visible:opacity-100"])
+  end
+
   def test_lightbox_false_skips_dialog_and_renders_plain_images
     render_inline(UI::GalleryComponent.new(lightbox: false)) do |g|
       g.with_image(src: "/a.jpg", alt: "")
