@@ -32,6 +32,8 @@ class NavigationMenuTurboSystemTest < BrowserTestCase
 
   def test_a_flyout_is_closed_when_the_back_button_returns_to_it
     [-> { find_button("Shop").hover }, -> { find_button("Shop").click }, -> { focus_the_button_and_press_enter }].each do |open|
+      # The last click left the mouse where the button will be, and hovering would open the flyout first.
+      page.driver.browser.mouse.move(x: 1100, y: 850)
       visit_scenario("navigation_menu_turbo")
       open.call
 
