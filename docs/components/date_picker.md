@@ -125,7 +125,8 @@ calendar honours would be worthless if typing walked straight past it.
   so an announcement lands (a live region inserted already carrying its text is
   dropped by assistive tech); a rejected value sets `aria-invalid="true"`; the
   decorative calendar icon is `aria-hidden`; Escape and outside-click close the
-  popover, and Escape returns focus to the trigger. Input and trigger carry the offset
+  popover, and Escape returns focus to the trigger if it was in the popover. Inside a
+  dialog or another panel, one Escape closes only the calendar. Input and trigger carry the offset
   `focus-ring` (never a box-shadow ring), and the icon-only trigger holds the AAA
   44px target floor.
 - **You supply:** an optional `label:` (the field caption / popover name; defaults
