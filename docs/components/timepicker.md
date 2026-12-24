@@ -45,6 +45,7 @@ Common steps are 5, 15, and 30 minutes:
 
 Escape closes the popover. Focus goes back to the button if it was in the popover. Inside
 a dialog or another panel, one Escape closes only the time picker.
+Tabbing out of the picker closes the popover too.
 
 ## API
 
