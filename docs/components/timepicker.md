@@ -41,6 +41,11 @@ Common steps are 5, 15, and 30 minutes:
 <%= ui :timepicker, name: "meeting[starts_at]", step: 15, value: "09:00" %>
 ```
 
+## Closing it from the keyboard
+
+Escape closes the popover. Focus goes back to the button if it was in the popover. Inside
+a dialog or another panel, one Escape closes only the time picker.
+
 ## API
 
 | Option | Type | Default | Description |
