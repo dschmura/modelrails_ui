@@ -51,6 +51,18 @@ class ContextMenuSystemTest < BrowserTestCase
     end
   end
 
+  def test_a_right_click_by_the_edge_keeps_the_menu_inside_the_window
+    visit_scenario("context_menu/past_the_edge")
+    right_click_at(1150, 890)
+
+    assert_selector "[role=menu]"
+    assert_inside_the_window
+
+    right_click_at(1150, 20)
+
+    assert_equal 20, menu_place.last
+  end
+
   def test_enter_moves_a_menu_opened_by_a_right_click_to_the_region
     visit_scenario("context_menu/below_text")
     region.right_click
@@ -77,6 +89,7 @@ class ContextMenuSystemTest < BrowserTestCase
   private
 
   def region = find("[data-menu-target=trigger]")
+  def right_click_at(x, y) = page.driver.browser.mouse.click(x: x, y: y, button: :right)
   def focus_the_region = region.execute_script("this.focus()")
   def focused_text = page.evaluate_script("document.activeElement.textContent.trim()")
 
