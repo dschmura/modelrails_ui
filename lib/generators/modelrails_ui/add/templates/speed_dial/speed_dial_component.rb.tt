@@ -49,8 +49,8 @@ module UI
           action: "click@document->speed-dial#closeOnClickOutside"
         }.merge(caller_data),
         **@html_attrs) do
-        concat action_panel
         concat fab_button
+        concat action_panel
       end
     end
 
