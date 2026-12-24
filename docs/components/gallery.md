@@ -59,6 +59,8 @@ Creates `app/components/ui/gallery_component.rb`.
 <% end %>
 ```
 
+Captions then stay shown, because there is nothing to focus or tap that could reveal them.
+
 ## Custom aspect ratio
 
 ```erb
