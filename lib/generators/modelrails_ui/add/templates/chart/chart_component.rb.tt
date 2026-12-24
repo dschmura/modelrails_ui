@@ -122,13 +122,8 @@ module UI
     # The textual equivalent: a real <table> the bitmap can't be. Visually hidden
     # (.sr-only) but in the a11y tree, referenced by the canvas' aria-describedby.
     def data_table
-      content_tag(:table, class: "sr-only", id: @table_id) do
-        safe_join([
-          content_tag(:caption, aria_label),
-          table_head,
-          table_body
-        ])
-      end
+      table = content_tag(:table, safe_join([ content_tag(:caption, aria_label), table_head, table_body ]), id: @table_id)
+      content_tag(:div, table, class: "sr-only")
     end
 
     def table_head
