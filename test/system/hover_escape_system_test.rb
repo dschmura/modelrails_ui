@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "system_test_helper"
+load_component "hover_card", "hover_card_component.rb.tt"
 load_component "navigation_menu", "navigation_menu_component.rb.tt"
 load_component "popover", "popover_component.rb.tt"
 load_component "tooltip", "tooltip_component.rb.tt"
@@ -16,6 +17,14 @@ module HoverEscapeScenario
   end
 
   def tooltip(view, text = "Save", id: "tip") = UI::TooltipComponent.new(text: text, id: id).render_in(view) { text }
+
+  # A card with a link and a tooltip in it.
+  def card(view)
+    UI::HoverCardComponent.new(id: "card").render_in(view) do |c|
+      c.with_trigger { view.link_to("Kim", "#kim") }
+      view.link_to("View profile", "#profile") + tooltip(view)
+    end
+  end
 
   def popover(view)
     UI::PopoverComponent.new(label: "Account", id: "account").render_in(view) do |c|
@@ -34,6 +43,20 @@ HoverEscapeScenario.add("tooltip_in_a_flyout") do |view|
 end
 HoverEscapeScenario.add("tooltip_in_a_popover") do |view|
   HoverEscapeScenario.popover(view) { HoverEscapeScenario.tooltip(view) }
+end
+
+HoverEscapeScenario.add("card") { |view| HoverEscapeScenario.card(view) }
+HoverEscapeScenario.add("card_in_a_flyout") do |view|
+  UI::NavigationMenuComponent.new.render_in(view) { |nav| nav.with_item(label: "Products") { HoverEscapeScenario.card(view) } }
+end
+HoverEscapeScenario.add("card_in_a_popover") do |view|
+  HoverEscapeScenario.popover(view) { HoverEscapeScenario.card(view) }
+end
+HoverEscapeScenario.add("popover_in_a_card") do |view|
+  UI::HoverCardComponent.new(id: "card").render_in(view) do |c|
+    c.with_trigger { view.link_to("Kim", "#kim") }
+    HoverEscapeScenario.popover(view) { "Body" }
+  end
 end
 
 # WCAG 1.4.13: what the mouse opened can be dismissed without moving the mouse or focus.
@@ -100,7 +123,93 @@ class HoverEscapeSystemTest < BrowserTestCase
     assert_no_selector DISMISSED
   end
 
+  def test_escape_closes_a_card_the_mouse_opened_and_leaves_focus_alone
+    visit_scenario("hover_escape/card")
+    focus_elsewhere
+    find_link("Kim").hover
+
+    assert_card "open"
+    press :Escape
+
+    assert_card "closed"
+    assert_equal "elsewhere", focused
+  end
+
+  def test_escape_with_focus_in_the_card_returns_it_to_the_trigger
+    visit_scenario("hover_escape/card")
+    find_link("Kim").execute_script("this.focus()")
+    press :Tab
+
+    assert_equal "View profile", focused
+    press :Escape
+
+    assert_card "closed"
+    assert_equal "Kim", focused
+  end
+
+  def test_escape_dismisses_a_tooltip_in_the_card_and_then_closes_the_card
+    visit_scenario("hover_escape/card")
+    focus_elsewhere
+    find_link("Kim").hover
+    tooltip.hover
+    press :Escape
+
+    assert_selector DISMISSED
+    assert_card "open"
+    press :Escape
+
+    assert_card "closed"
+  end
+
+  def test_escape_in_a_flyout_closes_the_card_and_then_the_flyout
+    visit_scenario("hover_escape/card_in_a_flyout")
+    find_button("Products").execute_script("this.focus()")
+    press :Enter
+    find_link("Kim").hover
+
+    assert_card "open"
+    press :Escape
+
+    assert_card "closed"
+    assert_selector "nav button[aria-expanded=true]", text: "Products"
+    press :Escape
+
+    assert_selector "nav button[aria-expanded=false]", text: "Products"
+  end
+
+  def test_escape_in_a_popover_closes_the_card_and_then_the_popover
+    visit_scenario("hover_escape/card_in_a_popover")
+    click_button "Open popover"
+    find_link("Kim").hover
+
+    assert_card "open"
+    press :Escape
+
+    assert_card "closed"
+    assert_selector "#account"
+    press :Escape
+
+    assert_no_selector "#account"
+  end
+
+  def test_escape_closes_a_popover_in_a_card_and_then_the_card
+    visit_scenario("hover_escape/popover_in_a_card")
+    find_link("Kim").hover
+    click_button "Open popover"
+
+    assert_selector "#account"
+    press :Escape
+
+    assert_no_selector "#account"
+    assert_card "open"
+    press :Escape
+
+    assert_card "closed"
+  end
+
   private
+
+  def assert_card(state) = assert_selector("[data-controller=floating][data-state=#{state}]")
 
   DISMISSED = "[aria-describedby][data-dismissed]"
   private_constant :DISMISSED

@@ -91,7 +91,9 @@ closes on `mouseleave` / `blur` **after a short delay** (`hideDelay`, default
 pointer can move onto the card and click its content. Opening sets
 `data-state="open"` on the wrapper; `group-data-[state=open]` reveals the card.
 
-`Escape` closes the card immediately and returns focus to the trigger.
+`Escape` closes the card immediately, wherever focus is. Focus goes back to the trigger
+if it was in the card. A dialog, popover or flyout around the card stays open until the
+next `Escape`.
 
 ## Accessibility contract
 
