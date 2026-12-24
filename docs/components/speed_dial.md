@@ -59,6 +59,7 @@ Pass a block with `data-*` attributes instead of `href:` for JavaScript-triggere
 |---|---|
 | Enter or Space on the button | Opens the actions, or closes them |
 | Tab, with the actions open | Goes from the button into the actions, starting with the one next to it |
+| Tab, on the last action | Leaves and closes the actions |
 | Escape | Closes the actions. Focus goes back to the button if it was on an action. A dialog open on top closes first |
 
 ## API
