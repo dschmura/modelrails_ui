@@ -56,6 +56,9 @@ leave the open palette.
 Closing returns focus to what had it before the palette opened, unless something else
 on the page has taken focus.
 
+`Escape` closes one layer at a time: a dialog opened over the palette first, then the
+palette, then a dialog the palette is in.
+
 ## Panel CSS constants
 
 | Constant | Use for |
