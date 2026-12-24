@@ -117,6 +117,42 @@ class DropdownMenuRenderTest < ViewComponent::TestCase
     assert_no_selector "[role='option']", visible: :all
   end
 
+  def test_a_submenu_item_adds_the_callers_data_to_its_wiring
+    render_inline(UI::DropdownMenuComponent.new) do |c|
+      c.with_trigger { "Actions" }
+      c.with_item(submenu: "Share") do |sub|
+        sub.with_item(data: {turbo_frame: "modal", action: "click->share#track", submenu_target: "panel"}) { "Email" }
+        sub.with_item("data-action": "click->share#track", href: "/copy") { "Copy link" }
+      end
+    end
+
+    assert_selector "[data-submenu-target='item'][data-action='click->submenu#activate click->share#track']",
+      count: 2, visible: :all
+    assert_selector "button[data-submenu-target='item'][data-turbo-frame='modal']", text: "Email", visible: :all
+  end
+
+  def test_a_submenu_action_the_caller_repeats_is_wired_once
+    render_inline(UI::DropdownMenuComponent.new) do |c|
+      c.with_trigger { "Actions" }
+      c.with_item(submenu: "Share", data: {action: "click->submenu#toggle"}) do |sub|
+        sub.with_item(data: {action: "click->submenu#activate click->share#track"}) { "Email" }
+      end
+    end
+
+    assert_selector "[data-action='click->submenu#activate click->share#track']", text: "Email", visible: :all
+    assert_equal 1, page.find("[data-submenu-target='trigger']", visible: :all)["data-action"].scan("click->submenu#toggle").size
+  end
+
+  def test_a_submenus_button_adds_the_callers_data_to_its_wiring
+    render_inline(UI::DropdownMenuComponent.new) do |c|
+      c.with_trigger { "Actions" }
+      c.with_item(submenu: "Share", data: {testid: "share", action: "click->share#track"}) { |sub| sub.with_item { "Email" } }
+    end
+
+    assert_selector "[data-testid='share'][data-menu-target='item'][data-submenu-target='trigger']" \
+                    "[data-action~='click->submenu#toggle'][data-action$=' click->share#track']", visible: :all
+  end
+
   def test_component_data_and_style_do_not_clobber_wiring
     render_inline(UI::DropdownMenuComponent.new(id: "m9", data: {turbo_frame: "x"}, style: "color: red")) do |c|
       c.with_trigger { "Actions" }

@@ -36,6 +36,15 @@ The `with_trigger` slot is required (omitting it raises `ArgumentError`). Each
 | `separator: true` | renders a divider (no content) in source order |
 | `href: "/path"` | renders an `<a role="menuitem">` instead of a `<button>` |
 
+A `data:` on a submenu's entry, or on an item in it, adds to the wiring that runs the
+submenu and can't replace it. An action of yours runs after the submenu's own:
+
+```erb
+<% c.with_item(submenu: "Share") do |sub| %>
+  <% sub.with_item(data: { action: "click->share#copy" }) { "Copy link" } %>
+<% end %>
+```
+
 Icon-only triggers MUST pass `aria_label:` (the menu button's accessible name):
 
 ```erb
