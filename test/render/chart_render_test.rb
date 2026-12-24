@@ -74,6 +74,51 @@ class ChartRenderTest < ViewComponent::TestCase
     assert_selector "table.sr-only td", text: "110", visible: :all
   end
 
+  # The controller reveals it, so a page without Chart.js has no buttons that do nothing.
+  def test_the_legend_arrives_hidden_above_the_drawing
+    render_basic
+
+    assert_selector "[data-slot='chart-legend'][role='group'][aria-label='Quarterly revenue'][hidden] + div canvas", visible: :all
+    assert_selector "[data-slot='chart-legend'] button.focus-ring[class~='min-h-11']", count: 2, visible: :all
+  end
+
+  # Centred by a caller, a drawing that did not ask for the width would shrink. In a fixed
+  # height it keeps most of the room, and the legend scrolls.
+  def test_a_long_legend_leaves_the_drawing_its_room
+    render_basic(class: "h-64 flex items-center")
+
+    assert_selector "[data-slot='chart-legend'][class~='overflow-y-auto']", visible: :all
+    assert_selector "div[class~='w-full'][class~='min-w-0'][class~='min-h-3/5'] > canvas"
+  end
+
+  def test_the_legend_goes_below_or_away_as_chart_js_options_say
+    render_basic(options: {plugins: {legend: {position: "bottom"}}})
+
+    assert_selector "div:has(> canvas) + [data-slot='chart-legend']", visible: :all
+
+    [{plugins: false}, {plugins: {legend: false}}, {plugins: {legend: {display: false}}}].each do |options|
+      render_basic(options: options)
+
+      assert_no_selector "[data-slot='chart-legend']", visible: :all
+    end
+  end
+
+  def test_any_other_legend_setting_leaves_the_legend_to_chart_js
+    [{position: "right"}, {align: "start"}, {position: "top", labels: {font: {size: 9}}}].each do |settings|
+      render_basic(options: {plugins: {legend: settings}})
+
+      assert_no_selector "[data-slot='chart-legend']", visible: :all
+    end
+  end
+
+  def test_the_legend_takes_every_form_the_options_and_datasets_can_have
+    [nil, {}, {plugins: nil}, {plugins: {legend: true}}, {"plugins" => {"legend" => {"position" => "top"}}}].each do |options|
+      render_basic(options: options, datasets: [{"label" => "Revenue", "data" => [1]}])
+
+      assert_selector "[data-slot='chart-legend'] button", text: "Revenue", count: 1, visible: :all
+    end
+  end
+
   # Fail loud: an unknown type raises rather than silently coercing to :bar.
   def test_unknown_type_raises
     assert_raises(ArgumentError) do
