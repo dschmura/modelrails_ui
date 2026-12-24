@@ -89,6 +89,8 @@ The original header's option list, verbatim:
 
 A saved `value:` is converted to Quill's own markup as it loads, so a plain `<ul>` list from another editor works. Once someone types, the field holds Quill's markup, where every list is an `<ol>` and each item says its kind in `data-list`.
 
+Tab and Shift+Tab leave the Quill editor. They don't type a tab, indent a list or code, or move between table cells. The toolbar has buttons to indent and outdent a list; with `toolbar: false` there is no way to do it.
+
 ## Styling Trix
 
 Override toolbar and content styles in your own CSS:
