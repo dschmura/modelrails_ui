@@ -111,6 +111,68 @@ class DatePickerDismissalSystemTest < BrowserTestCase
     assert_equal "dp-input", focused_id
   end
 
+  def test_tabbing_out_closes_it
+    visit_scenario("date_picker_dismissal/alone")
+    open_with_the_keyboard
+    3.times { press :Tab }
+
+    assert_equal "3", page.evaluate_script("document.activeElement.textContent.trim()")
+    assert_open
+    press :Tab
+
+    assert_closed
+    assert_equal "elsewhere", page.evaluate_script("document.activeElement.textContent")
+  end
+
+  def test_shift_tab_past_the_field_closes_it
+    visit_scenario("date_picker_dismissal/in_a_flyout")
+    find_button("Products").execute_script("this.focus()")
+    press :Enter
+    open_with_the_keyboard
+    press %i[shift Tab]
+
+    assert_equal "dp-input", focused_id
+    assert_open
+    press %i[shift Tab]
+
+    assert_closed
+    assert_equal "Products", page.evaluate_script("document.activeElement.textContent.trim()")
+  end
+
+  # The page's focusable <main> takes focus from a click on the hint.
+  def test_a_click_on_the_hint_leaves_it_open
+    visit_scenario("date_picker_dismissal/alone")
+    open_with_the_keyboard
+    find("#dp-hint").click
+
+    assert page.evaluate_script("document.activeElement.matches('main')")
+    assert_open
+  end
+
+  def test_turning_the_calendar_leaves_it_open
+    visit_scenario("date_picker_dismissal/alone")
+    open_with_the_keyboard
+    press :Tab
+    press :Enter
+
+    assert_text "August 2026"
+    press :Tab
+
+    assert_open
+  end
+
+  # Closing the panel moves this page, as it can in a browser without CSS anchor positioning.
+  def test_the_first_click_below_the_open_panel_works
+    visit_scenario("date_picker_dismissal/alone")
+    page.execute_script("document.head.insertAdjacentHTML('beforeend', '<style>[data-open=false] { display: none }</style>')")
+    page.execute_script("document.querySelector('main > button').addEventListener('click', ({ target }) => target.textContent = 'clicked')")
+    open_with_the_keyboard
+    find_button("elsewhere").click
+
+    assert_button "clicked"
+    assert_closed
+  end
+
   private
 
   PLACES = {"field" => "#dp-input", "button" => "#dp-trigger", "calendar" => "#dp-popover button"}.freeze
