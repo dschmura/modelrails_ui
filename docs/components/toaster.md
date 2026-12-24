@@ -112,7 +112,10 @@ window.dispatchEvent(new CustomEvent("toaster:add", {
   a tinted signal surface, and a real focusable dismiss `<button>` with a 44px
   target, an i18n accessible name ("Dismiss"), and the `focus-ring` utility. A toast
   doesn't go while someone is using it: its time stops while the mouse, a finger or
-  focus is on it.
+  focus is on it. Dismissing one with the keyboard moves focus to the next toast's
+  dismiss button, or the nearest one above when it was the last. When none are left,
+  focus goes back to where it was before the stack. Holding the key dismisses one
+  toast and presses nothing else.
 - **You supply:** a `message` (and optional `title`) per toast, a valid `severity`
   (an unknown one raises in development), and the `toaster` Stimulus controller
   (ships co-located, auto-registered by the generator).
