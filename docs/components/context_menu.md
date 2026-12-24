@@ -55,13 +55,18 @@ focus restore) is identical to `dropdown_menu`.
 | Key | Action |
 |-----|--------|
 | right-click on host | Open at the pointer |
-| `Shift+F10` / ContextMenu key (host focused) | Open near the host |
+| `Shift+F10` / ContextMenu key (host focused) | Open at the host, focus first item |
+| `Enter` / `Space` / `↓` (host focused) | Open at the host, focus first item |
+| `↑` (host focused) | Open at the host, focus last item |
 | `↓` / `↑` | Move (wraps, skips disabled) |
 | `Home` / `End` | First / last item |
 | type a letter | Jump to the next item starting with it (1s buffer) |
 | `Enter` / `Space` / click | Activate item, close |
 | `Escape` | Close, return focus to the host |
 | `Tab` / outside-click | Close (focus is not returned to the host) |
+
+From the keyboard, the menu opens at the host's bottom left corner. If it would not fit
+there, it moves to stay inside the window.
 
 ## Accessibility
 
