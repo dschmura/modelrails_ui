@@ -36,7 +36,7 @@ class TimepickerRenderTest < ViewComponent::TestCase
     render_timepicker(id: "tp2", label: "Start time")
 
     assert_selector "div#tp2-popover[role='dialog'][aria-label='Start time']" \
-                    "[aria-modal='true'][tabindex='-1']" \
+                    ":not([aria-modal])[tabindex='-1']" \
                     "[data-timepicker-target='popover']", visible: :all
   end
 
