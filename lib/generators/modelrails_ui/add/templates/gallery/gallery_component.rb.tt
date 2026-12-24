@@ -74,7 +74,7 @@ module UI
 
       content_tag(:button, type: "button",
         class: cn(TRIGGER_CLS, @aspect),
-        "aria-label": t("ui.gallery.enlarge", alt: img.alt, default: "Enlarge %{alt}"),
+        "aria-label": t("ui.gallery.enlarge", alt: described(img), default: "Enlarge %{alt}"),
         data: { action: "gallery#open modal#open",
                 gallery_index_param: idx,
                 gallery_src_param: img.full_src || img.src,
@@ -82,6 +82,12 @@ module UI
                 gallery_caption_param: img.caption }) do
         caption_wrap(img)
       end
+    end
+
+    # The caption shows on the button, so its name has to contain it (WCAG 2.5.3).
+    def described(img)
+      alt, caption = img.alt.to_s, img.caption.to_s.strip
+      alt.downcase.include?(caption.downcase) ? alt : "#{alt}, #{caption}"
     end
 
     def plain_cell(img)
