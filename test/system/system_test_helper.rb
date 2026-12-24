@@ -60,8 +60,9 @@ module BrowserHarness
 
     # controllers: stimulus identifiers to register, resolved to <component>/<name>_controller.js
     # modules:     shared ES modules (Components::SHARED_JS namespaces) the controllers import
-    def scenario(name, controllers: [], modules: [], &body)
-      SCENARIOS[name.to_s] = {controllers: controllers, modules: modules, body: body}
+    # stand_ins:   outside packages pinned to a file here, {"quill" => "quill_stand_in"}
+    def scenario(name, controllers: [], modules: [], stand_ins: {}, &body)
+      SCENARIOS[name.to_s] = {controllers: controllers, modules: modules, stand_ins: stand_ins, body: body}
     end
 
     # A page real Turbo refreshes by morphing. "<name>/guarded" is the same page in an app
@@ -101,6 +102,9 @@ module BrowserHarness
     if (m = path.match(%r{\A/js/modules/([^/]+)/(.+)\.js\z}))
       return [200, {"content-type" => "text/javascript"}, [BrowserHarness.module_source(m[1], m[2])]]
     end
+    if (m = path.match(%r{\A/js/stand_ins/(\w+)\.js\z}))
+      return [200, {"content-type" => "text/javascript"}, [File.read(File.expand_path("#{m[1]}.js", __dir__))]]
+    end
     libraries = {"/js/stimulus.js" => STIMULUS_JS, "/js/turbo.js" => TURBO_JS, "/js/kept_state.js" => KEPT_STATE_JS}
     return [200, {"content-type" => "text/javascript"}, [File.read(libraries[path])]] if libraries.key?(path)
     if path == "/stream"
@@ -124,6 +128,8 @@ module BrowserHarness
     imports = {"@hotwired/stimulus" => "/js/stimulus.js"}
     scenario[:controllers].each { |c| imports["controllers/#{c}"] = "/js/controllers/#{c}.js" }
     scenario[:modules].each { |m| imports[m] = "/js/modules/#{m}.js" }
+
+    scenario.fetch(:stand_ins, {}).each { |package, file| imports[package] = "/js/stand_ins/#{file}.js" }
 
     registrations = scenario[:controllers].map do |c|
       "import C_#{c.tr("-", "_")} from \"controllers/#{c}\"\n" \
