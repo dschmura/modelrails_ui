@@ -6,9 +6,11 @@ load_component "calendar", "calendar_component.rb.tt"
 BrowserHarness.refreshing_scenario("refresh/calendar", controllers: %w[calendar]) do
   view = ActionController::Base.new.view_context
   state = {selected: "2026-03-10", month: "2026-03-01", name: "on"}.merge(BrowserHarness.server_state || {})
-  UI::CalendarComponent.new(
-    selected: state[:selected] && Date.parse(state[:selected]), month: Date.parse(state[:month]), name: state[:name]
+  bounds = {min: state[:min], max: state[:max]}.compact.transform_values { |date| Date.parse(date) }
+  calendar = UI::CalendarComponent.new(
+    selected: state[:selected] && Date.parse(state[:selected]), month: Date.parse(state[:month]), name: state[:name], **bounds
   ).render_in(view)
+  view.tag.form(view.safe_join([calendar, view.tag.button("Save")]), action: "/save/#{state[:path]}", method: "post")
 end
 
 class CalendarRefreshSystemTest < BrowserTestCase
@@ -91,6 +93,59 @@ class CalendarRefreshSystemTest < BrowserTestCase
     assert_days_agree
   end
 
+  def test_a_picked_date_stays_and_is_still_what_the_form_sends
+    open_calendar
+    pick_march_20_with_the_keyboard
+    2.times { refresh_page }
+
+    assert_equal ["2026-03-20", ["2026-03-20"]], [submitted, selected_days]
+    assert_days_agree
+  end
+
+  def test_a_first_pick_stays_when_the_server_has_no_date
+    open_calendar(selected: nil)
+    find("button[data-calendar-date-param='2026-03-20']").click
+    refresh_page
+
+    assert_equal ["2026-03-20", ["2026-03-20"]], [submitted, selected_days]
+  end
+
+  def test_a_picked_date_stays_when_the_server_changes_its_own
+    open_calendar
+    pick_march_20_with_the_keyboard
+    refresh_page(selected: "2026-03-12")
+
+    assert_equal ["2026-03-20", ["2026-03-20"]], [submitted, selected_days]
+  end
+
+  def test_once_the_server_has_the_picked_date_it_can_change_it
+    open_calendar
+    pick_march_20_with_the_keyboard
+    refresh_page(selected: "2026-03-20")
+    refresh_page(selected: "2026-03-25")
+
+    assert_equal ["2026-03-25", ["2026-03-25"]], [submitted, selected_days]
+  end
+
+  def test_a_picked_date_that_is_no_longer_allowed_gives_way_to_the_servers
+    open_calendar
+    pick_march_20_with_the_keyboard
+    refresh_page(max: "2026-03-15")
+
+    assert_equal ["2026-03-10", ["2026-03-10"]], [submitted, selected_days]
+  end
+
+  # An "add another" form comes back blank after it saves.
+  def test_saving_the_form_gives_the_date_back_to_the_server
+    open_calendar(selected: nil, path: "refresh/calendar#{guarded}")
+    pick_march_20_with_the_keyboard
+    expect_a_morph
+    click_button "Save"
+    wait_for_the_morph
+
+    assert_equal ["", []], [submitted, selected_days]
+  end
+
   def test_paging_back_after_a_refresh_works
     open_calendar
     turn_to("Next month")
@@ -111,6 +166,16 @@ class CalendarRefreshSystemTest < BrowserTestCase
   end
 
   private
+
+  def submitted = find("input[name=on]", visible: :all).value
+
+  def pick_march_20_with_the_keyboard
+    page.execute_script("document.querySelector(\"[data-calendar-date-param='2026-03-19']\").focus()")
+    press(:Right)
+    press(:Enter)
+
+    assert_equal "2026-03-20", submitted
+  end
 
   # Each day's date, spoken name, number and place in or out of the month tell one story.
   def assert_days_agree
