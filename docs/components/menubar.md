@@ -37,6 +37,13 @@ Creates `app/components/ui/menubar_component.rb`, `app/components/ui/menubar_men
 its `with_item` slots become the submenu's `role="menuitem"`s (same options as `dropdown_menu`:
 `disabled:`, `separator:`, `href:`). Single-level submenus only.
 
+A `data:` on an item adds to the menu's own wiring and can't replace it. An action of
+yours runs after the menu's own:
+
+```erb
+<% m.with_item(data: { action: "click->report#print" }) { "Print" } %>
+```
+
 `UI::MenubarMenuComponent` is always used inside `UI::MenubarComponent` via `with_menu`,
 never standalone. The submenu is a `menu` controller (reused via `EXTRA_STIMULUS`) — same
 item model and behavior as `dropdown_menu`; positioning is CSS anchor positioning, the panel
