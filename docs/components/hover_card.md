@@ -88,7 +88,8 @@ alone — pure CSS can't keep an *interactive* card reachable across the small g
 between trigger and card. The controller opens on `mouseenter` / `focus` and
 closes on `mouseleave` / `blur` **after a short delay** (`hideDelay`, default
 `150`ms). The delay survives the gap crossing (and brief mouse-outs), so the
-pointer can move onto the card and click its content. Opening sets
+pointer can move onto the card and click its content. The mouse leaving doesn't close
+a card in use from the keyboard, or one with focus in a text field. Opening sets
 `data-state="open"` on the wrapper; `group-data-[state=open]` reveals the card.
 
 `Escape` closes the card immediately and returns focus to the trigger.
