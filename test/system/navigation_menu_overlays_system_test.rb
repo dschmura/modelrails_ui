@@ -50,6 +50,13 @@ FlyoutScenario.add("menu_inside") do |view|
   end
 end
 
+# A dialog the app opens and takes away itself, without the modal controller.
+FlyoutScenario.add("app_dialog") do |view|
+  dialog = view.tag.dialog(view.tag.button("Got it", type: "button"))
+  flyout = FlyoutScenario.flyout(view) { view.tag.a("Widgets", href: "#widgets") + dialog }
+  flyout + view.tag.button("elsewhere", type: "button")
+end
+
 # A flyout with something else open on top of it.
 class NavigationMenuOverlaysSystemTest < BrowserTestCase
   def test_escape_closes_the_dialog_in_a_flyout_and_then_the_flyout
@@ -129,6 +136,7 @@ class NavigationMenuOverlaysSystemTest < BrowserTestCase
     click_button "Close"
 
     assert_no_selector "dialog[open]", visible: :all
+    page.driver.browser.mouse.move(x: 1100, y: 850)
     wait_out_the_close_delay
 
     assert_equal ["true", "Open dialog"], [expanded, focused]
@@ -159,7 +167,37 @@ class NavigationMenuOverlaysSystemTest < BrowserTestCase
     assert_equal ["true", "Open dialog"], [expanded, focused]
   end
 
+  # The mouse or focus was in the dialog, and a removed element is never left.
+  def test_the_mouse_moving_away_closes_a_flyout_whose_dialog_was_removed
+    visit_scenario("navigation_menu_overlays/app_dialog")
+    find_button("Products").hover
+    show_the_dialog
+    find_button("Got it").hover
+    find("dialog").execute_script("this.remove()")
+    find_button("elsewhere").hover
+
+    assert_selector "nav button[aria-expanded=false]", text: "Products"
+  end
+
+  def test_tabbing_away_closes_a_flyout_whose_dialog_was_removed
+    visit_scenario("navigation_menu_overlays/app_dialog")
+    find_button("Products").execute_script("this.focus()")
+    press :Enter
+    show_the_dialog
+    find("dialog").execute_script("this.remove()")
+    press :Tab
+
+    assert_equal "elsewhere", focused
+    assert_equal "false", expanded
+  end
+
   private
+
+  def show_the_dialog
+    find("dialog", visible: :all).execute_script("this.showModal()")
+
+    assert_button "Got it"
+  end
 
   # Longer than the delay before a flyout the mouse left closes.
   def wait_out_the_close_delay = sleep(0.3)
