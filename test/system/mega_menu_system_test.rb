@@ -53,6 +53,61 @@ class MegaMenuSystemTest < BrowserTestCase
     assert_closed
   end
 
+  def test_focus_leaving_closes_it
+    open_with_the_keyboard
+    press :Tab
+    press :Tab
+
+    assert_equal "Hats", focused
+    assert_open
+    press :Tab
+
+    assert_closed
+    assert_equal "elsewhere", focused
+  end
+
+  def test_focus_going_back_to_the_button_leaves_it_open
+    open_with_the_keyboard
+    press :Tab
+    press %i[shift Tab]
+
+    assert_equal "Shop", focused
+    assert_open
+  end
+
+  # The page's focusable <main> takes focus from a click on text in the panel.
+  def test_a_click_on_text_in_the_panel_leaves_it_open
+    open_with_the_keyboard
+    press :Tab
+    find("p", text: "Clothes").click
+
+    assert page.evaluate_script("document.activeElement.matches('main')")
+    assert_open
+  end
+
+  def test_a_dialog_opening_on_top_leaves_it_open_and_gives_focus_back
+    open_with_the_keyboard
+    press :Tab
+    find("dialog", visible: :all).execute_script("this.showModal()")
+
+    assert_button "Got it"
+    press :Escape
+
+    assert_no_selector "dialog[open]", visible: :all
+    assert_open
+    assert_equal "Shirts", focused
+  end
+
+  # Closing the panel moves this page, as it can in a browser without CSS anchor positioning.
+  def test_the_first_click_below_the_open_panel_works
+    page.execute_script("document.querySelector('main > button').addEventListener('click', ({ target }) => target.textContent = 'clicked')")
+    open_with_the_keyboard
+    find_button("elsewhere").click
+
+    assert_button "clicked"
+    assert_closed
+  end
+
   private
 
   def open_with_the_keyboard

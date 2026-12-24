@@ -59,7 +59,7 @@ By default the panel uses as many columns as slots. Override with `cols:`:
 ## Closing it from the keyboard
 
 Escape closes the panel. Focus goes back to the button if it was in the panel. A dialog
-open on top closes first.
+open on top closes first. Tabbing out of the menu closes it too.
 
 ## Menu-vs-nav semantics (deliberate)
 
