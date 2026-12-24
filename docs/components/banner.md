@@ -86,3 +86,8 @@ countdown or a "5 minutes ago" inside it shows it again. The controller ships co
 (`banner_controller.js`) and is auto-registered by the generator. Persistence
 across page loads (a stable id + storage policy) is the host app's call — extend
 the controller if you need it.
+
+Dismissing with the keyboard keeps your place: focus stays where the banner was, on an
+empty element that goes away when focus moves on. Tab goes to the next control. Enter
+does nothing there, so holding it or pressing it twice can't press anything else.
+Nothing scrolls. No focus outline shows until the next Tab.
