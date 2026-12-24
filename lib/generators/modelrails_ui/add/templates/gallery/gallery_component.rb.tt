@@ -17,7 +17,7 @@ module UI
                   "group-hover:scale-105"
     # Caption sits on a solid tinted surface (AAA), not white text over a gradient image.
     CAP_CLS     = "absolute inset-x-0 bottom-0 bg-surface-overlay/95 px-3 py-2 text-sm text-text-body " \
-                  "opacity-0 transition-opacity group-hover:opacity-100 motion-reduce:transition-none"
+                  "opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
 
     DIALOG_CLS  = "m-auto bg-transparent backdrop:bg-black/80 p-4"
     # min-h-32 guarantees the close button (top-right) and the vertically-

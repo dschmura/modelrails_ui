@@ -161,7 +161,7 @@ are left, the lightbox closes.
 |--------|------|----------|-------------|
 | `src` | String | Yes | Image URL (also the lightbox image, unless `full_src` is set) |
 | `alt` | String | Yes | Alternative text |
-| `caption` | String | No | Text shown on hover over the image, and in the lightbox counter bar |
+| `caption` | String | No | Text shown over the image on hover and on keyboard focus, and in the lightbox counter bar |
 | `full_src` | String | No | Larger rendition swapped in when the lightbox opens |
 
 ### LightboxComponent
