@@ -58,6 +58,15 @@ class CommandSystemTest < BrowserTestCase
   end
 
   def search(query) = find("[data-command-target=input]").set(query)
+  def focused_text = page.evaluate_script("document.activeElement.textContent.trim() || document.activeElement.dataset.commandTarget")
+
+  def put_buttons_around_the_palette
+    page.execute_script(<<~JS)
+      document.body.insertAdjacentHTML("afterbegin", "<button>Before</button>")
+      document.body.insertAdjacentHTML("beforeend", "<button>After</button>")
+    JS
+  end
+
   def visible_items = page.all("[data-command-value]:not([hidden])").map(&:text)
 
   # Invariant pin for navigate's entry-parity branch: the palette's input lives
@@ -73,6 +82,60 @@ class CommandSystemTest < BrowserTestCase
     press(:Up)
 
     assert_no_selector "[data-command-target=input]"
+  end
+
+  def test_tab_and_shift_tab_stay_in_the_open_palette
+    put_buttons_around_the_palette
+    press([:shift, :Tab])
+
+    assert_equal "New document", focused_text
+
+    press(:Tab)
+
+    assert_equal "input", focused_text
+
+    press(:Tab)
+
+    assert_equal "Groups", focused_text
+  end
+
+  def test_tab_skips_the_items_a_search_hid
+    put_buttons_around_the_palette
+    search("settings")
+    press(:Tab)
+    press(:Tab)
+
+    assert_equal "input", focused_text
+  end
+
+  def test_tab_comes_back_to_the_palette_when_nothing_has_focus
+    put_buttons_around_the_palette
+    page.execute_script("document.activeElement.blur()")
+    press([:shift, :Tab])
+
+    assert_equal "New document", focused_text
+  end
+
+  def test_tab_stays_in_a_dialog_opened_over_the_palette
+    page.execute_script(<<~JS)
+      document.body.insertAdjacentHTML("beforeend", "<dialog><button>One</button><button>Two</button></dialog>")
+      document.querySelector("dialog").showModal()
+    JS
+    press(:Tab)
+
+    assert_equal "Two", focused_text
+  end
+
+  def test_tab_moves_through_the_page_once_the_palette_is_closed
+    put_buttons_around_the_palette
+    press(:Escape)
+
+    assert_no_selector "[data-command-target=input]"
+
+    page.execute_script("document.querySelector('main').focus()")
+    press(:Tab)
+
+    assert_equal "After", focused_text
   end
 
   def test_matches_a_subsequence_that_is_not_a_substring

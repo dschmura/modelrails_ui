@@ -5,6 +5,10 @@ Opened on a `with_trigger` click or the global `⌘K` / `Ctrl+K` shortcut; filte
 keyboard navigation live in the `command` Stimulus controller shipped alongside this
 component.
 
+With several palettes on a page, the shortcut closes the open one. If none is open, it
+opens the first one that can be used, skipping any behind a modal dialog or in a closed
+one. A palette left open behind a modal dialog stays open, and no other opens.
+
 Requires `command_controller.js` (copied automatically by the generator).
 
 ## Installation
@@ -22,27 +26,38 @@ Creates `app/components/ui/command_component.rb`.
   <% cmd.with_trigger { ui :button, "⌘K", variant: :outline } %>
 
   <%# Group heading + items %>
-  <div class="<%= UI::CommandComponent::GROUP_WRAPPER %>">
+  <div class="<%= UI::CommandComponent::GROUP_WRAPPER %>" data-command-group>
     <p class="<%= UI::CommandComponent::GROUP %>">Pages</p>
-    <button class="<%= UI::CommandComponent::ITEM %>" type="button">
+    <button class="<%= UI::CommandComponent::ITEM %>" type="button" data-command-value="Dashboard">
       Dashboard
       <span class="<%= UI::CommandComponent::SHORTCUT %>">⌘D</span>
     </button>
-    <button class="<%= UI::CommandComponent::ITEM %>" type="button">Settings</button>
+    <button class="<%= UI::CommandComponent::ITEM %>" type="button" data-command-value="Settings">Settings</button>
   </div>
 
   <hr class="<%= UI::CommandComponent::SEPARATOR %>">
 
-  <div class="<%= UI::CommandComponent::GROUP_WRAPPER %>">
+  <div class="<%= UI::CommandComponent::GROUP_WRAPPER %>" data-command-group>
     <p class="<%= UI::CommandComponent::GROUP %>">Actions</p>
-    <button class="<%= UI::CommandComponent::ITEM %>" type="button">New document</button>
+    <button class="<%= UI::CommandComponent::ITEM %>" type="button" data-command-value="New document">New document</button>
   </div>
 <% end %>
 ```
 
 ## Filtering
 
-The search input filters visible items client-side. Any item whose text content does not match the query is hidden. When no items match, a "No results found." message is shown automatically.
+The search input filters visible items client-side. Any item whose `data-command-value` does not match the query is hidden, and so is a `data-command-group` with no visible items. When no items match, a "No results found." message is shown automatically.
+
+## Keyboard
+
+`Tab` and `Shift+Tab` go around the search field and the visible items, and never
+leave the open palette.
+
+Closing returns focus to what had it before the palette opened, unless something else
+on the page has taken focus.
+
+`Escape` closes one layer at a time: a dialog opened over the palette first, then the
+palette, then a dialog the palette is in.
 
 ## Panel CSS constants
 
@@ -83,8 +98,8 @@ The search input filters visible items client-side. Any item whose text content 
   `[data-command-value]` item to `role="option"` with a stable id and tracks
   the highlighted option via `aria-activedescendant` (DOM focus stays on the
   input — ↑/↓ move the active option, Enter activates it, Escape closes).
-  The input and items carry the AAA `focus-ring`; the empty-state message is
-  an i18n-labelled live region.
+  The search row shows the focus outline while its input has focus, and items carry
+  the AAA `focus-ring`; the empty-state message is an i18n-labelled live region.
 - **You supply:** an optional `with_trigger` slot and the grouped item markup
   (use the exposed `GROUP_WRAPPER` / `GROUP` / `ITEM` / `SHORTCUT` /
   `SEPARATOR` constants). Each actionable item must carry a

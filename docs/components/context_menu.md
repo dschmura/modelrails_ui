@@ -44,6 +44,13 @@ tab stops. Each `with_item` becomes a `role="menuitem"`:
 | `separator: true` | renders a divider (no content) in source order |
 | `href: "/path"` | renders an `<a role="menuitem">` instead of a `<button>` |
 
+A `data:` on an item adds to the menu's own wiring and can't replace it. An action of
+yours runs after the menu's own:
+
+```erb
+<% c.with_item(data: { action: "click->report#print" }) { "Print" } %>
+```
+
 Pass `label:` to name the menu explicitly (`aria-label`); omit it to name the menu by
 the host region (`aria-labelledby`) — prefer `label:` when the host is large.
 
@@ -55,13 +62,18 @@ focus restore) is identical to `dropdown_menu`.
 | Key | Action |
 |-----|--------|
 | right-click on host | Open at the pointer |
-| `Shift+F10` / ContextMenu key (host focused) | Open near the host |
+| `Shift+F10` / ContextMenu key (host focused) | Open at the host, focus first item |
+| `Enter` / `Space` / `↓` (host focused) | Open at the host, focus first item |
+| `↑` (host focused) | Open at the host, focus last item |
 | `↓` / `↑` | Move (wraps, skips disabled) |
 | `Home` / `End` | First / last item |
 | type a letter | Jump to the next item starting with it (1s buffer) |
 | `Enter` / `Space` / click | Activate item, close |
 | `Escape` | Close, return focus to the host |
 | `Tab` / outside-click | Close (focus is not returned to the host) |
+
+A right-click opens the menu at the pointer, and a key opens it at the host's bottom left
+corner. If it would not fit there, it moves to stay inside the window.
 
 ## Accessibility
 

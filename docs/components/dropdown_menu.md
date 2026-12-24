@@ -36,6 +36,16 @@ The `with_trigger` slot is required (omitting it raises `ArgumentError`). Each
 | `separator: true` | renders a divider (no content) in source order |
 | `href: "/path"` | renders an `<a role="menuitem">` instead of a `<button>` |
 
+A `data:` on an item, a submenu's entry or an item in a submenu adds to the menu's own
+wiring and can't replace it. An action of yours runs after the menu's own:
+
+```erb
+<% c.with_item(data: { action: "click->report#print" }) { "Print" } %>
+<% c.with_item(submenu: "Share") do |sub| %>
+  <% sub.with_item(data: { action: "click->share#copy" }) { "Copy link" } %>
+<% end %>
+```
+
 Icon-only triggers MUST pass `aria_label:` (the menu button's accessible name):
 
 ```erb
@@ -89,11 +99,13 @@ on-screen. Placement is CSS anchor positioning: the panel is `position: fixed`
 | `Enter` / `Space` / `↓` (on trigger) | Open, focus first item |
 | `↑` (on trigger) | Open, focus last item |
 | `↓` / `↑` (in menu) | Move (wraps, skips disabled) |
-| `Home` / `End` | First / last item |
-| type a letter | Jump to the next item starting with it (1s buffer) |
+| `Home` / `End` | First / last item of the menu or submenu that has focus |
+| type a letter | Jump to the next item starting with it, in the same menu or submenu (1s buffer) |
 | `Enter` / `Space` / click | Activate item, close |
 | `Escape` | Close, return focus to trigger |
 | `Tab` | Close, advance focus to the next page element |
+
+Choosing an item in a submenu closes the whole menu and returns focus to the trigger.
 
 ## Accessibility
 
