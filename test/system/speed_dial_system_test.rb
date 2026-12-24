@@ -51,6 +51,19 @@ class SpeedDialSystemTest < BrowserTestCase
     assert_closed
   end
 
+  def test_tab_goes_from_the_button_through_the_actions
+    open_with_the_keyboard
+    press :Tab
+
+    assert_equal "New document", focused
+    press :Tab
+
+    assert_equal "Upload", focused
+    press :Tab
+
+    assert_equal "elsewhere", focused
+  end
+
   private
 
   def open_with_the_keyboard
