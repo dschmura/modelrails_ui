@@ -68,6 +68,7 @@ class NavbarSystemTest < BrowserTestCase
   # A right-click's own menu can swallow the mouse button coming up.
   def test_tabbing_out_closes_the_menu_when_the_mouse_button_never_came_up
     page.driver.browser.mouse.down
+    page.evaluate_async_script("setTimeout(arguments[0], 10)") # the page finishes with the press, as it does for a person
     open_with_the_keyboard
     2.times { press :Tab }
 
