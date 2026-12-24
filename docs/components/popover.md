@@ -60,7 +60,8 @@ Unknown values for `align:` or `side:` raise `ArgumentError` (fail-loud).
 ## Close on Escape
 
 The popover closes automatically when the user presses `Escape`. Focus returns
-to the trigger button.
+to the trigger button. One `Escape` closes one thing: a dialog or menu opened from the
+popover closes first, and a dialog or flyout the popover is in stays open.
 
 ## Close on outside click
 
