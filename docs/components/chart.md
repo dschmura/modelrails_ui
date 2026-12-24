@@ -95,6 +95,13 @@ Pass any Chart.js `options` hash to override defaults:
 Series with no explicit color are auto-assigned from an AAA-tuned
 OKLCH palette (DEFAULT_SERIES) — never a raw hex.
 
+## On a page that refreshes itself
+
+When Turbo refreshes the page, the chart moves from the old numbers to the new ones. With
+Reduce Motion on, it changes at once, and the first drawing and the tooltip appear at once
+too. A series someone hid stays hidden while it is still there. A new `type:` or new `options:` show at
+the next visit to the page.
+
 ## When to use
 
 - A trend, a comparison or a proportion is easier to see than to read, and Chart.js
