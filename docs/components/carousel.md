@@ -50,6 +50,12 @@ Creates `app/components/ui/carousel_component.rb`.
 <% end %>
 ```
 
+## Links and buttons in a slide
+
+Tab and screen readers reach only the slides in view. The others are `inert` until they
+come into view, so the browser's own search skips their text too. If your CSS shows
+several slides at once, all of those can be reached.
+
 ## API
 
 | Option | Type | Default | Description |
