@@ -7,6 +7,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.2] - 2026-12-24
+
+Fixes for using components from the keyboard, and for pages that refresh themselves.
+
+An app that upgrades keeps its own copies until it copies them again. This copies every component fixed below; leave out the ones you don't have:
+
+```bash
+rails g modelrails_ui:add dropdown_menu context_menu menubar command navigation_menu mega_menu navbar speed_dial popover tooltip hover_card date_picker calendar timepicker carousel gallery chart embed toaster banner rating_input wysiwyg file_input
+```
+
+### Changed
+
+These fixes change how something looks or behaves. Check them after you upgrade:
+
+- `dropdown_menu`, `context_menu` and `menubar`: an action you give an item runs after the menu's own, so the menu closes. If you replaced it to keep the menu open, add `:capture:stop` to your action.
+- `gallery`: with `lightbox: false`, captions always show, over the bottom of the picture. A picture's button is named with its caption too, "Enlarge City street, Downtown". Update a test that finds it by its whole name.
+- `chart`: the legend is a row of real buttons that hide and show a series from the keyboard. One row makes a chart 48px taller, and each further row 44px. In a fixed height the drawing gets smaller, to three fifths at least, and a longer legend scrolls. A legend with settings beyond `display` and a top or bottom position stays as Chart.js draws it, for the mouse only.
+- `chart`: `sr-only` is on a box around the hidden table. Look for `.sr-only > table` in a test that looked for `table.sr-only`.
+- `speed_dial`: its actions stay on the screen at every position, and a long label wraps. At `:bottom_center` they are centred over the button.
+- `mega_menu`: its button no longer has `aria-haspopup`, which announced a menu. A test that finds the button by it needs `aria-expanded` instead.
+- `wysiwyg` with `adapter: :quill`: Tab and Shift+Tab leave the editor. They no longer indent; the toolbar has two new buttons for lists. With `toolbar: false` there is no way to indent.
+
+### Fixed
+
+- `dropdown_menu`: choosing a submenu item closes the whole menu and returns focus to its button. Home, End and typing a letter move in the submenu that has focus. A `data:` on a submenu's entry or its items is kept.
+- `dropdown_menu`, `context_menu` and `menubar`: Space follows an item that is a link.
+- `context_menu`: Enter, Space, Down and Up open the menu at its region, and it stays inside the window, also after a right-click near the edge.
+- `menubar`: Tab still reaches the bar after a Turbo Stream replaces or removes a menu.
+- `command`: Ctrl+K or Cmd+K opens one palette when a page has several. Tab stays in the open palette, closing it returns focus to what had it before, and its search field shows a focus outline. Escape closes one layer at a time when a palette and a dialog are both open.
+- `command`: the documented example has the `data-command-value` that searching needs. If you copied the example, add it to your items.
+- `mega_menu`, `speed_dial` and `timepicker`: Escape closes them.
+- `mega_menu`, `speed_dial`, `navbar`, `popover`, `date_picker` and `timepicker`: tabbing out closes them.
+- `popover` and `date_picker`: one Escape closes only them, not the flyout or dialog they are in.
+- `popover`: clicking away leaves focus where the click put it, and a click in a dialog on top leaves the popover open.
+- `tooltip` and `hover_card`: Escape closes one the mouse opened, wherever focus is.
+- `hover_card`: the mouse passing over it no longer closes it while it is in use from the keyboard.
+- `speed_dial`: Tab goes from the button into its actions, which now come after the button in the markup.
+- `timepicker`: its popover no longer has `aria-modal`, because the page behind it stays usable.
+- `navigation_menu`: a flyout still closes when the mouse or focus moves away after an open dialog in it was removed from the page.
+- `carousel`: Pause holds until Play is pressed, and autoplay stays stopped while the mouse is over it or focus is inside it. With Reduce Motion on, the button says Play and plays the slides; it said Pause and did nothing.
+- `carousel`: Tab and screen readers reach only the slides in view. After the Back button, the position agrees with the slide shown.
+- `gallery`: a caption shows on keyboard focus as on hover, and the lightbox shows the caption of a single picture. If you render `LightboxComponent` yourself for one picture, pass `caption: true`.
+- `chart`: a page that refreshes itself moves the drawing to the new numbers and keeps hidden series hidden. A chart in a fixed height no longer goes blank.
+- `chart`: with Reduce Motion on, the drawing and the tooltip appear at once. This overrides your own `animation` options for those readers.
+- `chart`: the hidden table no longer makes a narrow page scroll sideways when there are many series.
+- `embed`: an X post's link says "Post on X", or your `title:`, until X's script draws the post.
+- `wysiwyg` with `adapter: :quill`: a saved `<ul>` list loads. With Quill 2 it loaded as an empty editor, and typing replaced it.
+- `toaster`: a toast stays while the mouse, a finger or focus is on it. Dismissing one with the keyboard moves focus to the next one, or back to where it was. One that arrives when the page refreshes itself shows.
+- `banner`: dismissing it with the keyboard keeps your place, so Tab goes on to what comes after it.
+- `rating_input`: choosing with Enter or Space fills the stars and marks the chosen one. A rating chosen but not saved stays when the page refreshes itself. Take the component and the controller together.
+- `file_input` with `show_selection: true`: the names of chosen files stay when the page refreshes itself.
+- `calendar` with `name:`: a picked date stays when the page refreshes itself, until its form is sent or `min:` or `max:` rule it out.
+- `date_picker`: a date typed or picked but not saved stays when the page refreshes itself, by the same rule. Before, the server's date replaced it.
+- `date_picker`: a form's Reset button also puts back the date the form sends, not only the text.
+- The `dialog`, `drawer` and `sheet` pages name the controller they share, `modal_controller.js`.
+
 ## [0.27.1] - 2026-12-23
 
 Fixes for pages that refresh themselves, the Back button, the keyboard and focus outlines.
