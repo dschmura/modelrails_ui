@@ -8,8 +8,10 @@ BrowserHarness.refreshing_scenario("refresh/date_picker", controllers: %w[date-p
   modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
   view = ActionController::Base.new.view_context
   state = {day: 5, name: "due_on", format: :iso}.merge(BrowserHarness.server_state.to_h)
-  UI::DatePickerComponent.new(id: "dp", name: state[:name], label: "Due date", format: state[:format],
+  picker = UI::DatePickerComponent.new(id: "dp", name: state[:name], label: "Due date", format: state[:format],
+    max: state[:max] && Date.current.change(day: state[:max]),
     value: state[:time] || (state[:day] && Date.current.change(day: state[:day]))).render_in(view)
+  view.tag.form(view.safe_join([picker, view.tag.button("Save")]), action: "/save/#{state[:path]}", method: "post")
 end
 
 # The picker opens on today's month, so every date here is in it.
@@ -75,13 +77,23 @@ class DatePickerRefreshSystemTest < BrowserTestCase
       assert_equal [day(20)], pressed_days
     end
 
-    define_method(:"test_a_#{kind}_field_and_its_calendar_agree_after_a_refresh") do
+    define_method(:"test_a_typed_date_stays_in_a_#{kind}_field_and_its_calendar_after_a_refresh") do
       open_picker(name: name)
       type(day(20))
+      2.times { refresh_page(name: name, day: 7) }
+
+      assert_equal day(20), find("#dp-input").value
+      assert_equal [day(20)], pressed_days
+      assert_equal day(20), field if name
+    end
+
+    define_method(:"test_a_#{kind}_field_nobody_touched_follows_the_server") do
+      open_picker(name: name)
       refresh_page(name: name, day: 7)
 
       assert_equal day(7), find("#dp-input").value
       assert_equal [day(7)], pressed_days
+      assert_equal day(7), field if name
     end
 
     define_method(:"test_a_#{kind}_field_the_server_emptied_leaves_no_day_pressed") do
@@ -129,6 +141,100 @@ class DatePickerRefreshSystemTest < BrowserTestCase
     type("not a date")
 
     assert_equal [field], pressed_days
+  end
+
+  def test_a_picked_date_stays_after_a_refresh
+    open_picker(day: nil, format: :long)
+    find("#dp-trigger").click
+    find("button[data-calendar-date-param='#{day(12)}']").click
+    refresh_page
+
+    assert_equal Date.current.change(day: 12).strftime("%B %-d, %Y"), find("#dp-input").value
+    assert_equal [day(12), [day(12)]], [field, pressed_days]
+  end
+
+  def test_a_cleared_field_stays_cleared_after_a_refresh
+    open_picker
+    type("")
+    refresh_page
+
+    assert_equal ["", "", []], [find("#dp-input").value, field, pressed_days]
+  end
+
+  # Nothing is stored until it is committed, so the stored date is still the server's.
+  def test_half_typed_text_stays_with_the_cursor_where_it_was
+    open_picker
+    page.execute_script("document.querySelector('#dp-input').select()")
+    press("2026-")
+    3.times { press(:Left) }
+    refresh_page(day: 7)
+
+    assert_equal "2026-", find("#dp-input").value
+    assert_equal [2, day(7), [day(7)]], [page.evaluate_script("document.querySelector('#dp-input').selectionStart"), field, pressed_days]
+  end
+
+  def test_a_rejected_entry_keeps_its_text_and_its_error
+    open_picker
+    type("not a date")
+    error = find("#dp-error", visible: :all).text(:all)
+    refresh_page
+
+    refute_empty error
+    assert_equal ["not a date", "true", error],
+      [find("#dp-input").value, find("#dp-input")["aria-invalid"], find("#dp-error", visible: :all).text(:all)]
+    assert_no_stimulus_errors
+  end
+
+  def test_once_the_server_has_the_date_it_can_change_it
+    open_picker
+    type(day(20))
+    refresh_page(day: 20)
+    refresh_page(day: 7)
+
+    assert_equal [day(7), day(7), [day(7)]], [find("#dp-input").value, field, pressed_days]
+  end
+
+  def test_a_date_that_is_no_longer_allowed_gives_way_to_the_servers
+    open_picker
+    type(day(20))
+    refresh_page(max: 15)
+
+    assert_equal [day(5), day(5), [day(5)]], [find("#dp-input").value, field, pressed_days]
+  end
+
+  # An "add another" form comes back blank after it saves.
+  def test_saving_the_form_gives_the_date_back_to_the_server
+    open_picker(day: nil, path: "refresh/date_picker#{guarded}")
+    type(day(20))
+    expect_a_morph
+    click_button "Save"
+    wait_for_the_morph
+
+    assert_equal ["", "", []], [find("#dp-input").value, field, pressed_days]
+  end
+
+  # Turbo's copy of the page holds the typed date in every field, so it counts as the server's.
+  def test_after_the_back_button_and_a_refresh_the_field_shows_what_the_form_sends
+    open_picker
+    type(day(20))
+    leave_and_come_back
+
+    assert_equal [day(20), day(20), [day(20)]], [find("#dp-input").value, field, pressed_days]
+    refresh_page
+
+    assert_equal [day(5), day(5), [day(5)]], [find("#dp-input").value, field, pressed_days]
+  end
+
+  def test_reset_after_a_kept_date_puts_back_the_servers_new_one
+    open_picker
+    type(day(20))
+    refresh_page(day: 7)
+
+    assert_equal day(20), field
+    page.execute_script("document.forms[0].reset()")
+    page.evaluate_async_script("setTimeout(arguments[0], 20)")
+
+    assert_equal [day(7), day(7), [day(7)]], [find("#dp-input").value, field, pressed_days]
   end
 
   # The server writes English month names, which the script can't read in another language.
