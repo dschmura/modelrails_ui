@@ -48,6 +48,11 @@ Creates `app/components/ui/command_component.rb`.
 
 The search input filters visible items client-side. Any item whose text content does not match the query is hidden. When no items match, a "No results found." message is shown automatically.
 
+## Keyboard
+
+`Tab` and `Shift+Tab` go around the search field and the visible items, and never
+leave the open palette.
+
 ## Panel CSS constants
 
 | Constant | Use for |
