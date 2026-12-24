@@ -5,6 +5,10 @@ Opened on a `with_trigger` click or the global `⌘K` / `Ctrl+K` shortcut; filte
 keyboard navigation live in the `command` Stimulus controller shipped alongside this
 component.
 
+With several palettes on a page, the shortcut closes the open one. If none is open, it
+opens the first one that can be used, skipping any behind a modal dialog or in a closed
+one. A palette left open behind a modal dialog stays open, and no other opens.
+
 Requires `command_controller.js` (copied automatically by the generator).
 
 ## Installation
