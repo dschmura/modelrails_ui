@@ -67,6 +67,31 @@ class DropdownMenuSystemTest < BrowserTestCase
     assert_equal "Email", page.evaluate_script("document.activeElement.textContent.trim()")
   end
 
+  def test_home_end_and_letters_stay_in_the_submenu_that_has_focus
+    press(:Down)
+    press(:Right)
+
+    [[:End, "Copy link"], [:Home, "Email"], ["c", "Copy link"], [:Home, "Email"]].each do |key, label|
+      press(key)
+
+      assert_equal label, page.evaluate_script("document.activeElement.textContent.trim()"), key.to_s
+    end
+    assert_selector "[data-submenu-target=panel]"
+  end
+
+  def test_a_shortcut_is_not_a_search_in_either_menu
+    page.driver.browser.keyboard.type([:control, "s"])
+
+    assert_equal "Edit", page.evaluate_script("document.activeElement.textContent.trim()")
+
+    press(:Down)
+    press(:Right)
+    page.driver.browser.keyboard.type([:control, "e"])
+    page.driver.browser.keyboard.type([:control, "c"])
+
+    assert_equal "Email", page.evaluate_script("document.activeElement.textContent.trim()")
+  end
+
   # Regression: a submenu is its own controller and did not close when its parent did,
   # leaving aria-expanded="true" while the menu was shut and reappearing already expanded.
   def test_closing_the_parent_closes_the_submenu

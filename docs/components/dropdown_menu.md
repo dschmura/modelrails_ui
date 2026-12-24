@@ -89,8 +89,8 @@ on-screen. Placement is CSS anchor positioning: the panel is `position: fixed`
 | `Enter` / `Space` / `↓` (on trigger) | Open, focus first item |
 | `↑` (on trigger) | Open, focus last item |
 | `↓` / `↑` (in menu) | Move (wraps, skips disabled) |
-| `Home` / `End` | First / last item |
-| type a letter | Jump to the next item starting with it (1s buffer) |
+| `Home` / `End` | First / last item of the menu or submenu that has focus |
+| type a letter | Jump to the next item starting with it, in the same menu or submenu (1s buffer) |
 | `Enter` / `Space` / click | Activate item, close |
 | `Escape` | Close, return focus to trigger |
 | `Tab` | Close, advance focus to the next page element |
