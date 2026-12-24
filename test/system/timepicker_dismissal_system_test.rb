@@ -95,6 +95,43 @@ class TimepickerDismissalSystemTest < BrowserTestCase
     end
   end
 
+  def test_tabbing_away_closes_it
+    visit_scenario("timepicker_dismissal/alone")
+    open_with_the_keyboard
+    press :Tab
+    press :Tab
+
+    assert_equal "Minute", focused
+    assert_open
+    press :Tab
+
+    assert_closed
+    assert_equal "elsewhere", focused
+  end
+
+  # The page's focusable <main> takes focus from a click on the hint.
+  def test_a_click_on_the_hint_leaves_it_open
+    visit_scenario("timepicker_dismissal/alone")
+    open_with_the_keyboard
+    press :Tab
+    find("#tp-hint").click
+
+    assert page.evaluate_script("document.activeElement.matches('main')")
+    assert_open
+  end
+
+  # Closing the panel moves this page, as it can in a browser without CSS anchor positioning.
+  def test_the_first_click_below_the_open_panel_works
+    visit_scenario("timepicker_dismissal/alone")
+    page.execute_script("document.head.insertAdjacentHTML('beforeend', '<style>[data-open=false] { display: none }</style>')")
+    page.execute_script("document.querySelector('main > button').addEventListener('click', ({ target }) => target.textContent = 'clicked')")
+    open_with_the_keyboard
+    find_button("elsewhere").click
+
+    assert_button "clicked"
+    assert_closed
+  end
+
   private
 
   OPEN = {"flyout" => "nav button[aria-expanded=true]", "dialog" => "dialog[open]"}.freeze
