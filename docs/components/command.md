@@ -22,27 +22,27 @@ Creates `app/components/ui/command_component.rb`.
   <% cmd.with_trigger { ui :button, "⌘K", variant: :outline } %>
 
   <%# Group heading + items %>
-  <div class="<%= UI::CommandComponent::GROUP_WRAPPER %>">
+  <div class="<%= UI::CommandComponent::GROUP_WRAPPER %>" data-command-group>
     <p class="<%= UI::CommandComponent::GROUP %>">Pages</p>
-    <button class="<%= UI::CommandComponent::ITEM %>" type="button">
+    <button class="<%= UI::CommandComponent::ITEM %>" type="button" data-command-value="Dashboard">
       Dashboard
       <span class="<%= UI::CommandComponent::SHORTCUT %>">⌘D</span>
     </button>
-    <button class="<%= UI::CommandComponent::ITEM %>" type="button">Settings</button>
+    <button class="<%= UI::CommandComponent::ITEM %>" type="button" data-command-value="Settings">Settings</button>
   </div>
 
   <hr class="<%= UI::CommandComponent::SEPARATOR %>">
 
-  <div class="<%= UI::CommandComponent::GROUP_WRAPPER %>">
+  <div class="<%= UI::CommandComponent::GROUP_WRAPPER %>" data-command-group>
     <p class="<%= UI::CommandComponent::GROUP %>">Actions</p>
-    <button class="<%= UI::CommandComponent::ITEM %>" type="button">New document</button>
+    <button class="<%= UI::CommandComponent::ITEM %>" type="button" data-command-value="New document">New document</button>
   </div>
 <% end %>
 ```
 
 ## Filtering
 
-The search input filters visible items client-side. Any item whose text content does not match the query is hidden. When no items match, a "No results found." message is shown automatically.
+The search input filters visible items client-side. Any item whose `data-command-value` does not match the query is hidden, and so is a `data-command-group` with no visible items. When no items match, a "No results found." message is shown automatically.
 
 ## Panel CSS constants
 
