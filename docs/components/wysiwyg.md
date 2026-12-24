@@ -87,6 +87,8 @@ The original header's option list, verbatim:
 
 **Quill** renders a `<div data-controller="wysiwyg">` with an editor target and a hidden input. `wysiwyg_controller.js` dynamically imports Quill and syncs the editor HTML back to the hidden input on every change, so the value is submitted with the form normally.
 
+A saved `value:` is converted to Quill's own markup as it loads, so a plain `<ul>` list from another editor works. Once someone types, the field holds Quill's markup, where every list is an `<ol>` and each item says its kind in `data-list`.
+
 ## Styling Trix
 
 Override toolbar and content styles in your own CSS:
