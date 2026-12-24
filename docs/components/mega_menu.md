@@ -56,6 +56,11 @@ By default the panel uses as many columns as slots. Override with `cols:`:
 | `heading` | String | `nil` | Optional column heading, `text-sm font-medium` in sentence case |
 | `items` | Array | `[]` | Array of `{ title:, description:, href: }` hashes |
 
+## Closing it from the keyboard
+
+Escape closes the panel. Focus goes back to the button if it was in the panel. A dialog
+open on top closes first.
+
 ## Menu-vs-nav semantics (deliberate)
 
 This is a **disclosure + navigation region**, NOT the WAI-ARIA `menu` pattern,
