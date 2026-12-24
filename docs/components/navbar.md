@@ -39,6 +39,7 @@ hamburger that discloses a stacked menu.
 |-----|--------|
 | `Enter` / `Space` on the hamburger | Toggle the mobile menu (syncs `aria-expanded`) |
 | `Escape` | Close the mobile menu, return focus to the hamburger |
+| `Tab` out of the navbar | Close the mobile menu |
 | click outside | Close the mobile menu |
 
 ## When to use
