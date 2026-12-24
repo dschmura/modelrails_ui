@@ -81,6 +81,28 @@ class SpeedDialRenderTest < ViewComponent::TestCase
     end
   end
 
+  # The actions grow away from the edge the button is at. Whether they fit is CSS, checked in a real app.
+  def test_actions_line_up_with_the_button_at_each_position
+    {
+      bottom_right: "right-0.items-end",
+      bottom_left: "left-0.items-start",
+      bottom_center: "items-center"
+    }.each do |position, classes|
+      render_dial(position: position)
+
+      assert_selector "[data-speed-dial-target='panel'].#{classes}", visible: :all
+    end
+  end
+
+  def test_a_long_action_wraps_before_it_is_wider_than_the_screen
+    render_dial
+
+    panel = page.find("[data-speed-dial-target='panel']", visible: :all)
+
+    assert_includes panel[:class].split, "max-w-[calc(100vw-3rem)]"
+    assert_no_selector "[data-speed-dial-target='panel'] .whitespace-nowrap", visible: :all
+  end
+
   # Regression guard: the ring anti-pattern must never come back.
   def test_no_box_shadow_ring_or_outline_none
     render_dial

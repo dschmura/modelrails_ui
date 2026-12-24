@@ -37,6 +37,9 @@ end
 | `:bottom_left` | Fixed bottom-left |
 | `:bottom_center` | Fixed bottom-center |
 
+The actions line up with the button: with its right edge, its left edge or its middle. A label
+too long for the screen wraps.
+
 ```erb
 <%= ui :speed_dial, position: :bottom_left do |dial| %>
   <% dial.with_action(label: "Add item", href: new_item_path) %>
