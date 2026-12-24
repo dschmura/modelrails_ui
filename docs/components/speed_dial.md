@@ -37,6 +37,9 @@ end
 | `:bottom_left` | Fixed bottom-left |
 | `:bottom_center` | Fixed bottom-center |
 
+The actions line up with the button: with its right edge, its left edge or its middle. A label
+too long for the screen wraps.
+
 ```erb
 <%= ui :speed_dial, position: :bottom_left do |dial| %>
   <% dial.with_action(label: "Add item", href: new_item_path) %>
@@ -52,6 +55,15 @@ Pass a block with `data-*` attributes instead of `href:` for JavaScript-triggere
   <% dial.with_action(label: "Share", data: { action: "click->share#open" }) %>
 <% end %>
 ```
+
+## Keyboard
+
+| Key | What it does |
+|---|---|
+| Enter or Space on the button | Opens the actions, or closes them |
+| Tab, with the actions open | Goes from the button into the actions, starting with the one next to it |
+| Tab, on the last action | Leaves and closes the actions |
+| Escape | Closes the actions. Focus goes back to the button if it was on an action. A dialog open on top closes first |
 
 ## API
 

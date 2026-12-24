@@ -60,12 +60,18 @@ Unknown values for `align:` or `side:` raise `ArgumentError` (fail-loud).
 ## Close on Escape
 
 The popover closes automatically when the user presses `Escape`. Focus returns
-to the trigger button.
+to the trigger button. One `Escape` closes one thing: a dialog or menu opened from the
+popover closes first, and a dialog or flyout the popover is in stays open.
 
 ## Close on outside click
 
-Clicking outside the popover closes it automatically. Focus returns to the
-trigger button.
+Clicking outside the popover closes it automatically. Focus stays where the click
+put it. A click in a dialog on top of the popover leaves it open.
+
+## Close on leaving
+
+Tabbing out of the popover closes it. Focus goes on to the next control. A dialog that
+opens on top leaves it open, so focus can come back to it.
 
 ## Limitation
 
@@ -79,12 +85,12 @@ instead.
 
 - **Guarantees:** a real `<button>` trigger with `aria-haspopup="dialog"`,
   `aria-expanded` (kept in sync), and `aria-controls` to the panel; the panel is
-  `role="dialog"` named by `label:`; Escape and outside-click close and return
-  focus to the trigger. Non-modal — focus is NOT trapped. `aria-expanded` is
+  `role="dialog"` named by `label:`; Escape and outside-click close it, and
+  Escape returns focus to the trigger. Non-modal — focus is NOT trapped. `aria-expanded` is
   kept in sync by the `floating` controller; the panel also carries
   `tabindex="-1"` so it receives focus on open, and is hidden (`hidden`
   attribute) until opened, with `aria-expanded` `"false"` on load; Tab can
-  leave the panel freely.
+  leave the panel freely, which closes it.
 - **You supply:** a `label:` (the panel's accessible name) and a `with_trigger`
   slot (the button's visible content).
 

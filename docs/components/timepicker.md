@@ -41,6 +41,12 @@ Common steps are 5, 15, and 30 minutes:
 <%= ui :timepicker, name: "meeting[starts_at]", step: 15, value: "09:00" %>
 ```
 
+## Closing it from the keyboard
+
+Escape closes the popover. Focus goes back to the button if it was in the popover. Inside
+a dialog or another panel, one Escape closes only the time picker.
+Tabbing out of the picker closes the popover too.
+
 ## API
 
 | Option | Type | Default | Description |
@@ -70,7 +76,8 @@ Common steps are 5, 15, and 30 minutes:
   an i18n accessible name (`label:`, followed by the shown time once one is set, e.g.
   "Meeting time, 14:45", so the name holds the visible text — WCAG 2.5.3) and a format
   hint wired via `aria-describedby`;
-  the popover is a `role="dialog"` named by `label:`; the hour/minute/AM-PM fields
+  the popover is a `role="dialog"` named by `label:`, without `aria-modal` because the
+  page behind it stays usable; the hour/minute/AM-PM fields
   are `role="spinbutton"` with `aria-valuemin`/`aria-valuemax`/`aria-valuenow`/
   `aria-valuetext` and an i18n `aria-label` announcing which unit they edit; <kbd>↑</kbd>
   and <kbd>↓</kbd> step hour and minute (honouring `step:`) and toggle AM/PM, which is

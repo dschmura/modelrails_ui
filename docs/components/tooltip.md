@@ -59,8 +59,9 @@ relative to the wrapper.
 
 ## Dismiss on Escape
 
-The tooltip hides automatically when the user presses `Escape`
-(`group-data-[dismissed]/tooltip:opacity-0!`). The `floating` controller clears the
+The tooltip hides when the user presses `Escape`, wherever focus is
+(`group-data-[dismissed]/tooltip:opacity-0!`). A dialog, popover or flyout around it
+stays open until the next `Escape`. The `floating` controller clears the
 dismissed state on `mouseleave` and `focusout` so the tooltip can reappear on
 the next interaction.
 
