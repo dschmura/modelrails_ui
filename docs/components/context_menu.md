@@ -44,6 +44,13 @@ tab stops. Each `with_item` becomes a `role="menuitem"`:
 | `separator: true` | renders a divider (no content) in source order |
 | `href: "/path"` | renders an `<a role="menuitem">` instead of a `<button>` |
 
+A `data:` on an item adds to the menu's own wiring and can't replace it. An action of
+yours runs after the menu's own:
+
+```erb
+<% c.with_item(data: { action: "click->report#print" }) { "Print" } %>
+```
+
 Pass `label:` to name the menu explicitly (`aria-label`); omit it to name the menu by
 the host region (`aria-labelledby`) — prefer `label:` when the host is large.
 
