@@ -48,6 +48,11 @@ Creates `app/components/ui/command_component.rb`.
 
 The search input filters visible items client-side. Any item whose `data-command-value` does not match the query is hidden, and so is a `data-command-group` with no visible items. When no items match, a "No results found." message is shown automatically.
 
+## Keyboard
+
+`Tab` and `Shift+Tab` go around the search field and the visible items, and never
+leave the open palette.
+
 ## Panel CSS constants
 
 | Constant | Use for |
