@@ -48,6 +48,10 @@ Pass `url:` to have the controller `POST { value: N }` as JSON on every click:
 
 Server receives: `{ "value" => 4 }` with `Content-Type: application/json` and the CSRF token.
 
+A rating someone has chosen but not saved stays when Turbo refreshes the page. Once its
+form saves or comes back with errors, or `url:` answers with success, the next refresh
+shows the server's rating.
+
 ## API
 
 | Option | Type | Default | Description |
