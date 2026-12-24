@@ -65,8 +65,8 @@ focus restore) is identical to `dropdown_menu`.
 | `Escape` | Close, return focus to the host |
 | `Tab` / outside-click | Close (focus is not returned to the host) |
 
-From the keyboard, the menu opens at the host's bottom left corner. If it would not fit
-there, it moves to stay inside the window.
+A right-click opens the menu at the pointer, and a key opens it at the host's bottom left
+corner. If it would not fit there, it moves to stay inside the window.
 
 ## Accessibility
 
