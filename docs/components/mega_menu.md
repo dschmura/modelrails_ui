@@ -69,8 +69,8 @@ consume). `role="menu"`/`menuitem` is for a list of *commands* with a roving-tab
 arrow-key model; this panel holds ordinary `<a>` navigation links that must keep
 native Tab/anchor behavior. Forcing `role=menu` here would impose a keyboard model
 the links don't honour and remove them from the link/landmark trees. So: a real
-`<button>` disclosure (`aria-expanded` + `aria-haspopup` + `aria-controls`) reveals a
-named `<nav>` region of links.
+`<button>` disclosure (`aria-expanded` + `aria-controls`) reveals a named `<nav>` region
+of links. It has no `aria-haspopup`, which would announce a menu.
 
 ## When to use
 
@@ -84,8 +84,8 @@ named `<nav>` region of links.
 
 ## Accessibility contract
 
-- **Guarantees:** a real `<button>` trigger with `aria-haspopup`, synced
-  `aria-expanded`, and `aria-controls` pointing at the panel; the panel is a named
+- **Guarantees:** a real `<button>` trigger with synced `aria-expanded`, and
+  `aria-controls` pointing at the panel; the panel is a named
   `<nav>` landmark (`aria-label` ← the trigger label); the AAA `focus-ring` on the
   trigger and every link; outside-click dismissal; the chevron is decorative
   (`aria-hidden`).

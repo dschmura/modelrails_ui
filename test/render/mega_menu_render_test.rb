@@ -32,12 +32,12 @@ class MegaMenuRenderTest < ViewComponent::TestCase
       visible: :all
   end
 
-  # Disclosure button: real <button> with haspopup, synced aria-expanded, and
-  # aria-controls pointing at the panel.
+  # Disclosure button: real <button> with synced aria-expanded, and aria-controls
+  # pointing at the panel. aria-haspopup would announce a menu, and this isn't one.
   def test_trigger_is_a_disclosure_button_with_aria_wiring
     render_menu(id: "mm2")
 
-    assert_selector "button[type='button'][aria-haspopup='true'][aria-expanded='false']" \
+    assert_selector "button[type='button'][aria-expanded='false']:not([aria-haspopup])" \
                     "[aria-controls='mm2-panel'][data-mega-menu-target='trigger']" \
                     "[data-action~='click->mega-menu#toggle']",
       text: "Products", visible: :all
@@ -48,7 +48,7 @@ class MegaMenuRenderTest < ViewComponent::TestCase
   def test_trigger_carries_the_focus_ring
     render_menu
 
-    assert_selector "button.focus-ring[aria-haspopup='true']", text: "Products", visible: :all
+    assert_selector "button.focus-ring[data-mega-menu-target='trigger']", text: "Products", visible: :all
   end
 
   # The revealed panel is a named <nav> landmark (named by the trigger label) and is
