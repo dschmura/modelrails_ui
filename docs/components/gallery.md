@@ -83,7 +83,7 @@ the lightbox opens:
 
 With more than one image, the lightbox automatically gains prev/next buttons,
 a caption region, and a counter ("1 / 3"). Left/Right arrow keys navigate as
-well. With exactly one image, none of that nav renders.
+well. With exactly one image, only its caption renders, if it has one.
 
 ## Trigger contract
 
@@ -170,6 +170,7 @@ are left, the lightbox closes.
 |--------|------|---------|-------------|
 | `count` | Integer | — | Total image count; nav/counter render only when `count > 1` |
 | `label` | String | `nil` | Optional `aria-label` on the `<dialog>` |
+| `caption` | Boolean | `false` | Give a single image a caption bar; with more than one it is always there |
 
 ## When to use
 
