@@ -12,8 +12,8 @@ module UI
   #
   # ## Accessibility contract
   # - **Guarantees:** each enlargeable cell is a real `<button>` with an i18n
-  #   accessible name ("Enlarge %{alt}") and the `focus-ring` utility; the lightbox
-  #   is a native focus-trapped `<dialog>` with an accessible close button, and
+  #   accessible name ("Enlarge %{alt}", then the caption) and the `focus-ring` utility;
+  #   the lightbox is a native focus-trapped `<dialog>` with an accessible close button, and
   #   (with 2+ images) accessible prev/next buttons plus Left/Right arrow keys.
   # - **You supply:** a non-blank `alt:` per image when lightbox is on (fail-loud).
   #

@@ -1,8 +1,8 @@
 # Carousel
 
 Scrollable slide container with previous/next controls and optional dot indicators.
-Autoplay (when > 0) is WCAG 2.2.2 compliant — a pause/play toggle, pause on
-hover/focus, disabled under prefers-reduced-motion.
+Autoplay (when > 0) is WCAG 2.2.2 compliant — a pause/play toggle, a stop while the
+mouse is over it or focus is inside it, disabled under prefers-reduced-motion.
 
 Requires `carousel_controller.js` (copied automatically by the generator).
 
@@ -26,12 +26,16 @@ Creates `app/components/ui/carousel_component.rb`.
 
 ## Autoplay
 
+With Reduce Motion on, the slides start still and the button says Play. Pressing it plays them.
+
 ```erb
 <%= ui :carousel, autoplay: 3000 do |c| %>
   <% c.with_slide { "Slide 1" } %>
   <% c.with_slide { "Slide 2" } %>
 <% end %>
 ```
+
+The Pause button stops the slides until Play is pressed, also after the Back button.
 
 ## No loop
 
@@ -49,6 +53,12 @@ Creates `app/components/ui/carousel_component.rb`.
   <% c.with_slide { "Slide" } %>
 <% end %>
 ```
+
+## Links and buttons in a slide
+
+Tab and screen readers reach only the slides in view. The others are `inert` until they
+come into view, so the browser's own search skips their text too. If your CSS shows
+several slides at once, all of those can be reached.
 
 ## API
 

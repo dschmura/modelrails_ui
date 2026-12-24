@@ -7,7 +7,7 @@ free. Behavior lives in the `modal` Stimulus controller shipped alongside this c
 > **Migration note:** `alert_dialog` was folded into `dialog` — use
 > `ui :dialog, role: :alertdialog` (v0.11.0 breaking change).
 
-Requires `dialog_controller.js` (copied automatically by the generator).
+Requires `modal_controller.js` (copied automatically by the generator).
 
 ## Installation
 
@@ -29,7 +29,7 @@ Creates `app/components/ui/dialog_component.rb`.
 
   <% dialog.with_footer do %>
     <%= ui :button, "Cancel",       variant: :outline,
-                    data: { action: "click->dialog#close" } %>
+                    data: { action: "click->modal#close" } %>
     <%= ui :button, "Save changes", type: "submit" %>
   <% end %>
 <% end %>
@@ -37,15 +37,20 @@ Creates `app/components/ui/dialog_component.rb`.
 
 ## Without a trigger slot
 
-Open programmatically by calling `dialog#open` from another Stimulus action:
+To open it from a button of your own, pass `wrapper: false` and put both inside an
+element with `data-controller="modal"`. The button calls `modal#open`:
 
 ```erb
-<%= ui :dialog, title: "Confirmation" do |dialog| %>
-  <p>Are you sure you want to proceed?</p>
-  <% dialog.with_footer do %>
-    <%= ui :button, "Confirm", variant: :destructive %>
+<div data-controller="modal">
+  <%= ui :button, "Archive", data: { action: "modal#open" } %>
+
+  <%= ui :dialog, id: "confirm-archive", title: "Confirmation", wrapper: false do |dialog| %>
+    <p>Are you sure you want to proceed?</p>
+    <% dialog.with_footer do %>
+      <%= ui :button, "Confirm", variant: :destructive %>
+    <% end %>
   <% end %>
-<% end %>
+</div>
 ```
 
 ## Close on Escape

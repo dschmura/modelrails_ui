@@ -59,6 +59,8 @@ Creates `app/components/ui/gallery_component.rb`.
 <% end %>
 ```
 
+Captions then stay shown, because there is nothing to focus or tap that could reveal them.
+
 ## Custom aspect ratio
 
 ```erb
@@ -83,7 +85,13 @@ the lightbox opens:
 
 With more than one image, the lightbox automatically gains prev/next buttons,
 a caption region, and a counter ("1 / 3"). Left/Right arrow keys navigate as
-well. With exactly one image, none of that nav renders.
+well. With exactly one image, only its caption renders, if it has one.
+
+## The name of an enlarge button
+
+Each button is named "Enlarge" and the picture's `alt`. A caption that `alt` doesn't
+already contain is added after it, as in "Enlarge City street, Downtown", so people who
+speak the words they see can reach the button.
 
 ## Trigger contract
 
@@ -161,7 +169,7 @@ are left, the lightbox closes.
 |--------|------|----------|-------------|
 | `src` | String | Yes | Image URL (also the lightbox image, unless `full_src` is set) |
 | `alt` | String | Yes | Alternative text |
-| `caption` | String | No | Text shown on hover over the image, and in the lightbox counter bar |
+| `caption` | String | No | Text shown over the image on hover and on keyboard focus, and in the lightbox counter bar |
 | `full_src` | String | No | Larger rendition swapped in when the lightbox opens |
 
 ### LightboxComponent
@@ -170,6 +178,7 @@ are left, the lightbox closes.
 |--------|------|---------|-------------|
 | `count` | Integer | — | Total image count; nav/counter render only when `count > 1` |
 | `label` | String | `nil` | Optional `aria-label` on the `<dialog>` |
+| `caption` | Boolean | `false` | Give a single image a caption bar; with more than one it is always there |
 
 ## When to use
 

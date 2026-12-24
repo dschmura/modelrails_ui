@@ -52,7 +52,7 @@ Embeds third-party content. Pass `url:` — the provider is detected automatical
 | `query`   | String  | `nil`        | Google Maps search query (alternative to `url:` for Maps only)    |
 | `aspect`  | String  | per provider | CSS `aspect-ratio` value, e.g. `"4/3"` — overrides default       |
 | `height`  | Integer | per provider | Explicit height in px — used when provider has no natural ratio   |
-| `title`   | String  | per provider | Accessible `<iframe>` title                                       |
+| `title`   | String  | per provider | Accessible `<iframe>` title; for an X post, the text of its link  |
 | `class`   | String  | `nil`        | Extra classes on the wrapper `<div>`                              |
 
 ## Supported providers
@@ -78,6 +78,7 @@ Embeds third-party content. Pass `url:` — the provider is detected automatical
 - Google Maps: if the share URL contains `output=embed` or `/maps/embed`, it is used as-is. Otherwise the component appends `output=embed` automatically. For complex encoded URLs (e.g. copied from the Maps "Embed" tab), pass as-is — they work directly.
 - Yandex Maps: share URL (`yandex.ru/maps/...`) is converted to widget URL (`yandex.ru/map-widget/v1/...`) automatically.
 - **X and Telegram** use official JS widgets — sizing is handled natively by the provider. No fixed height needed.
+- An X post is a plain link until X's script draws it, and stays one when the script is blocked. It says "Post on X"; with several on a page, pass each a `title:` so the links can be told apart.
 
 ## When to use
 
