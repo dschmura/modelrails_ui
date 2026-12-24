@@ -127,6 +127,81 @@ class PopoverDismissalSystemTest < BrowserTestCase
     assert_equal "Sign out", focused
   end
 
+  def test_tabbing_out_closes_it
+    visit_scenario("popover_dismissal/alone")
+    open_with_the_keyboard
+    press :Tab
+
+    assert_equal "Sign out", focused
+    assert_open
+    press :Tab
+
+    assert_closed
+    assert_equal "elsewhere", focused
+  end
+
+  def test_shift_tab_to_the_button_leaves_it_open_and_past_it_closes_it
+    visit_scenario("popover_dismissal/in_a_flyout")
+    find_button("Products").execute_script("this.focus()")
+    press :Enter
+    open_with_the_keyboard
+    press %i[shift Tab]
+
+    assert_equal "Open popover", focused
+    assert_open
+    press %i[shift Tab]
+
+    assert_closed
+    assert_equal "Products", focused
+    assert_selector "nav button[aria-expanded=true]", text: "Products"
+  end
+
+  def test_tabbing_out_of_a_popover_in_a_popover_closes_both
+    visit_scenario("popover_dismissal/in_a_popover")
+    click_button "Open settings"
+    open_with_the_keyboard
+    press :Tab
+    press :Tab
+
+    assert_no_selector "#account"
+    assert_no_selector "#settings"
+    assert_equal "elsewhere", focused
+  end
+
+  # The page's focusable <main> takes focus, as it does in Safari from a click on the button.
+  def test_focus_going_to_what_is_around_it_leaves_it_open
+    visit_scenario("popover_dismissal/alone")
+    open_with_the_keyboard
+    find("main").execute_script("this.focus()")
+
+    assert_open
+  end
+
+  def test_a_dialog_opening_on_top_leaves_it_open_and_gives_focus_back
+    visit_scenario("popover_dismissal/dialog_beside")
+    open_with_the_keyboard
+    press :Tab
+    find("#beside", visible: :all).execute_script("this.showModal()")
+
+    assert_button "Understood"
+    press :Escape
+
+    assert_no_selector "#beside[open]", visible: :all
+    assert_open
+    assert_equal "Sign out", focused
+  end
+
+  # Closing the panel moves this page, as it can in a browser without CSS anchor positioning.
+  def test_the_first_click_below_the_open_panel_works
+    visit_scenario("popover_dismissal/alone")
+    page.execute_script("document.querySelector('main > button').addEventListener('click', ({ target }) => target.textContent = 'clicked')")
+    open_with_the_keyboard
+    find_button("elsewhere").click
+
+    assert_button "clicked"
+    assert_closed
+  end
+
   private
 
   def open_with_the_keyboard

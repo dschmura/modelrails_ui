@@ -68,6 +68,11 @@ popover closes first, and a dialog or flyout the popover is in stays open.
 Clicking outside the popover closes it automatically. Focus stays where the click
 put it. A click in a dialog on top of the popover leaves it open.
 
+## Close on leaving
+
+Tabbing out of the popover closes it. Focus goes on to the next control. A dialog that
+opens on top leaves it open, so focus can come back to it.
+
 ## Limitation
 
 The `position: absolute` fallback applies only on browsers without CSS anchor
@@ -85,7 +90,7 @@ instead.
   kept in sync by the `floating` controller; the panel also carries
   `tabindex="-1"` so it receives focus on open, and is hidden (`hidden`
   attribute) until opened, with `aria-expanded` `"false"` on load; Tab can
-  leave the panel freely.
+  leave the panel freely, which closes it.
 - **You supply:** a `label:` (the panel's accessible name) and a `with_trigger`
   slot (the button's visible content).
 
