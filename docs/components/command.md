@@ -53,6 +53,9 @@ The search input filters visible items client-side. Any item whose `data-command
 `Tab` and `Shift+Tab` go around the search field and the visible items, and never
 leave the open palette.
 
+Closing returns focus to what had it before the palette opened, unless something else
+on the page has taken focus.
+
 ## Panel CSS constants
 
 | Constant | Use for |
