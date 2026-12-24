@@ -70,6 +70,15 @@ class GalleryRenderTest < ViewComponent::TestCase
     assert_selector "img[src='/a.jpg']"
   end
 
+  def test_lightbox_false_shows_captions_without_a_hover
+    render_inline(UI::GalleryComponent.new(lightbox: false)) do |g|
+      g.with_image(src: "/a.jpg", alt: "", caption: "The coast")
+    end
+
+    assert_selector "figcaption.opacity-100", text: "The coast"
+    assert_no_selector "figcaption.opacity-0"
+  end
+
   def test_alt_required_when_lightbox_enabled
     error = assert_raises(ArgumentError) do
       render_inline(UI::GalleryComponent.new) { |g| g.with_image(src: "/a.jpg", alt: "") }
