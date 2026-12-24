@@ -26,6 +26,8 @@ Creates `app/components/ui/carousel_component.rb`.
 
 ## Autoplay
 
+With Reduce Motion on, the slides start still and the button says Play. Pressing it plays them.
+
 ```erb
 <%= ui :carousel, autoplay: 3000 do |c| %>
   <% c.with_slide { "Slide 1" } %>
