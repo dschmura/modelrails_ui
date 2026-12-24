@@ -3,7 +3,7 @@
 Bottom sheet that slides up from the bottom of the viewport. Includes a drag handle and is suited for mobile actions.
 Behavior lives in the `modal` Stimulus controller with slide-up/down transform values.
 
-Requires `drawer_controller.js` (copied automatically by the generator).
+Requires `modal_controller.js` (copied automatically by the generator).
 
 ## Installation
 
