@@ -13,7 +13,7 @@ end
 class EmbedSystemTest < BrowserTestCase
   def setup
     super
-    page.driver.browser.url_blocklist = [/twitter\.com/]
+    page.driver.browser.page.command("Network.setBlockedURLs", urls: ["*twitter.com*"])
   end
 
   def test_an_x_post_is_a_link_with_a_name_when_the_script_is_blocked
