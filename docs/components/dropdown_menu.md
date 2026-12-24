@@ -95,6 +95,8 @@ on-screen. Placement is CSS anchor positioning: the panel is `position: fixed`
 | `Escape` | Close, return focus to trigger |
 | `Tab` | Close, advance focus to the next page element |
 
+Choosing an item in a submenu closes the whole menu and returns focus to the trigger.
+
 ## Accessibility
 
 WCAG 2.2 AAA. Proven by `spec/system/ui/dropdown_menu_component_spec.rb` in the host app
