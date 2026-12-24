@@ -26,6 +26,8 @@ Creates `app/components/ui/calendar_component.rb`.
 
 Pass `name:` to add a hidden input that submits the selected date in ISO 8601 format (`YYYY-MM-DD`). Until a day is picked it submits a blank value, as an empty text field does.
 
+A picked date stays when Turbo refreshes the page, until its form saves or comes back with errors, or `min:`/`max:` no longer allow it. After that, and when nobody has changed the date, the server's shows.
+
 ```erb
 <%= form_with model: @booking do |f| %>
   <%= ui :calendar, name: "booking[date]", selected: @booking.date %>

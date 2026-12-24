@@ -53,7 +53,7 @@ says which.
 | 1.4.8 Visual Presentation | Your app | Line length, line spacing and justification belong to your page layout and prose styles. |
 | 1.4.9 Images of Text (No Exception) | Your app | No component renders text as an image. |
 | 2.1.3 Keyboard (No Exception) | **Checked** / Held | The browser tests drive the keyboard path for `dropdown_menu`, `menubar`, `tabs`, `dialog`, `drawer`, `popover`, `combobox`, `command`, `date_picker`, `timepicker`, `sidebar` and `checkbox`. The other components are built to it without a browser test. |
-| 2.2.3 No Timing | **Gap** | `toaster` dismisses a toast after 4 seconds by default, with no pause on hover or focus. Pass `duration: 0` to keep a toast until it is dismissed. `carousel` does not autoplay unless you ask it to. |
+| 2.2.3 No Timing | **Gap** | `toaster` dismisses a toast after 4 seconds by default. The time stops while the mouse or focus is on the toast. Pass `duration: 0` to keep a toast until it is dismissed. `carousel` does not autoplay unless you ask it to. |
 | 2.2.4 Interruptions | Your app | Toasts announce politely, except `danger`, which is assertive. When to interrupt is your decision. |
 | 2.2.5 Re-authenticating | Your app | `form_draft` saves unsaved form input in the browser and offers it back when the form is next opened. Whether a session expiry sends people back to that form is up to your app. |
 | 2.2.6 Timeouts | Your app | Session policy. |

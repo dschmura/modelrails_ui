@@ -40,6 +40,9 @@ a pill list (one badge-style chip per file name) and an sr-only live region, kep
 in sync by the vendored `file-input` Stimulus controller. Re-selecting replaces
 the pills; clearing the selection hides the list and announces the `none` string.
 
+The names stay when Turbo refreshes the page. Give the input the same `id:` on every
+render: with a new one, the browser drops the chosen files, and the names go too.
+
 ```erb
 <%= ui :file_input, name: "attachments[]", multiple: true, show_selection: true %>
 ```

@@ -48,6 +48,10 @@ Pass `url:` to have the controller `POST { value: N }` as JSON on every click:
 
 Server receives: `{ "value" => 4 }` with `Content-Type: application/json` and the CSRF token.
 
+A rating someone has chosen but not saved stays when Turbo refreshes the page. Once its
+form saves or comes back with errors, or `url:` answers with success, the next refresh
+shows the server's rating.
+
 ## API
 
 | Option | Type | Default | Description |
@@ -68,7 +72,7 @@ The `rating_controller.js` manages three interactions:
 |--------|---------|-----------|
 | `preview` | `mouseenter` on a star | Highlights stars up to the hovered index |
 | `resetPreview` | `mouseleave` on a star | Restores the committed value |
-| `select` | `click` on a star | Commits the value, updates hidden input, optionally POSTs to `url` |
+| `select` | `click`, Enter or Space on a star | Commits the value, fills the stars, updates hidden input, optionally POSTs to `url` |
 
 ## When to use
 
@@ -86,7 +90,8 @@ The `rating_controller.js` manages three interactions:
 - **Guarantees:** the star group exposes an accessible name (`role="group"` +
   `aria-label`, default "Rating"), each star is a labelled
   (`aria-label "Rate N of max"`) `<button>` with a >=44px hit target (AAA 2.5.5)
-  even though the visual star is 24px, and the hidden input (when `name:` is
+  even though the visual star is 24px, the chosen star is the one with
+  `aria-pressed="true"`, so a screen reader says which it is, and the hidden input (when `name:` is
   given) carries the value so it posts with the form.
 - **You supply:** an optional group `label:` (overrides the default), the
   initial `value:`, `max:` star count, and either `name:` (form post) or
@@ -95,7 +100,6 @@ The `rating_controller.js` manages three interactions:
 No fail-loud guard — there is no enum axis to validate; `value` is clamped to
 0..max and `max` is a plain integer count.
 
-Future enhancement (intentionally not done here): a full
-`role="radiogroup"`/`role="radio"` restructure with roving-tabindex keyboard
-selection. That is a larger redesign; today the group is announced as a named
-group of labelled buttons, which is the accessible baseline.
+The stars are buttons, not radios, on purpose. An arrow key selects a radio as it
+moves, so with `url:` it would send every rating it passed. Enter on a radio submits
+the form. And an unchosen radio group sends nothing, where this sends `0`.

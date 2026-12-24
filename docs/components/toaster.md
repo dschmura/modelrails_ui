@@ -40,6 +40,8 @@ Pass toasts via the slot when you want to render them from Rails (e.g. after a f
 <% end %>
 ```
 
+A toast also shows when it arrives with a Turbo refresh of the same page.
+
 ## Client-side toasts
 
 Dispatch the `toaster:add` window event from any Stimulus controller or JavaScript:
@@ -91,7 +93,7 @@ window.dispatchEvent(new CustomEvent("toaster:add", {
 | `message` | String | required | Toast body text |
 | `title` | String | `nil` | Optional bold heading above the message |
 | `variant` | Symbol | `:default` | Colour scheme — see Variants table |
-| `duration` | Integer | `4000` | Auto-dismiss delay in milliseconds; `0` = no auto-dismiss |
+| `duration` | Integer | `4000` | Auto-dismiss delay in milliseconds; `0` = no auto-dismiss. It stops while the mouse or focus is on the toast, and goes on from there afterwards |
 
 ## When to use
 
@@ -110,7 +112,12 @@ window.dispatchEvent(new CustomEvent("toaster:add", {
   for ordinary toasts, `role="alert"`/`aria-live="assertive"` for the `danger`
   severity (so an error interrupts) — with each toast carrying AAA-contrast text on
   a tinted signal surface, and a real focusable dismiss `<button>` with a 44px
-  target, an i18n accessible name ("Dismiss"), and the `focus-ring` utility.
+  target, an i18n accessible name ("Dismiss"), and the `focus-ring` utility. A toast
+  doesn't go while someone is using it: its time stops while the mouse, a finger or
+  focus is on it. Dismissing one with the keyboard moves focus to the next toast's
+  dismiss button, or the nearest one above when it was the last. When none are left,
+  focus goes back to where it was before the stack. Holding the key dismisses one
+  toast and presses nothing else.
 - **You supply:** a `message` (and optional `title`) per toast, a valid `severity`
   (an unknown one raises in development), and the `toaster` Stimulus controller
   (ships co-located, auto-registered by the generator).

@@ -32,6 +32,20 @@ class RatingInputRenderTest < ViewComponent::TestCase
     end
   end
 
+  def test_only_the_chosen_star_is_pressed
+    render_inline(UI::RatingInputComponent.new(value: 3))
+
+    assert_selector "button[aria-pressed='true']", count: 1
+    assert_selector "button[aria-pressed='true'][aria-label='Rate 3 of 5']"
+    assert_selector "button[aria-pressed='false']", count: 4
+  end
+
+  def test_no_star_is_pressed_without_a_rating
+    render_inline(UI::RatingInputComponent.new)
+
+    assert_selector "button[aria-pressed='false']", count: 5
+  end
+
   def test_each_star_button_meets_the_44px_target_size
     render_inline(UI::RatingInputComponent.new(value: 0, max: 5))
 
