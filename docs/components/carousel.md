@@ -33,6 +33,8 @@ Creates `app/components/ui/carousel_component.rb`.
 <% end %>
 ```
 
+The Pause button stops the slides until Play is pressed, also after the Back button.
+
 ## No loop
 
 ```erb
