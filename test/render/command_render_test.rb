@@ -172,4 +172,13 @@ class CommandRenderTest < ViewComponent::TestCase
 
     assert_selector "div[role='dialog'].max-w-3xl.bg-surface-overlay"
   end
+
+  # The controller only knows items by this attribute, so a copied example without it can't be searched.
+  def test_the_documented_items_can_be_searched
+    example = File.read(File.expand_path("../../docs/components/command.md", __dir__))[/^```erb\n(.*?)^```/m, 1]
+    items = example.scan(/<button[^\n]*::ITEM[^\n]*/)
+
+    assert_equal 3, items.size
+    items.each { |item| assert_match(/data-command-value="[^"]+"/, item) }
+  end
 end
