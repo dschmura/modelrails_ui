@@ -1,8 +1,14 @@
 # frozen_string_literal: true
 
 require "system_test_helper"
+load_component "calendar", "calendar_component.rb.tt"
+load_component "context_menu", "context_menu_component.rb.tt"
+load_component "date_picker", "date_picker_component.rb.tt"
+load_component "mega_menu", "mega_menu_component.rb.tt"
 load_component "navigation_menu", "navigation_menu_component.rb.tt"
 load_component "popover", "popover_component.rb.tt"
+load_component "speed_dial", "speed_dial_component.rb.tt"
+load_component "timepicker", "timepicker_component.rb.tt"
 
 module PopoverScenario
   module_function
@@ -27,9 +33,42 @@ PopoverScenario.add("in_a_popover") do |view, popover|
     popover
   end
 end
+PopoverScenario.add("beside_a_button") do |view, popover|
+  UI::PopoverComponent.new(label: "Settings", id: "settings").render_in(view) do |c|
+    c.with_trigger { "Open settings" }
+    popover + view.tag.button("Save settings", type: "button")
+  end
+end
 PopoverScenario.add("dialog_beside") { |view, popover| popover + view.tag.dialog(view.tag.button("Understood", type: "button"), id: "beside") }
 PopoverScenario.add("in_a_flyout") do |view, popover|
   UI::NavigationMenuComponent.new.render_in(view) { |nav| nav.with_item(label: "Products") { popover } }
+end
+
+{
+  date_picker: -> { UI::DatePickerComponent.new(name: "day", label: "Day") },
+  timepicker: -> { UI::TimepickerComponent.new(name: "time", label: "Time") },
+  mega_menu: -> { UI::MegaMenuComponent.new(label: "Products") },
+  speed_dial: -> { UI::SpeedDialComponent.new(label: "Actions") }
+}.each do |name, inner|
+  BrowserHarness.scenario("popover_dismissal/around_#{name}",
+    controllers: %w[floating date-picker calendar timepicker mega-menu speed-dial], modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
+    view = ActionController::Base.new.view_context
+    UI::PopoverComponent.new(label: "Filters", id: "filters").render_in(view) do |c|
+      c.with_trigger { "Open filters" }
+      inner.call.render_in(view)
+    end
+  end
+end
+
+BrowserHarness.scenario("popover_dismissal/beside_a_context_menu", controllers: %w[floating menu],
+  modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
+  view = ActionController::Base.new.view_context
+  menu = UI::ContextMenuComponent.new.render_in(view) do |c|
+    c.with_trigger { "Drawing" }
+    c.with_item { "Rotate" }
+    nil
+  end
+  menu + UI::PopoverComponent.new(label: "Account", id: "account").render_in(view) { |c| c.with_trigger { "Open popover" } }
 end
 
 # How an open popover gets out of the way, and what has focus then.
@@ -75,6 +114,108 @@ class PopoverDismissalSystemTest < BrowserTestCase
 
     assert_no_selector "#settings"
     assert_equal "Open settings", focused
+  end
+
+  # Focus is on nothing after the focused element is removed or disabled, for one.
+  def test_escape_with_focus_on_nothing_closes_only_the_popover
+    visit_scenario("popover_dismissal/in_a_dialog")
+    find("#outer", visible: :all).execute_script("this.showModal()")
+    open_with_the_keyboard
+    focus_on_nothing
+    press :Escape
+
+    assert_closed
+    assert_selector "#outer[open]"
+    press :Escape
+
+    assert_no_selector "#outer[open]", visible: :all
+  end
+
+  def test_escape_with_focus_on_nothing_closes_the_flyout_after_the_popover
+    visit_scenario("popover_dismissal/in_a_flyout")
+    find_button("Products").execute_script("this.focus()")
+    press :Enter
+    open_with_the_keyboard
+    focus_on_nothing
+    press :Escape
+
+    assert_closed
+    assert_selector "nav button[aria-expanded=true]", text: "Products"
+  end
+
+  def test_escape_with_focus_on_nothing_closes_the_inner_popover_and_then_the_outer_one
+    visit_scenario("popover_dismissal/in_a_popover")
+    click_button "Open settings"
+    open_with_the_keyboard
+    focus_on_nothing
+    press :Escape
+
+    assert_no_selector "#account"
+    assert_selector "#settings"
+    focus_on_nothing
+    press :Escape
+
+    assert_no_selector "#settings"
+  end
+
+  # A right-click moves focus and leaves the popover open.
+  def test_escape_with_focus_beside_a_popover_closes_it_before_what_it_is_in
+    visit_scenario("popover_dismissal/beside_a_button")
+    click_button "Open settings"
+    open_with_the_keyboard
+    find_button("Save settings").right_click
+
+    assert_equal "Save settings", focused
+    press :Escape
+
+    assert_no_selector "#account"
+    assert_selector "#settings"
+    press :Escape
+
+    assert_no_selector "#settings"
+  end
+
+  def test_escape_in_a_context_menu_opened_beside_a_popover_closes_the_menu_first
+    visit_scenario("popover_dismissal/beside_a_context_menu")
+    click_button "Open popover"
+    find("[data-menu-target=trigger]").right_click
+
+    assert_equal "Rotate", focused
+    press :Escape
+
+    assert_no_button "Rotate"
+    assert_equal "Drawing", focused
+    assert_open
+    press :Escape
+
+    assert_closed
+    assert_equal "Open popover", focused
+  end
+
+  %w[date_picker timepicker mega_menu speed_dial].each do |name|
+    define_method("test_escape_closes_the_#{name}_in_a_popover_first") do
+      open_filters_and_what_is_in_them(name)
+      press :Escape
+
+      assert_no_selector "#filters button[aria-expanded=true]"
+      assert_selector "#filters"
+      press :Escape
+
+      assert_no_selector "#filters"
+    end
+
+    define_method("test_escape_with_focus_on_nothing_closes_the_#{name}_in_a_popover_first") do
+      open_filters_and_what_is_in_them(name)
+      focus_on_nothing
+      press :Escape
+
+      assert_no_selector "#filters button[aria-expanded=true]"
+      assert_selector "#filters"
+      focus_on_nothing
+      press :Escape
+
+      assert_no_selector "#filters"
+    end
   end
 
   def test_escape_closes_a_dialog_in_the_popover_first
@@ -204,12 +345,23 @@ class PopoverDismissalSystemTest < BrowserTestCase
 
   private
 
+  def open_filters_and_what_is_in_them(name)
+    visit_scenario("popover_dismissal/around_#{name}")
+    click_button "Open filters"
+    find("#filters button[aria-expanded=false]").execute_script("this.focus()")
+    press :Enter
+
+    assert_selector "#filters button[aria-expanded=true]"
+  end
+
   def open_with_the_keyboard
     find_button("Open popover").execute_script("this.focus()")
     press :Enter
 
     assert_open
   end
+
+  def focus_on_nothing = page.execute_script("document.activeElement.blur()")
 
   def show_the_notice
     find("#notice", visible: :all).execute_script("this.showModal()")
