@@ -4,7 +4,7 @@
 # short name, hiding the `render UI::…Component.new` boilerplate so the component
 # class stays an implementation detail:
 #
-#   ui :button, "Save", variant: :primary
+#   ui :button, "Save", variant: :solid, tone: :primary
 #   ui(:dialog, title: "Edit profile") { "body" }
 #
 # Positional and keyword args forward straight to the component's initializer.

@@ -74,35 +74,54 @@ class ToasterRenderTest < ViewComponent::TestCase
     assert_no_selector "[class*='text-danger/']"
   end
 
-  # --- Severity aliases (legacy gem + app flash-pipeline names) ---
+  # --- The flash keys `alert` and `error` are severities too ---
 
-  # `destructive` is the legacy gem name for the canonical `danger`.
-  def test_destructive_alias_renders_identically_to_danger
-    render_inline(UI::ToasterComponent::ToastComponent.new(message: "x", severity: :destructive))
-
-    assert_selector "div[role='alert'][aria-live='assertive'].bg-danger-surface"
-  end
-
-  # The app `shared/_toasts` flash names collide with the signal axis: there `:alert`
-  # reads as a warning and `:error` as danger. Both are accepted as aliases.
-  def test_flash_alert_alias_maps_to_warning
+  def test_flash_alert_shows_as_a_warning
     render_inline(UI::ToasterComponent::ToastComponent.new(message: "x", severity: :alert))
 
     assert_selector "div[role='status'].bg-warning-surface"
   end
 
-  def test_flash_error_alias_maps_to_danger
+  def test_flash_error_shows_as_danger
     render_inline(UI::ToasterComponent::ToastComponent.new(message: "x", severity: :error))
 
     assert_selector "div[role='alert'][aria-live='assertive'].bg-danger-surface"
   end
 
-  # The deprecated `variant:` keyword is still accepted as an alias for `severity:`.
-  def test_deprecated_variant_keyword_still_resolves
-    render_inline(UI::ToasterComponent::ToastComponent.new(message: "x", variant: :success))
+  # --- Old names ---
 
-    assert_selector "div.bg-success-surface"
+  def test_severity_destructive_raises_and_names_danger
+    error = assert_raises(ArgumentError) { toast(severity: :destructive) }
+
+    assert_equal "toaster: use severity: :danger instead of severity: :destructive", error.message
   end
+
+  def test_severity_destructive_raises_in_production_too
+    as_production { assert_raises(ArgumentError) { toast(severity: "destructive") } }
+  end
+
+  {default: :default, success: :success, destructive: :danger, error: :error}.each do |old, severity|
+    define_method("test_variant_#{old}_raises_and_names_its_severity") do
+      error = assert_raises(ArgumentError) { toast(variant: old) }
+
+      assert_equal "toaster: use severity: :#{severity} instead of variant: :#{old}", error.message
+    end
+  end
+
+  def test_variant_raises_in_production_too
+    as_production { assert_raises(ArgumentError) { toast(variant: "danger") } }
+  end
+
+  # Left alone, these would become a `variant` attribute on the toast, or be dropped without a word.
+  def test_a_variant_it_never_had_raises_and_lists_the_severities
+    [nil, :bogus].each do |value|
+      error = assert_raises(ArgumentError) { toast(variant: value) }
+
+      assert_equal "toaster: use severity: instead of variant: #{value.inspect}. Severities: default, info, success, warning, danger", error.message
+    end
+  end
+
+  def toast(**options) = UI::ToasterComponent::ToastComponent.new(message: "x", **options)
 
   # --- The dismiss control: named, focus-ring, 44px target ---
 

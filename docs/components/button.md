@@ -22,9 +22,13 @@ Creates `app/components/ui/button_component.rb`.
 
 ## Variants (variant × tone)
 
-Two axes — `variant:` (shape) × `tone:` (signal). Only the AAA-proven cells ship; an
-unproven combination raises in development and falls back to `[:solid, :primary]` in
-production — the combo-guard exists because a new fill is an untested text-on-* pairing.
+Two axes — `variant:` (shape) × `tone:` (signal). Only the AAA-proven cells ship, because
+a new fill is an untested text-on-* pairing. Anything else raises `ArgumentError`:
+
+- **In every environment:** `text` with a tone other than `primary` or `danger`, and the six
+  names from before 0.28: `primary`, `secondary`, `danger`, `destructive`, `text_interactive`
+  and `text_danger`. The message says what to write instead.
+- **Outside production:** any other combination. In production it shows as `[:solid, :primary]`.
 
 | Cell | Class | Reach for it when |
 | --- | --- | --- |
@@ -41,10 +45,6 @@ production — the combo-guard exists because a new fill is an untested text-on-
 <%= ui :button, "Skip", variant: :text, tone: :primary %>
 ```
 
-Legacy flat values still work via `SHIM` and ignore `tone:` — `primary`, `secondary`,
-`danger`, `destructive`, `text`, `text_interactive`, `text_danger`. Write the two axes
-in new code.
-
 The proven cells:
 
 ```
@@ -54,10 +54,6 @@ The proven cells:
 [:text,    :primary]  text/link brand
 [:text,    :danger]   text/link danger
 ```
-
-Legacy flat `variant:` values are still accepted via SHIM (back-compat,
-byte-identical output): primary, secondary, danger, destructive, text,
-text_interactive, text_danger. When a legacy value is passed, `tone:` is ignored.
 
 ## Sizes
 

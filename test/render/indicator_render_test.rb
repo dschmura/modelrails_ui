@@ -46,11 +46,14 @@ class IndicatorRenderTest < ViewComponent::TestCase
     assert_selector "span.bg-danger.text-text-on-interactive", visible: :all
   end
 
-  # `destructive` is a non-breaking alias for the canonical `danger`.
-  def test_destructive_alias_renders_as_danger
-    render_inline(UI::IndicatorComponent.new(variant: :destructive)) { "x" }
+  def test_destructive_raises_and_names_danger
+    error = assert_raises(ArgumentError) { UI::IndicatorComponent.new(variant: :destructive) }
 
-    assert_selector "span.bg-danger.text-text-on-interactive", visible: :all
+    assert_equal "indicator: use variant: :danger instead of variant: :destructive", error.message
+  end
+
+  def test_destructive_raises_in_production_too
+    as_production { assert_raises(ArgumentError) { UI::IndicatorComponent.new(variant: "destructive") } }
   end
 
   # No raw Tailwind palette — only AAA semantic tokens.

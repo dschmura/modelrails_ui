@@ -69,10 +69,18 @@ class TimelineRenderTest < ViewComponent::TestCase
     assert_selector "li span.bg-warning[aria-hidden='true']"
   end
 
-  def test_destructive_is_an_alias_for_danger
-    render_inline(UI::TimelineComponent.new) { |t| t.with_item(title: "Removed", variant: :destructive) }
+  def test_destructive_raises_and_names_danger
+    error = assert_raises(ArgumentError) do
+      render_inline(UI::TimelineComponent.new) { |t| t.with_item(title: "Removed", variant: :destructive) }
+    end
 
-    assert_selector "li span.bg-danger[aria-hidden='true']"
+    assert_equal "timeline: use variant: :danger instead of variant: :destructive", error.message
+  end
+
+  def test_destructive_raises_in_production_too
+    as_production do
+      assert_raises(ArgumentError) { UI::TimelineComponent::ItemComponent.new(title: "Removed", variant: "destructive") }
+    end
   end
 
   def test_unknown_variant_raises_outside_production

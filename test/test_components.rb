@@ -176,10 +176,8 @@ class TestButtonComponent < Minitest::Test
     assert_equal :primary, c.instance_variable_get(:@tone)
   end
 
-  # A legacy flat `variant:` (here the string "danger") coerces through SHIM to the
-  # two-axis form: [:solid, :danger]. Back-compat for every existing call site.
-  def test_legacy_variant_coerced_to_axes
-    c = UI::ButtonComponent.new(variant: "danger")
+  def test_axes_given_as_strings
+    c = UI::ButtonComponent.new(variant: "solid", tone: "danger")
 
     assert_equal :solid, c.instance_variable_get(:@variant)
     assert_equal :danger, c.instance_variable_get(:@tone)
@@ -222,13 +220,13 @@ class TestButtonComponent < Minitest::Test
   end
 
   def test_component_classes_danger_variant
-    c = UI::ButtonComponent.new(variant: :danger)
+    c = UI::ButtonComponent.new(variant: :solid, tone: :danger)
 
     assert_includes c.send(:component_classes), "btn-danger"
   end
 
   def test_component_classes_text_variant
-    c = UI::ButtonComponent.new(variant: :text_interactive)
+    c = UI::ButtonComponent.new(variant: :text, tone: :primary)
 
     assert_includes c.send(:component_classes), "btn-text-interactive"
   end
@@ -315,14 +313,6 @@ class TestAlertComponent < Minitest::Test
 
     assert_equal "Something happened.", c.instance_variable_get(:@description)
   end
-
-  # `destructive` is a non-breaking alias for the canonical `danger` tone, resolved via
-  # the deprecated `variant:` path in coerce_tone, so the stored tone is `:danger`.
-  def test_destructive_aliases_danger
-    c = UI::AlertComponent.new(variant: :destructive)
-
-    assert_equal :danger, c.instance_variable_get(:@tone)
-  end
 end
 
 class TestAccordionComponent < Minitest::Test
@@ -387,15 +377,6 @@ class TestBadgeComponent < Minitest::Test
       %i[ghost neutral], %i[link primary]].each do |cell|
       assert UI::BadgeComponent::COMBOS.key?(cell), "Missing cell #{cell.inspect}"
     end
-  end
-
-  # `destructive` is a non-breaking alias for the canonical `danger`, which on badge
-  # is the SOFT tinted chip — so it resolves to the [:soft, :danger] cell (NOT solid).
-  def test_destructive_aliases_soft_danger
-    c = UI::BadgeComponent.new("Error", variant: :destructive)
-
-    assert_equal :soft, c.instance_variable_get(:@variant)
-    assert_equal :danger, c.instance_variable_get(:@tone)
   end
 end
 
@@ -991,13 +972,6 @@ class TestIndicatorComponent < Minitest::Test
     end
   end
 
-  # `destructive` is a non-breaking alias for the canonical `danger`.
-  def test_destructive_aliases_danger
-    c = UI::IndicatorComponent.new(variant: :destructive)
-
-    assert_equal :danger, c.instance_variable_get(:@variant)
-  end
-
   def test_all_positions_defined
     %i[top_right top_left bottom_right bottom_left].each do |p|
       assert UI::IndicatorComponent::POSITIONS.key?(p), "Missing position #{p}"
@@ -1066,7 +1040,7 @@ class TestBannerComponent < Minitest::Test
   end
 
   def test_all_variants_defined
-    %i[default info warning destructive success].each do |v|
+    %i[default info warning danger success].each do |v|
       assert UI::BannerComponent::VARIANTS.key?(v), "Missing variant #{v}"
     end
   end

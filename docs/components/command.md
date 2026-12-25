@@ -23,7 +23,7 @@ Creates `app/components/ui/command_component.rb`.
 
 ```erb
 <%= ui :command do |cmd| %>
-  <% cmd.with_trigger { ui :button, "⌘K", variant: :outline } %>
+  <% cmd.with_trigger { ui :button, "⌘K", variant: :outline, tone: :neutral } %>
 
   <%# Group heading + items %>
   <div class="<%= UI::CommandComponent::GROUP_WRAPPER %>" data-command-group>

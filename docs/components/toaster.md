@@ -36,7 +36,7 @@ Pass toasts via the slot when you want to render them from Rails (e.g. after a f
 
 ```erb
 <%= ui :toaster do |t| %>
-  <% t.with_toast(message: "Profile saved", variant: :success) %>
+  <% t.with_toast(message: "Profile saved", severity: :success) %>
 <% end %>
 ```
 
@@ -48,19 +48,19 @@ Dispatch the `toaster:add` window event from any Stimulus controller or JavaScri
 
 ```javascript
 window.dispatchEvent(new CustomEvent("toaster:add", {
-  detail: { message: "Done!", variant: "success", duration: 3000 }
+  detail: { message: "Done!", severity: "success", duration: 3000 }
 }))
 ```
 
-## Toast variants
+## Toast severities
 
-| Variant | Icon colour |
-|---------|-------------|
+| Severity | Icon colour |
+|----------|-------------|
 | `:default` | None |
+| `:info` | Blue |
 | `:success` | Green |
 | `:warning` | Amber |
-| `:destructive` | Red |
-| `:info` | Blue |
+| `:danger` | Red |
 
 ## Position
 
@@ -92,7 +92,7 @@ window.dispatchEvent(new CustomEvent("toaster:add", {
 |--------|------|---------|-------------|
 | `message` | String | required | Toast body text |
 | `title` | String | `nil` | Optional bold heading above the message |
-| `variant` | Symbol | `:default` | Colour scheme — see Variants table |
+| `severity` | Symbol | `:default` | Colour, icon and urgency — see Toast severities |
 | `duration` | Integer | `4000` | Auto-dismiss delay in milliseconds; `0` = no auto-dismiss. It stops while the mouse or focus is on the toast, and goes on from there afterwards |
 
 ## When to use
@@ -134,5 +134,10 @@ The app's `shared/_toasts` flash pipeline names its severities after Rails flash
 keys — there, `:alert` means *warning* and `:error`/`:alert` map to danger. This
 gem component instead names severities after the canonical SIGNAL axis, so
 `:warning` is warning and `:danger` is danger. To smooth that mismatch, the flash
-names `:alert` (→ `:warning`) and `:error` (→ `:danger`) are accepted as aliases.
-The legacy gem name `:destructive` is also accepted as an alias for `:danger`.
+names `:alert` (→ `:warning`) and `:error` (→ `:danger`) are accepted too.
+
+### Old names
+Before 0.28 a toast also took `variant:` for `severity:`, and `:destructive` for
+`:danger`. Both now raise `ArgumentError` in every environment, and the message says
+what to write instead. A `toaster:add` event with an old name shows no toast and logs
+the same message in the browser's console.

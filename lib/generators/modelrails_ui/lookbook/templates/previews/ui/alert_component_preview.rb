@@ -4,8 +4,8 @@ module UI
   # # Alert
   #
   # An inline contextual message banner (NOT the flash/toast pipeline). Announced
-  # politely (`role="status"`) when neutral, assertively (`role="alert"`) when
-  # destructive.
+  # politely (`role="status"`), or assertively (`role="alert"`) when its tone is
+  # `danger`.
   #
   # ## Use when
   # - An inline, in-page message tied to surrounding content (form error summary,
@@ -18,11 +18,10 @@ module UI
   # - **Guarantees:** an urgency-matched live region, AAA-contrast text, and a
   #   tone-matched severity icon (`aria-hidden` — a non-color severity cue;
   #   `icon: false` suppresses it).
-  # - **You supply:** a title and/or description, and a valid `variant`.
+  # - **You supply:** a title and/or description, and a valid `tone`.
   #
-  # ## Variants
-  # `default` · `info` · `success` · `warning` · `danger`
-  # (`destructive` is a non-breaking alias for `danger`.)
+  # ## Tones
+  # `neutral` · `info` · `success` · `warning` · `danger`
   # @logical_path Feedback & Status
   class AlertComponentPreview < ViewComponent::Preview
     include UIHelper
@@ -53,12 +52,11 @@ module UI
     def warning
     end
 
-    # Error / destructive message — announced assertively (role=alert).
-    # `variant: :destructive` is a non-breaking alias for `:danger`.
-    def destructive
+    # Error message — announced assertively (role=alert).
+    def danger
     end
 
-    # Rich content via slots — a destructive summary wrapping a list of errors.
+    # Rich content via slots — a danger summary wrapping a list of errors.
     def with_slots
     end
 

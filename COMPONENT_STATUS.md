@@ -55,7 +55,7 @@ ledger is human judgment (Tier + Notes) only.
 | picture | proven | Display-1b (required base-img `alt`; `<source>` art-direction/format fallbacks; loading clamp — mirrors `image`). 0a + app 0b/AAA CI green (#257) |
 | device_mockup | proven | Display-1b (raw palette `bg-white`/`bg-red-400`… → semantic tokens; decorative notch/browser-chrome aria-hidden; fail-loud phone/browser/tablet variant). 0a + app 0b/AAA CI green (#257) |
 | map_area | proven | Display-1b (fail-loud alt-per-`<area href>` — was silent `alt=""`; img alt + usemap↔map-name match; legacy mechanism, documented). 0a + app 0b/AAA CI green (#257) |
-| timeline | proven | Display-1b (raw `bg-green-500`/`amber-500` → semantic signal dots; `<ol>`/`<li>` order + decorative aria-hidden dots; `<time datetime>`; fail-loud + destructive alias). 0a + app 0b/AAA CI green (#257) |
+| timeline | proven | Display-1b (raw `bg-green-500`/`amber-500` → semantic signal dots; `<ol>`/`<li>` order + decorative aria-hidden dots; `<time datetime>`; fail-loud). 0a + app 0b/AAA CI green (#257) |
 | scroll_area | proven | Display-1b (WCAG 2.1.1: focusable region `tabindex=0`+`role=region`+mandatory name+`focus-ring`; `focusable:false` opt-out; fail-loud orientation + missing-name). 0a + app 0b/AAA CI green (#257) |
 | dialog | proven | Wave 4 overlays exemplar (native <dialog>; 0a + JS-behavior 0b: open/escape/aria-modal + AAA on live modal). Was adopted unverified; now app-adopted + 0b green (#241) |
 | drawer | proven | native bottom `<dialog>` slide-up (Wave 4); shared `modal` controller (translateY); decorative drag-handle + 44px close; 0a |

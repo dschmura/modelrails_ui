@@ -14,9 +14,9 @@ Creates `app/components/ui/button_group_component.rb`.
 
 ```erb
 <%= ui :button_group do %>
-  <%= ui :button, "Previous", variant: :outline %>
-  <%= ui :button, "Current",  variant: :outline %>
-  <%= ui :button, "Next",     variant: :outline %>
+  <%= ui :button, "Previous", variant: :outline, tone: :neutral %>
+  <%= ui :button, "Current",  variant: :outline, tone: :neutral %>
+  <%= ui :button, "Next",     variant: :outline, tone: :neutral %>
 <% end %>
 ```
 
@@ -26,9 +26,9 @@ Each child button can use a different variant:
 
 ```erb
 <%= ui :button_group do %>
-  <%= ui :button, "Copy",   variant: :secondary %>
-  <%= ui :button, "Paste",  variant: :secondary %>
-  <%= ui :button, "Delete", variant: :destructive %>
+  <%= ui :button, "Copy",   variant: :outline, tone: :neutral %>
+  <%= ui :button, "Paste",  variant: :outline, tone: :neutral %>
+  <%= ui :button, "Delete", variant: :solid, tone: :danger %>
 <% end %>
 ```
 

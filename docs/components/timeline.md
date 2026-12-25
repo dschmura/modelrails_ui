@@ -34,7 +34,7 @@ Creates `app/components/ui/timeline_component.rb`.
 | `:danger` | Red |
 | `:muted` | Muted foreground |
 
-`:destructive` is a deprecated, non-breaking alias for `:danger`.
+`:danger` was also called `:destructive` before 0.28. That name now raises `ArgumentError` in every environment.
 
 ## Rich item content
 

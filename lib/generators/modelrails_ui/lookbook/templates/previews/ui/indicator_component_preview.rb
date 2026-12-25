@@ -44,7 +44,7 @@ module UI
     # @!group Reference
 
     # Edit the variant, count, and corner live. A blank count renders the bare
-    # presence dot. (`destructive` is a non-breaking alias for `danger`.)
+    # presence dot.
     # @param variant select [default, info, success, warning, danger]
     # @param count number
     # @param position select [top_right, top_left, bottom_right, bottom_left]
@@ -54,7 +54,7 @@ module UI
 
     # ## Don't — color-only signal
     #
-    # This destructive dot is the only thing conveying "error" — there's no text or
+    # This danger dot is the only thing conveying "error" — there's no text or
     # accessible name on the anchored element, so screen-reader users get nothing.
     # Give the anchor an accessible name/text.
     # @label Don't · color only

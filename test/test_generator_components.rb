@@ -528,7 +528,7 @@ class TestGeneratorComponents < Minitest::Test
     assert_includes source, "renders_many :items"
     assert_includes source, "VARIANTS"
     assert_includes source, ":success"
-    assert_includes source, ":destructive"
+    assert_includes source, ":danger"
     assert_includes source, ":warning"
   end
 
@@ -540,12 +540,12 @@ class TestGeneratorComponents < Minitest::Test
     assert_includes source, "description:"
   end
 
-  def test_toaster_has_toasts_slot_and_variants
+  def test_toaster_has_toasts_slot_and_severities
     source = File.read(File.join(TEMPLATE_ROOT, "toaster", "toaster_component.rb.tt"))
 
     assert_includes source, "renders_many :toasts"
     assert_includes source, ":success"
-    assert_includes source, ":destructive"
+    assert_includes source, ":danger"
     assert_includes source, ":warning"
     assert_includes source, ":info"
   end
