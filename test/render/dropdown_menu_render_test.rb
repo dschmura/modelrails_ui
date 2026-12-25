@@ -176,6 +176,17 @@ class DropdownMenuRenderTest < ViewComponent::TestCase
       "[position-try-fallbacks:flip-inline,flip-block,flip-block_flip-inline]"
   end
 
+  # Beside its item, the menu around it would clip it.
+  def test_without_anchor_positioning_a_submenu_opens_under_its_item
+    render_inline(UI::DropdownMenuComponent.new) do |c|
+      c.with_trigger { "Actions" }
+      c.with_item(submenu: "Share") { |sub| sub.with_item { "Email" } }
+    end
+    classes = page.find("[data-submenu-target=panel]", visible: :all)[:class].split
+
+    assert_equal %w[max-h-none min-w-0 static], classes.filter_map { |name| name[/\Anot-supports-\[position-area:bottom\]:(.+)/, 1] }.sort
+  end
+
   def test_component_data_and_style_do_not_clobber_wiring
     render_inline(UI::DropdownMenuComponent.new(id: "m9", data: {turbo_frame: "x"}, style: "color: red")) do |c|
       c.with_trigger { "Actions" }

@@ -75,7 +75,7 @@ module UI
     SEPARATOR = "-mx-1 my-1 h-px bg-border"
 
     # Opens to the side of its parent item, flipping to the other side near the edge.
-    SUBMENU_PLACEMENT = "supports-[position-area:bottom]:fixed supports-[position-area:bottom]:[position-area:right_span-bottom] supports-[position-area:bottom]:[position-try-fallbacks:flip-inline,flip-block,flip-block_flip-inline] not-supports-[position-area:bottom]:absolute not-supports-[position-area:bottom]:left-full not-supports-[position-area:bottom]:top-0"
+    SUBMENU_PLACEMENT = "supports-[position-area:bottom]:fixed supports-[position-area:bottom]:[position-area:right_span-bottom] supports-[position-area:bottom]:[position-try-fallbacks:flip-inline,flip-block,flip-block_flip-inline] not-supports-[position-area:bottom]:static not-supports-[position-area:bottom]:max-h-none not-supports-[position-area:bottom]:min-w-0"
 
     # Signal tones are TEXT colours, never a fill — a menu item keeps the surface
     # highlight it shares with every other item and only its label changes colour.

@@ -96,6 +96,9 @@ A menu with more items than fit stays in the window and scrolls. So does a subme
 room for it beside the menu. The arrow keys, `Home`, `End` and typing a letter bring the item
 into view.
 
+A submenu opens beside its item. In a browser without anchor positioning it opens under it,
+inside the menu.
+
 ## Keyboard
 
 | Key | Action |
