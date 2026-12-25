@@ -51,6 +51,12 @@ class ContextMenuRenderTest < ViewComponent::TestCase
       text: "Edit", visible: :all
   end
 
+  def test_every_item_is_at_least_44px_high
+    render_menu
+
+    assert_selector "[role=menuitem].min-h-input", count: 3, visible: :all
+  end
+
   def test_disabled_item_is_aria_disabled
     render_menu
 
