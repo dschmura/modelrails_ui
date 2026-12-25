@@ -5,7 +5,7 @@ require_relative "../generators/modelrails_ui/components"
 
 module ModelrailsUi
   module ComponentHelper
-    #   <%= ui :button, variant: :outline do %>Click<% end %>
+    #   <%= ui :button, variant: :outline, tone: :neutral do %>Click<% end %>
     def ui(name, *, **, &)
       klass = "UI::#{name.to_s.camelize}Component".safe_constantize
 

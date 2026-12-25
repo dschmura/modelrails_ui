@@ -62,7 +62,7 @@ Commit the generated files. To update later: raise the tag, run `add` again, rev
 ## Usage
 
 ```erb
-<%= render UI::ButtonComponent.new("Save", variant: :primary) %>
+<%= render UI::ButtonComponent.new("Save", variant: :solid, tone: :primary) %>
 <%= render UI::DialogComponent.new(title: "Confirm") do |d| %>
   <% d.with_trigger { render UI::ButtonComponent.new("Open") } %>
   <p>Body</p>

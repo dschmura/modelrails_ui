@@ -28,7 +28,7 @@ Creates `app/components/ui/dialog_component.rb`.
   <% end %>
 
   <% dialog.with_footer do %>
-    <%= ui :button, "Cancel",       variant: :outline,
+    <%= ui :button, "Cancel",       variant: :outline, tone: :neutral,
                     data: { action: "click->modal#close" } %>
     <%= ui :button, "Save changes", type: "submit" %>
   <% end %>
@@ -47,7 +47,7 @@ element with `data-controller="modal"`. The button calls `modal#open`:
   <%= ui :dialog, id: "confirm-archive", title: "Confirmation", wrapper: false do |dialog| %>
     <p>Are you sure you want to proceed?</p>
     <% dialog.with_footer do %>
-      <%= ui :button, "Confirm", variant: :destructive %>
+      <%= ui :button, "Confirm", variant: :solid, tone: :danger %>
     <% end %>
   <% end %>
 </div>

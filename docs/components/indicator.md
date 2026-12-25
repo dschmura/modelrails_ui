@@ -20,7 +20,7 @@ Creates `app/components/ui/indicator_component.rb`.
 
 <%# Notification count on a button %>
 <%= ui :indicator, count: 3 do %>
-  <%= ui :button, "Inbox", variant: :outline %>
+  <%= ui :button, "Inbox", variant: :outline, tone: :neutral %>
 <% end %>
 ```
 
