@@ -77,7 +77,8 @@ module ModelrailsUi
         "timepicker" => [TOP_LAYER],
         "navigation_menu" => [TOP_LAYER],
         "mega_menu" => [TOP_LAYER],
-        "command" => [COMMAND_SCORE, KEYBOARD_NAV]
+        "command" => [COMMAND_SCORE, KEYBOARD_NAV],
+        "tree" => [KEYBOARD_NAV]
       }.freeze
 
       # Shared Ruby modules — SHARED_JS, one asset kind over. A plain .rb.tt
