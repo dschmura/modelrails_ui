@@ -1,0 +1,44 @@
+# frozen_string_literal: true
+
+module UI
+  # A part of a page that loads after the rest, in a Turbo Frame.
+  # Usage, options and the accessibility contract: docs/components/deferred.md in the
+  # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
+  class DeferredComponent < ApplicationComponent
+    LOADING = %i[lazy eager].freeze
+
+    # Without JavaScript the frame never loads, so its placeholder goes and a link takes over.
+    FRAME = "block rounded-md focus-ring [@media(scripting:none)]:hidden"
+
+    def initialize(id:, src:, loading: :lazy, **html_attrs)
+      { id: id, src: src }.each do |name, value|
+        raise ArgumentError, "UI::DeferredComponent #{name}: can't be blank" if value.blank?
+      end
+
+      @loading = loading.respond_to?(:to_sym) ? loading.to_sym : loading
+      unless LOADING.include?(@loading)
+        raise ArgumentError, "UI::DeferredComponent loading: must be one of #{LOADING.map(&:inspect).join(", ")}"
+      end
+
+      @id = id
+      @src = src
+      @html_attrs = html_attrs.symbolize_keys
+    end
+
+    def call
+      content_tag(:div, safe_join([ frame, link ]), **@html_attrs)
+    end
+
+    private
+
+    def frame
+      content_tag(:"turbo-frame", content.presence || render(UI::SkeletonComponent.new(class: "h-24 w-full")),
+        id: @id, src: @src, loading: @loading, class: FRAME)
+    end
+
+    def link
+      text = I18n.t("modelrails_ui.deferred.open", default: "Open this section")
+      tag.noscript(render(UI::ButtonComponent.new(text, href: @src, variant: :outline, tone: :neutral)))
+    end
+  end
+end
