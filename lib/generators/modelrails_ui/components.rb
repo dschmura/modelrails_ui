@@ -71,6 +71,7 @@ module ModelrailsUi
         "menubar" => [TOP_LAYER, KEYBOARD_NAV],
         "popover" => [TOP_LAYER],
         "combobox" => [TOP_LAYER, KEYBOARD_NAV],
+        "autocomplete" => [TOP_LAYER, KEYBOARD_NAV],
         "date_picker" => [TOP_LAYER],
         "timepicker" => [TOP_LAYER],
         "navigation_menu" => [TOP_LAYER],
