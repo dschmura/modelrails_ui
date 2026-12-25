@@ -53,7 +53,7 @@ module UI
         role: "tree",
         "aria-label": @label,
         class: cn("text-sm text-text-body", @extra_class),
-        data: add_caller_data(controller: "tree", action: "keydown->tree#move focusin->tree#remember")
+        data: add_caller_data(controller: "tree", action: "keydown->tree#move focusin->tree#remember click->tree#press")
       }, @html_attrs))
     end
 
@@ -94,7 +94,7 @@ module UI
 
       def row
         own = {
-          id: @id, role: "treeitem", class: cn(ROW, (PRESSABLE if @href), @extra_class),
+          id: @id, role: "treeitem", class: cn(ROW, (PRESSABLE if @href || items?), @extra_class),
           "aria-level": @level, "aria-posinset": @position, "aria-setsize": @size,
           data: add_caller_data(tree_target: "item")
         }
@@ -108,7 +108,7 @@ module UI
 
       # An item with nothing inside leaves the same space, so the labels line up.
       def marker
-        tag.span(items? ? chevron : nil, "aria-hidden": "true",
+        tag.span(items? ? chevron : nil, "aria-hidden": "true", data: { tree_target: ("toggle" if items?) },
           class: "inline-flex size-11 shrink-0 items-center justify-center -mx-2")
       end
 

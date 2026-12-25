@@ -41,7 +41,7 @@ class TreeRenderTest < ViewComponent::TestCase
     assert_equal %w[Install Deploy Backups], page.all("li:first-child > ul[role='group'] [role='treeitem']").map(&:text).uniq
   end
 
-  # Nothing can close or open it yet, so everything has to be there to read.
+  # Without JavaScript nothing could open a closed item, so everything has to be there to read.
   def test_the_server_shows_every_item_and_says_the_parents_are_open
     render_tree
 
@@ -123,7 +123,7 @@ class TreeRenderTest < ViewComponent::TestCase
     tree = page.find("[role='tree']")
 
     assert_equal %w[tree shop], tree["data-controller"].split
-    assert_equal %w[keydown->tree#move focusin->tree#remember shop#save], tree["data-action"].split
+    assert_equal %w[keydown->tree#move focusin->tree#remember click->tree#press shop#save], tree["data-action"].split
     assert_selector "[role='treeitem'][data-tree-target='item'][data-controller='shop']"
   end
 end

@@ -29,6 +29,24 @@ Pass `"aria-current": "page"` to the item for the page the person is on.
 
 A tree with no items renders nothing. Show an `empty_state` in its place.
 
+### Opening and closing
+
+Clicking an item that holds others opens or closes it. If that item is also a link,
+only its arrow does that, and its text follows the link.
+
+Avoid giving `href:` to an item that holds others. A screen reader on a touch screen
+can't reach the arrow, so the person using it can't open the item or learn what is
+inside. Make it a plain item, and put its own page first inside:
+
+```erb
+<% tree.with_item(label: "Lamps") do |lamps| %>
+  <% lamps.with_item(label: "All lamps", href: "/lamps") %>
+  <% lamps.with_item(label: "Desk lamps", href: "/lamps/desk") %>
+<% end %>
+```
+
+Without JavaScript, everything is open and the links work.
+
 ### Ids
 
 Each item gets an id made from the tree's label and the labels above it, so it is the
@@ -43,10 +61,11 @@ page, then to the first row.
 | Key | What it does |
 |---|---|
 | Down / Up | Goes to the next or previous row |
-| Right | Goes to the first item inside |
-| Left | Goes to the item around this one |
+| Right | Opens a closed item. On an open one, goes to the first item inside |
+| Left | Closes an open item. On any other, goes to the item around it |
 | Home / End | Goes to the first or last row |
-| Enter / Space | Follows a link |
+| Enter / Space | Follows a link. On any other item, opens or closes it |
+| * | Opens every item at this level |
 
 Right and Left swap over in a right-to-left page.
 
@@ -83,6 +102,8 @@ A blank `label:` raises `ArgumentError`.
 
 - **Guarantees:** `role="tree"` with your label as its name. Each item says its level,
   its position and how many items sit beside it. Rows are at least 44px high.
-  One Tab stop, and the keys above.
+  One Tab stop, and the keys above. Closing an item never loses focus: it moves from
+  a row inside to the item itself.
 - **You supply:** a label for the tree, item labels that differ from their neighbors,
-  and `"aria-current": "page"` on the current page.
+  and `"aria-current": "page"` on the current page. Leave `href:` off items that hold
+  others.
