@@ -5,7 +5,7 @@ load_component "button", "button_component.rb.tt"
 
 class ButtonRenderTest < ViewComponent::TestCase
   def test_primary_renders_correct_tag_and_text
-    render_inline(UI::ButtonComponent.new("Save changes", variant: :primary))
+    render_inline(UI::ButtonComponent.new("Save changes", variant: :solid, tone: :primary))
 
     assert_selector "button[type='button']", text: "Save changes"
   end
@@ -14,26 +14,15 @@ class ButtonRenderTest < ViewComponent::TestCase
   # looks like. Asserting the utilities behind it here is what allowed COMBOS and the CSS
   # to drift apart (#101), so these assert the class the component chose.
   def test_primary_renders_the_canonical_button_class
-    render_inline(UI::ButtonComponent.new("Save changes", variant: :primary))
+    render_inline(UI::ButtonComponent.new("Save changes", variant: :solid, tone: :primary))
 
     assert_selector "button.btn-primary"
   end
 
   def test_href_renders_anchor
-    render_inline(UI::ButtonComponent.new("Home", href: "/", variant: :primary))
+    render_inline(UI::ButtonComponent.new("Home", href: "/", variant: :solid, tone: :primary))
 
     assert_selector "a[href='/']", text: "Home"
-  end
-
-  # `destructive` is a non-breaking alias for the canonical `danger` — identical render.
-  def test_destructive_alias_renders_like_danger
-    render_inline(UI::ButtonComponent.new("Delete", variant: :danger))
-    danger_class = page.find("button")[:class]
-
-    render_inline(UI::ButtonComponent.new("Delete", variant: :destructive))
-    destructive_class = page.find("button")[:class]
-
-    assert_equal danger_class, destructive_class
   end
 
   def test_unknown_variant_raises
@@ -42,39 +31,57 @@ class ButtonRenderTest < ViewComponent::TestCase
     end
   end
 
-  # --- B2 two-axis (variant × tone) + A8 :icon size ---------------------------
+  # --- Variant and tone, and the :icon size ---
 
-  # Back-compat: every legacy flat `variant:` value still renders its marker class
-  # (the shim translates the old enum to a (variant, tone) cell — byte-identical output).
   {
-    primary: "btn-primary",
-    secondary: "btn-secondary",
-    danger: "btn-danger",
-    destructive: "btn-danger",
-    text: "btn-text-interactive",
-    text_interactive: "btn-text-interactive",
-    text_danger: "btn-text-danger"
-  }.each do |legacy, marker|
-    define_method("test_legacy_variant_#{legacy}_still_renders") do
-      render_inline(UI::ButtonComponent.new("Go", variant: legacy))
+    primary: "variant: :solid, tone: :primary",
+    secondary: "variant: :outline, tone: :neutral",
+    danger: "variant: :solid, tone: :danger",
+    destructive: "variant: :solid, tone: :danger",
+    text_interactive: "variant: :text, tone: :primary",
+    text_danger: "variant: :text, tone: :danger"
+  }.each do |old, replacement|
+    define_method("test_the_old_name_#{old}_raises_and_names_its_replacement") do
+      error = assert_raises(ArgumentError) { UI::ButtonComponent.new("Go", variant: old) }
 
-      assert_selector "button.#{marker.tr(" ", ".")}"
+      assert_equal "button: use #{replacement} instead of variant: :#{old}", error.message
     end
   end
 
-  def test_two_axis_solid_primary_matches_legacy_primary
+  def test_an_old_name_raises_in_production_too
+    as_production do
+      assert_raises(ArgumentError) { UI::ButtonComponent.new("Go", variant: "danger") }
+    end
+  end
+
+  def test_text_alone_is_still_a_link_styled_button
+    render_inline(UI::ButtonComponent.new("Go", variant: :text))
+
+    assert_selector "button.btn-text-interactive"
+  end
+
+  # It used to show as `:primary`. Falling back to a filled button would be a silent change.
+  def test_text_with_a_tone_it_never_had_raises_in_production_too
+    as_production do
+      error = assert_raises(ArgumentError) { UI::ButtonComponent.new("Go", variant: :text, tone: :neutral) }
+
+      assert_equal "button: use variant: :text, tone: :primary instead of variant: :text, tone: :neutral", error.message
+    end
+  end
+
+  def test_solid_primary
     render_inline(UI::ButtonComponent.new("Go", variant: :solid, tone: :primary))
 
     assert_selector "button.btn-primary"
   end
 
-  def test_two_axis_text_danger
+  def test_text_danger
     render_inline(UI::ButtonComponent.new("Go", variant: :text, tone: :danger))
 
     assert_selector "button.btn-text-danger"
   end
 
-  def test_two_axis_outline_neutral_matches_legacy_secondary
+  def test_outline_neutral
     render_inline(UI::ButtonComponent.new("Go", variant: :outline, tone: :neutral))
 
     assert_selector "button.btn-secondary"
@@ -101,7 +108,7 @@ class ButtonRenderTest < ViewComponent::TestCase
   # must OVERRIDE a conflicting base utility. The filled base is `rounded-md`;
   # passing `class: "rounded-full"` must win, and `rounded-md` must be dropped.
   def test_class_passthrough_overrides_conflicting_base_utility
-    render_inline(UI::ButtonComponent.new("X", variant: :primary, class: "rounded-full"))
+    render_inline(UI::ButtonComponent.new("X", variant: :solid, tone: :primary, class: "rounded-full"))
 
     assert_selector "button.rounded-full"
     refute_selector "button.rounded-md"

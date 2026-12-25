@@ -176,10 +176,8 @@ class TestButtonComponent < Minitest::Test
     assert_equal :primary, c.instance_variable_get(:@tone)
   end
 
-  # A legacy flat `variant:` (here the string "danger") coerces through SHIM to the
-  # two-axis form: [:solid, :danger]. Back-compat for every existing call site.
-  def test_legacy_variant_coerced_to_axes
-    c = UI::ButtonComponent.new(variant: "danger")
+  def test_axes_given_as_strings
+    c = UI::ButtonComponent.new(variant: "solid", tone: "danger")
 
     assert_equal :solid, c.instance_variable_get(:@variant)
     assert_equal :danger, c.instance_variable_get(:@tone)
@@ -222,13 +220,13 @@ class TestButtonComponent < Minitest::Test
   end
 
   def test_component_classes_danger_variant
-    c = UI::ButtonComponent.new(variant: :danger)
+    c = UI::ButtonComponent.new(variant: :solid, tone: :danger)
 
     assert_includes c.send(:component_classes), "btn-danger"
   end
 
   def test_component_classes_text_variant
-    c = UI::ButtonComponent.new(variant: :text_interactive)
+    c = UI::ButtonComponent.new(variant: :text, tone: :primary)
 
     assert_includes c.send(:component_classes), "btn-text-interactive"
   end
