@@ -64,7 +64,7 @@ Icon-only triggers MUST pass `aria_label:` (the menu button's accessible name):
 | `id` | String | auto `dropdown-<hex>` | Menu element ID; wired to `aria-controls` on the trigger |
 | `aria_label` | String | — | Trigger's accessible name. **Required for icon-only triggers** |
 | `trigger_class` | String | `"btn-secondary"` | CSS classes **added to** the trigger's accessibility floor (focus ring + 44px target size), which cannot be replaced |
-| `**html_attrs` | Hash | — | Forwarded to the outer `<div>` |
+| `**html_attrs` | Hash | — | Forwarded to the outer `<div>`. A `data:` adds to the wiring and can't replace it: your `controller` and `action` run after the menu's own |
 
 > **`class:` targets the wrapper, not the trigger.** Passing `class:` styles the outer
 > `<div>`; to restyle the button itself use `trigger_class:`. This is the most common
