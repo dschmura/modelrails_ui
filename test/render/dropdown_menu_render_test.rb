@@ -53,6 +53,17 @@ class DropdownMenuRenderTest < ViewComponent::TestCase
       text: "Edit", visible: :all
   end
 
+  def test_every_item_is_at_least_44px_high
+    render_inline(UI::DropdownMenuComponent.new) do |c|
+      c.with_trigger { "Actions" }
+      c.with_item { "Edit" }
+      c.with_item(href: "/x") { "Open" }
+      c.with_item(submenu: "Share") { |sub| sub.with_item { "Email" } }
+    end
+
+    assert_selector "[role=menuitem].min-h-input", count: 4, visible: :all
+  end
+
   def test_disabled_item_is_aria_disabled
     render_menu
 
@@ -151,6 +162,40 @@ class DropdownMenuRenderTest < ViewComponent::TestCase
 
     assert_selector "[data-testid='share'][data-menu-target='item'][data-submenu-target='trigger']" \
                     "[data-action~='click->submenu#toggle'][data-action$=' click->share#track']", visible: :all
+  end
+
+  # The panel gets the room beside its button. At least half the window, so it flips to the side with more.
+  def test_a_long_menu_and_submenu_stay_in_the_window_and_scroll
+    render_inline(UI::DropdownMenuComponent.new) do |c|
+      c.with_trigger { "Actions" }
+      c.with_item(submenu: "Share") { |sub| sub.with_item { "Email" } }
+    end
+    fitted = %w[max-h-[calc(50dvh-1.75rem)] supports-[position-area:bottom]:max-h-[max(100%-0.25rem,50dvh-anchor-size(height)/2-0.25rem)] overflow-y-auto overscroll-contain]
+    panels = page.all("[role=menu]", visible: :all).map { |panel| panel[:class].split }
+
+    assert_equal 2, panels.size
+    panels.each { |classes| assert_empty fitted - classes }
+  end
+
+  def test_a_submenu_opens_upwards_when_there_is_more_room
+    render_inline(UI::DropdownMenuComponent.new) do |c|
+      c.with_trigger { "Actions" }
+      c.with_item(submenu: "Share") { |sub| sub.with_item { "Email" } }
+    end
+
+    assert_includes page.find("[data-submenu-target=panel]", visible: :all)[:class],
+      "[position-try-fallbacks:flip-inline,flip-block,flip-block_flip-inline]"
+  end
+
+  # Beside its item, the menu around it would clip it.
+  def test_without_anchor_positioning_a_submenu_opens_under_its_item
+    render_inline(UI::DropdownMenuComponent.new) do |c|
+      c.with_trigger { "Actions" }
+      c.with_item(submenu: "Share") { |sub| sub.with_item { "Email" } }
+    end
+    classes = page.find("[data-submenu-target=panel]", visible: :all)[:class].split
+
+    assert_equal %w[max-h-none min-w-0 static], classes.filter_map { |name| name[/\Anot-supports-\[position-area:bottom\]:(.+)/, 1] }.sort
   end
 
   def test_component_data_and_style_do_not_clobber_wiring

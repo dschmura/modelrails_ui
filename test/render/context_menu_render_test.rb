@@ -51,6 +51,12 @@ class ContextMenuRenderTest < ViewComponent::TestCase
       text: "Edit", visible: :all
   end
 
+  def test_every_item_is_at_least_44px_high
+    render_menu
+
+    assert_selector "[role=menuitem].min-h-input", count: 3, visible: :all
+  end
+
   def test_disabled_item_is_aria_disabled
     render_menu
 
@@ -89,6 +95,13 @@ class ContextMenuRenderTest < ViewComponent::TestCase
     assert_selector "button[role='menuitem'][data-menu-target='item']" \
                     "[data-action~='click->menu#activate'][data-turbo-frame='modal']",
       text: "Edit", visible: :all
+  end
+
+  def test_a_long_menu_stays_in_the_window_and_scrolls
+    render_menu
+    classes = page.find("[role=menu]", visible: :all)[:class].split
+
+    assert_empty %w[max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain] - classes
   end
 
   def test_requires_a_trigger_slot

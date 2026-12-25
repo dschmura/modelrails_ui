@@ -120,11 +120,12 @@ Give it a fixed `id:`, or a Turbo refresh replaces it and drops the typed text. 
   input — ↑/↓/Home/End move the active option, Enter selects it, Escape closes
   the list and leaves a dialog, popover or flyout around it open for the next Escape).
   Holding Enter selects once and doesn't send the form.
+  In a short window the list gets lower, so that its last option can still be reached.
   Options are `tabindex="-1"`, so Tab leaves the widget rather than walking the
   list, and focus leaving the widget by any route dismisses it; an option's
   `mousedown` is cancelled so a pointer selection keeps focus on the input and
   returns there once the panel closes.
-  The input and options carry the AAA `focus-ring`. Filtering is announced: a
+  The input and options are at least 44px high and carry the AAA `focus-ring`. Filtering is announced: a
   visually hidden `role="status"` region sits on the wrapper — **outside** the
   panel, so it is in the accessibility tree from first render rather than being
   revealed with its text already in it — and the controller writes the remaining

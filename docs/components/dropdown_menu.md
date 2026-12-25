@@ -92,6 +92,13 @@ on-screen. Placement is CSS anchor positioning: the panel is `position: fixed`
 `anchor-name`/`position-anchor`; `position-area` places it and
 `position-try-fallbacks` keeps it on-screen.
 
+A menu with more items than fit stays in the window and scrolls. So does a submenu, if there is
+room for it beside the menu. The arrow keys, `Home`, `End` and typing a letter bring the item
+into view.
+
+A submenu opens beside its item. In a browser without anchor positioning it opens under it,
+inside the menu.
+
 ## Keyboard
 
 | Key | Action |
@@ -104,6 +111,9 @@ on-screen. Placement is CSS anchor positioning: the panel is `position: fixed`
 | `Enter` / `Space` / click | Activate item, close |
 | `Escape` | Close, return focus to trigger |
 | `Tab` | Close, advance focus to the next page element |
+
+Items are at least 44px high, in the menu and in a submenu. A long label wraps and makes its
+item taller.
 
 Choosing an item in a submenu closes the whole menu and returns focus to the trigger.
 Moving to another item of the parent menu closes the submenu, even with the mouse still on it.

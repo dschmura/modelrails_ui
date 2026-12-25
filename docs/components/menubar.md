@@ -66,9 +66,15 @@ tethered to the bar item.
 | `Enter` / `Space` / click | Activate submenu item, close |
 | `Escape` | Close submenu, focus the bar item |
 
+A menu with more items than fit stays in the window and scrolls. The keys bring the item
+into view.
+
 ## Accessibility
 
 WCAG 2.2 AAA. Proven by `spec/system/ui/menubar_component_spec.rb` in the host app.
+
+The buttons on the bar and the items in the menus are at least 44px high. A long label wraps
+and makes its item taller.
 
 ## When to use
 
