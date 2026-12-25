@@ -10,7 +10,9 @@ module UI
     # Without JavaScript the frame never loads, so its placeholder goes and a link takes over.
     FRAME = "block rounded-md focus-ring [@media(scripting:none)]:hidden"
 
-    ACTIONS = "turbo:before-fetch-request->deferred#started turbo:frame-load->deferred#loaded"
+    ACTIONS = "turbo:before-fetch-request->deferred#started turbo:frame-load->deferred#loaded " \
+              "turbo:frame-missing->deferred#missing turbo:before-fetch-response->deferred#answered " \
+              "turbo:fetch-request-error->deferred#unreachable"
 
     def initialize(id:, src:, loading: :lazy, **html_attrs)
       { id: id, src: src }.each do |name, value|
@@ -28,8 +30,9 @@ module UI
     end
 
     def call
-      content_tag(:div, safe_join([ frame, status, link ]), **merge_html_attrs({
-        data: add_caller_data(controller: "deferred", action: ACTIONS, deferred_loading_value: loading_text)
+      content_tag(:div, safe_join([ frame, status, message, link ]), **merge_html_attrs({
+        data: add_caller_data(controller: "deferred", action: ACTIONS,
+          deferred_loading_value: loading_text, deferred_failed_value: failed_text)
       }, @html_attrs))
     end
 
@@ -49,12 +52,18 @@ module UI
 
     def loading_text = I18n.t("modelrails_ui.deferred.loading", default: "Loading…")
 
+    def failed_text
+      I18n.t("modelrails_ui.deferred.failed", default: "This section couldn't load.")
+    end
+
     def frame
       content_tag(:"turbo-frame", content.presence || render(UI::SkeletonComponent.new(class: "h-24 w-full")),
         id: @id, src: @src, loading: @loading, class: FRAME, data: { deferred_target: "frame" })
     end
 
     def status = tag.p(role: "status", class: "sr-only", data: { deferred_target: "status" })
+
+    def message = tag.p(role: "alert", class: "text-sm text-danger", data: { deferred_target: "message" })
 
     def link
       text = I18n.t("modelrails_ui.deferred.open", default: "Open this section")

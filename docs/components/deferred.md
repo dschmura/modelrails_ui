@@ -51,6 +51,19 @@ what will arrive, so the page doesn't jump:
 <% end %>
 ```
 
+### When it can't load
+
+"This section couldn't load." takes the placeholder's place. That covers a lost
+connection, an error page, and any page without the frame in it, such as your sign-in
+page after a redirect. What had loaded before stays on the page.
+
+If the answer has `<meta name="turbo-visit-control" content="reload">`, as some sign-in
+pages do, Turbo opens it in place of the whole page instead. Leave that tag out if people
+could lose what they typed elsewhere on the page.
+
+If an answer had begun to arrive before the component's script started, it gets ten seconds
+more. Then the message shows, and an answer that still comes takes its place.
+
 ### Without JavaScript
 
 An "Open this section" button goes to the address itself, so that page has to make
@@ -87,6 +100,6 @@ A blank `id:` or `src:`, or an unknown `loading:`, raises `ArgumentError`.
 
 - **Guarantees:** the placeholder is hidden from screen readers when it is ours. The
   frame is marked busy while it loads, and screen readers hear "Loading…" once. Links
-  you follow inside it afterwards say nothing extra.
+  you follow inside it afterwards say nothing extra. They hear at once when it can't load.
 - **You supply:** a heading outside it, so people know what is on its way, and a
   placeholder about as big as what arrives.

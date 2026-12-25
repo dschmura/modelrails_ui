@@ -33,10 +33,11 @@ class DeferredRenderTest < ViewComponent::TestCase
   end
 
   # A live region only speaks when it was there, empty, before the text came.
-  def test_the_status_region_is_there_and_empty_from_the_start
+  def test_both_live_regions_are_there_and_empty_from_the_start
     render_deferred
 
     assert_selector "p.sr-only[role='status']", exact_text: "", visible: :all
+    assert_selector "p[role='alert']", exact_text: "", visible: :all
   end
 
   # Without JavaScript the frame never loads.
