@@ -232,6 +232,25 @@ class FormBuilderRenderTest < ViewComponent::TestCase
     assert page.has_css?("input[type='password'][autocomplete='new-password']")
   end
 
+  def test_a_refused_password_is_not_sent_back
+    article = B1Article.new(title: "s3cret")
+    article.errors.add(:title, "is too short")
+    html = builder(article).password_field(:title)
+
+    assert_includes html, "is too short"
+    refute_includes html, "s3cret"
+  end
+
+  def test_a_saved_secret_is_not_sent_back
+    refute_includes builder(B1LoadedArticle.new(title: "s3cret")).password_field(:title), "s3cret"
+  end
+
+  def test_a_password_field_sends_the_value_the_caller_passes
+    page = page_for(builder(B1Article.new(title: "saved")).password_field(:title, value: "chosen"))
+
+    assert page.has_css?("input[type='password'][value='chosen']")
+  end
+
   def test_text_area_renders_the_textarea_component_with_wiring
     article = B1Article.new(body: "Hello")
     page = page_for(builder(article).text_area(:body, help: "Markdown ok"))

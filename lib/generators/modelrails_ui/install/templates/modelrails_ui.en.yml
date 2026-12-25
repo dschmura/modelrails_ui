@@ -15,6 +15,10 @@ en:
     toaster:
       label: "Notifications"
       dismiss: "Dismiss"
+    autocomplete:
+      results_one: "1 suggestion available."
+      results_other: "%{count} suggestions available."
+      empty: "No suggestions."
     bottom_nav:
       nav_label: "Bottom navigation"
     calendar:
@@ -81,6 +85,12 @@ en:
     search_input:
       placeholder: "Search…"
       label: "Search"
+    sensitive_input:
+      show: "Show"
+      hide: "Hide"
+      # The spoken name of each button, such as "Show API key".
+      button_label: "%{action} %{label}"
+      copy_failed: "Couldn't copy %{label}. Show it, then use your browser or device copy command."
     sidebar:
       toggle: "Toggle sidebar"
       nav_label: "Sidebar"
@@ -103,6 +113,10 @@ en:
       progress: "Progress"
       completed: "Completed"
       pending: "Pending"
+    tag_group:
+      empty: "None"
+      remove: "Remove %{label}"
+      removed: "Removed %{label}"
     timepicker:
       label: "Pick time"
       hint: "Time format: %{pattern}"

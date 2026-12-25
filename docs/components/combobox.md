@@ -106,6 +106,7 @@ Give it a fixed `id:`, or a Turbo refresh replaces it and drops the typed text. 
 
 ## When not to use
 
+- Any text is fine and the list only helps — use [`autocomplete`](autocomplete.md).
 - The list is short and needs no search — use a native `select`.
 - It's a keyboard-first launcher for *actions* (the ⌘K pattern) — use `command`.
 
