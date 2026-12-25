@@ -44,6 +44,9 @@ yours runs after the menu's own:
 <% m.with_item(data: { action: "click->report#print" }) { "Print" } %>
 ```
 
+A `data:` on the menubar or on a `with_menu` works the same way, for a `controller` as well
+as an `action`.
+
 `UI::MenubarMenuComponent` is always used inside `UI::MenubarComponent` via `with_menu`,
 never standalone. The submenu is a `menu` controller (reused via `EXTRA_STIMULUS`) — same
 item model and behavior as `dropdown_menu`; positioning is CSS anchor positioning, the panel
