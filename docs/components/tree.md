@@ -8,7 +8,8 @@ A nested list for things that hold other things, such as folders and pages.
 bin/rails g modelrails_ui:add tree
 ```
 
-Creates `app/components/ui/tree_component.rb`.
+Creates `app/components/ui/tree_component.rb` and
+`app/javascript/controllers/tree_controller.js`.
 
 ## Usage
 
@@ -34,6 +35,21 @@ Each item gets an id made from the tree's label and the labels above it, so it i
 same on every render. If two trees on one page have the same label, give each its own
 `id:`.
 
+## Keyboard
+
+The whole tree is one Tab stop. Tab goes to the row you used last, then to the current
+page, then to the first row.
+
+| Key | What it does |
+|---|---|
+| Down / Up | Goes to the next or previous row |
+| Right | Goes to the first item inside |
+| Left | Goes to the item around this one |
+| Home / End | Goes to the first or last row |
+| Enter / Space | Follows a link |
+
+Right and Left swap over in a right-to-left page.
+
 ## API
 
 ### tree
@@ -41,7 +57,7 @@ same on every render. If two trees on one page have the same label, give each it
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `label` | String | required | What the tree holds. Screen readers say it; it isn't shown |
-| `**html_attrs` | Hash | — | Forwarded to the outer `<ul>` |
+| `**html_attrs` | Hash | — | Forwarded to the outer `<ul>`. Your own `data-controller` and `data-action` run beside the tree's |
 
 ### with_item
 
@@ -67,5 +83,6 @@ A blank `label:` raises `ArgumentError`.
 
 - **Guarantees:** `role="tree"` with your label as its name. Each item says its level,
   its position and how many items sit beside it. Rows are at least 44px high.
+  One Tab stop, and the keys above.
 - **You supply:** a label for the tree, item labels that differ from their neighbors,
   and `"aria-current": "page"` on the current page.

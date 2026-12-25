@@ -113,4 +113,17 @@ class TreeRenderTest < ViewComponent::TestCase
 
     assert_selector "ul.max-w-sm[data-test='tree'] #guides.italic[data-test='row']"
   end
+
+  def test_the_callers_data_runs_beside_the_wiring
+    mine = {data: {controller: "shop", action: "shop#save", tree_target: "row"}}
+    render_tree(**mine) do |tree|
+      tree.with_item(label: "Guides", "data-controller": "shop", "data-tree-target": "row")
+      nil
+    end
+    tree = page.find("[role='tree']")
+
+    assert_equal %w[tree shop], tree["data-controller"].split
+    assert_equal %w[keydown->tree#move focusin->tree#remember shop#save], tree["data-action"].split
+    assert_selector "[role='treeitem'][data-tree-target='item'][data-controller='shop']"
+  end
 end

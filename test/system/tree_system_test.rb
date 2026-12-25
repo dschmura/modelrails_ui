@@ -1,0 +1,129 @@
+# frozen_string_literal: true
+
+require "system_test_helper"
+load_component "tree", "tree_component.rb.tt"
+
+TREE_ITEMS = lambda do |tree|
+  tree.with_item(label: "Guides") do |guides|
+    guides.with_item(label: "Install", href: "#install")
+    guides.with_item(label: "Deploy") { |deploy| deploy.with_item(label: "Backups") }
+  end
+  tree.with_item(label: "Contact", href: "#contact")
+  nil
+end
+
+{
+  "basic" => {},
+  "right_to_left" => {dir: "rtl"},
+  "shared" => {data: {controller: "shop", action: "keydown->shop#count"}}
+}.each do |name, options|
+  BrowserHarness.scenario("tree/#{name}", controllers: %w[tree]) do
+    view = ActionController::Base.new.view_context
+    tree = UI::TreeComponent.new(label: "Handbook", **options).render_in(view, &TREE_ITEMS)
+    view.safe_join([view.tag.button("Before"), tree, view.tag.button("After"), <<~HTML.html_safe])
+      <script type="module">
+        import { Application, Controller } from "@hotwired/stimulus"
+        window.counted = []
+        Application.start().register("shop", class extends Controller {
+          count({ key }) { window.counted.push(key) }
+        })
+      </script>
+    HTML
+  end
+end
+
+BrowserHarness.scenario("tree/current", controllers: %w[tree]) do
+  view = ActionController::Base.new.view_context
+  tree = UI::TreeComponent.new(label: "Handbook").render_in(view) do |t|
+    t.with_item(label: "Install", href: "#install")
+    t.with_item(label: "Contact", href: "#contact", "aria-current": "page")
+    nil
+  end
+  view.safe_join([view.tag.button("Before"), tree])
+end
+
+class TreeSystemTest < BrowserTestCase
+  def focused = page.evaluate_script("document.activeElement.textContent.trim()")
+
+  def enter(name)
+    visit_scenario("tree/#{name}")
+
+    assert_selector "[role=tree] [tabindex='0']", count: 1
+    find_button("Before").execute_script("this.focus()")
+    press(:Tab)
+  end
+
+  def after(*keys)
+    keys.map do |key|
+      press(key)
+      focused
+    end
+  end
+
+  def test_tab_goes_in_once_and_out_once
+    enter("basic")
+
+    assert_equal "Guides", focused
+    assert_equal ["After"], after(:Tab)
+    assert_no_stimulus_errors
+    assert_axe_clean
+  end
+
+  def test_down_and_up_walk_the_rows_and_stop_at_the_ends
+    enter("basic")
+
+    assert_equal %w[Install Deploy Backups Contact Contact], after(:Down, :Down, :Down, :Down, :Down)
+    assert_equal %w[Backups Deploy Install Guides Guides], after(:Up, :Up, :Up, :Up, :Up)
+  end
+
+  def test_home_and_end_go_to_the_first_and_last_row
+    enter("basic")
+
+    assert_equal %w[Contact Guides], after(:End, :Home)
+  end
+
+  def test_right_goes_to_the_first_item_inside_and_left_to_the_one_around
+    enter("basic")
+
+    assert_equal %w[Install Install Guides], after(:Right, :Right, :Left)
+    press(:End)
+    press(:Up)
+
+    assert_equal %w[Deploy Backups], after(:Left, :Right)
+  end
+
+  def test_left_and_right_follow_the_reading_direction
+    enter("right_to_left")
+
+    assert_equal %w[Install Guides], after(:Left, :Right)
+  end
+
+  def test_tab_goes_to_the_current_page_first
+    enter("current")
+
+    assert_equal "Contact", focused
+  end
+
+  def test_tab_comes_back_to_the_row_you_left
+    enter("basic")
+
+    assert_equal %w[Install After Install], after(:Down, :Tab, [:shift, :Tab])
+  end
+
+  {Enter: "#install", Space: "#contact"}.each do |key, address|
+    define_method(:"test_#{key.downcase}_follows_a_link") do
+      enter("basic")
+      find("[role=treeitem][href='#{address}']").execute_script("this.focus()")
+      press(key)
+
+      assert_equal address, page.evaluate_script("location.hash")
+    end
+  end
+
+  def test_the_callers_own_controller_runs_beside_it
+    enter("shared")
+
+    assert_equal %w[Install], after(:Down)
+    assert_equal %w[ArrowDown], page.evaluate_script("window.counted")
+  end
+end

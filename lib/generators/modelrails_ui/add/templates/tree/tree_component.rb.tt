@@ -5,10 +5,10 @@ module UI
   # Usage, options and the accessibility contract: docs/components/tree.md in the
   # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
   class TreeComponent < ApplicationComponent
-    # Tells each item where it is. Its id comes from the labels above it, so a refresh finds it again.
-    module Places
+    module Shared
       private
 
+      # An item's id comes from the labels above it, so a refresh finds the same item again.
       def place(items, parent_id:, level:)
         seen = Hash.new(0)
         items.each.with_index(1) do |item, position|
@@ -17,9 +17,21 @@ module UI
           item.place_at(id: "#{@tree_id}-#{key}", tree_id: @tree_id, level: level, position: position, size: items.size)
         end
       end
+
+      # Takes the caller's data out of the attributes. Their controller and action run beside ours.
+      def add_caller_data(**wiring)
+        nested = @html_attrs.delete(:data).to_h
+        names = @html_attrs.keys.grep(/\Adata-/)
+        flat = names.to_h { |name| [ name[/\Adata-(.+)/, 1], @html_attrs.delete(name) ] }
+        given = flat.merge(nested).transform_keys { |key| key.to_s.tr("-", "_").to_sym }
+
+        given.merge(wiring) do |name, theirs, ours|
+          %i[controller action].include?(name) ? "#{ours} #{theirs}" : ours
+        end
+      end
     end
 
-    include Places
+    include Shared
 
     renders_many :items, "UI::TreeComponent::ItemComponent"
 
@@ -40,12 +52,13 @@ module UI
         id: @tree_id,
         role: "tree",
         "aria-label": @label,
-        class: cn("text-sm text-text-body", @extra_class)
+        class: cn("text-sm text-text-body", @extra_class),
+        data: add_caller_data(controller: "tree", action: "keydown->tree#move focusin->tree#remember")
       }, @html_attrs))
     end
 
     class ItemComponent < ApplicationComponent
-      include Places
+      include Shared
 
       # The current row is bold too, because forced colors drops its background.
       ROW = "group/row focus-ring flex min-h-input w-full items-center gap-2 rounded-md px-2 " \
@@ -82,7 +95,8 @@ module UI
       def row
         own = {
           id: @id, role: "treeitem", class: cn(ROW, (PRESSABLE if @href), @extra_class),
-          "aria-level": @level, "aria-posinset": @position, "aria-setsize": @size
+          "aria-level": @level, "aria-posinset": @position, "aria-setsize": @size,
+          data: add_caller_data(tree_target: "item")
         }
         own[:href] = @href if @href
         own[:"aria-expanded"] = "true" if items?
