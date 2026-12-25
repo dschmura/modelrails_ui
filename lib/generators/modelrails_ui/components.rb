@@ -72,6 +72,7 @@ module ModelrailsUi
         "menubar" => [TOP_LAYER, KEYBOARD_NAV],
         "popover" => [TOP_LAYER],
         "combobox" => [TOP_LAYER, KEYBOARD_NAV],
+        "autocomplete" => [TOP_LAYER, KEYBOARD_NAV],
         "date_picker" => [TOP_LAYER],
         "timepicker" => [TOP_LAYER],
         "navigation_menu" => [TOP_LAYER],
@@ -168,6 +169,7 @@ module ModelrailsUi
       DEPENDENCIES = {
         "form_builder" => %w[form_field input textarea file_input select label error_summary sensitive_input],
         "copy" => %w[button input],
+        "autocomplete" => %w[input label],
         "date_picker" => %w[calendar],
         "form_field" => %w[label],
         "sensitive_input" => %w[button input label],
