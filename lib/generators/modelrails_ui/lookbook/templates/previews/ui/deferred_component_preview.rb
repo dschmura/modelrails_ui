@@ -13,7 +13,8 @@ module UI
   # - You are waiting for a task to finish. Use `progress` or `spinner`.
   #
   # ## Accessibility contract
-  # - **Guarantees:** the frame is marked busy while it loads.
+  # - **Guarantees:** loading is said once; a failure is said at once and can be tried
+  #   again from the keyboard.
   # - **You supply:** a heading outside it, and a placeholder about as big as what
   #   arrives.
   #
@@ -23,8 +24,32 @@ module UI
   class DeferredComponentPreview < ViewComponent::Preview
     include UIHelper
 
+    # @!group Examples
+
     # The heading is there at once. The number arrives after it.
     def default
     end
+
+    # A placeholder in the shape of what arrives keeps the page from jumping.
+    def own_placeholder
+    end
+
+    # The address doesn't exist, so a message and "Try again" take the placeholder's place.
+    def cant_load
+    end
+
+    # @!endgroup
+
+    # @!group Reference
+
+    # ## Don't — what people came for
+    #
+    # The order is why someone opened this page. Making them wait for it, and hiding it
+    # from anyone it fails to load for, helps nobody. Render it with the page.
+    # @label Don't · what people came for
+    def dont_main_content
+    end
+
+    # @!endgroup
   end
 end
