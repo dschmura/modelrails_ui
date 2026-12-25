@@ -53,6 +53,17 @@ class DropdownMenuRenderTest < ViewComponent::TestCase
       text: "Edit", visible: :all
   end
 
+  def test_every_item_is_at_least_44px_high
+    render_inline(UI::DropdownMenuComponent.new) do |c|
+      c.with_trigger { "Actions" }
+      c.with_item { "Edit" }
+      c.with_item(href: "/x") { "Open" }
+      c.with_item(submenu: "Share") { |sub| sub.with_item { "Email" } }
+    end
+
+    assert_selector "[role=menuitem].min-h-input", count: 4, visible: :all
+  end
+
   def test_disabled_item_is_aria_disabled
     render_menu
 

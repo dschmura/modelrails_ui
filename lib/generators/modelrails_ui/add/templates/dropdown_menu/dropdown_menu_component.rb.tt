@@ -61,7 +61,7 @@ module UI
     # semantic tokens. SVG sizing/colour normalised. AAA contrast of the focus highlight
     # is adjudicated by the app 0b CI axe (the 7:1 hook is CI-only), not locally.
     ITEM = "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm " \
-           "px-2 py-1.5 text-sm outline-none " \
+           "min-h-input px-2 py-1.5 text-sm outline-none " \
            "hover:bg-surface-sunken hover:text-text-heading " \
            "focus-visible:bg-surface-sunken focus-visible:text-text-heading " \
            "aria-disabled:pointer-events-none aria-disabled:opacity-60 aria-disabled:cursor-not-allowed " \

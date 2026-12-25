@@ -105,6 +105,9 @@ on-screen. Placement is CSS anchor positioning: the panel is `position: fixed`
 | `Escape` | Close, return focus to trigger |
 | `Tab` | Close, advance focus to the next page element |
 
+Items are at least 44px high, in the menu and in a submenu. A long label wraps and makes its
+item taller.
+
 Choosing an item in a submenu closes the whole menu and returns focus to the trigger.
 Moving to another item of the parent menu closes the submenu, even with the mouse still on it.
 
