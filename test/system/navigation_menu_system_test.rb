@@ -283,6 +283,22 @@ class NavigationMenuSystemTest < BrowserTestCase
     assert_closed "Products", "Widgets"
   end
 
+  # Closing the panel moves this page, as it can in a browser without CSS anchor positioning.
+  {"the_button" => [], "a_link_in_the_panel" => [:Tab]}.each do |place, keys|
+    define_method(:"test_the_first_click_below_the_open_panel_works_with_focus_on_#{place}") do
+      page.execute_script("document.querySelector('#outside').addEventListener('click', ({ target }) => target.textContent = 'clicked')")
+      focus_on "Products"
+      press :Enter
+      keys.each { |key| press key }
+
+      assert_open "Products", "Widgets"
+      find("#outside").click
+
+      assert_button "clicked"
+      assert_closed "Products", "Widgets"
+    end
+  end
+
   # A host that keeps its own copy of the component still gets the new controller.
   def test_hover_still_works_with_the_older_component
     visit_scenario("navigation_menu/older_component")
