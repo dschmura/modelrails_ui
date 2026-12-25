@@ -121,6 +121,24 @@ class ComboboxSystemTest < BrowserTestCase
     assert state["isOption"], "aria-activedescendant does not name an option"
   end
 
+  # The chosen option keeps aria-selected, so the one the keys are on is marked apart from it.
+  def test_only_the_option_the_keys_are_on_is_marked_active
+    visit_scenario("combobox/basic")
+    input.click
+    find("[role=option]", text: "Canada").click
+    press(:Down)
+
+    assert_selector "[role=option][data-active]", count: 1, text: "Canada"
+    6.times { press(:Backspace) }
+    press(:End)
+
+    assert_selector "[role=option][data-active]", count: 1, text: "Mexico"
+    assert_selector "[role=option][aria-selected=true]", count: 1, text: "Canada"
+    press(:Escape)
+
+    assert_no_selector "[data-active]", visible: :all
+  end
+
   def test_choosing_an_option_commits_the_value
     visit_scenario("combobox/basic")
     input.click

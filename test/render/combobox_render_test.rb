@@ -183,6 +183,13 @@ class ComboboxRenderTest < ViewComponent::TestCase
     assert_selector "button[class*='aria-selected:bg-surface-sunken']"
   end
 
+  # An outline, because forced colors drop backgrounds.
+  def test_the_option_the_keys_are_on_is_outlined
+    render_basic
+
+    assert_selector "button[class*='data-active:outline-2'][class*='data-active:outline-interactive-focus']"
+  end
+
   # --- size enum -----------------------------------------------------------
 
   def test_default_size_is_md
