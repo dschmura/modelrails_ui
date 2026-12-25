@@ -151,6 +151,8 @@ class SensitiveInputBackSystemTest < BrowserTestCase
   def test_turbo_never_has_a_secret_from_the_server_after_two_steps
     open_page("between_steps", value: "s3cret")
     click_link "Start"
+
+    assert_no_selector "turbo-frame[busy]"
     click_link "Next"
 
     assert_step_two_and_back("s3cret")
