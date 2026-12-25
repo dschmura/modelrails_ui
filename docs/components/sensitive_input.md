@@ -65,6 +65,40 @@ When Turbo refreshes the page with a morph, what the person typed stays, and so 
 whether it is shown. A field nobody typed in follows the server. Once the form has
 saved, the field follows the server too, unless the person typed while it was saving.
 
+The same goes for a `<turbo-frame refresh="morph">` that reloads. In a frame
+that Turbo replaces, the field is the server's again. So it is in a frame your app morphs
+itself through `event.detail.render`, unless it does that with
+`Turbo.morphTurboFrameElements`.
+
+## When the person leaves and comes back
+
+The field is masked again when the person goes to another page. After the Back button it
+is empty, or holds the server's `value:` again, whether Turbo or the browser kept the
+page. A plain password field can still hold what was typed there, but it has no button
+that shows it.
+
+A field inside `data-turbo-permanent` stays while the person moves between pages that have
+it, and still holds what was in it, masked. That is so in a frame that is replaced too.
+
+What the person typed in other fields is still there after Back, as on any page. It is
+lost in two cases, because Turbo must not keep a copy of the page and fetches it again:
+
+- The page sends a `value:`, so the secret is in its HTML.
+- The secret is shown while a `<turbo-frame data-turbo-action="advance">` on the page
+  moves on. Turbo copies the page at that moment.
+
+In those two cases the component keeps its own `turbo-cache-control` tag at the end of the
+page's head, and takes it away when it is no longer needed. Turbo drops the tag whenever
+it renders a page or a frame moves on, and the component puts it back at once. A cache
+rule your app has set stays as it is.
+
+If a script of yours takes that tag out again each time, the component stops after a few
+tries. The field is then a plain password field without a Show button, and it is empty
+after the Back button, a `value:` from the server too.
+
+The tag needs the component's JavaScript. If a page sends a `value:` and loads its
+controllers late, put `<% turbo_exempts_page_from_cache %>` on that page as well.
+
 ## Strings
 
 | Key | Default |
