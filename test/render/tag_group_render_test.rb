@@ -118,6 +118,12 @@ class TagGroupRenderTest < ViewComponent::TestCase
     assert_selector "div#people.mt-4[data-test=x][data-slot=control]"
   end
 
+  def test_a_controller_of_your_own_runs_beside_the_groups
+    render_group(data: {"controller" => "auto-submit"})
+
+    assert_selector "[role=group][data-controller='tag-group auto-submit']"
+  end
+
   def test_a_blank_group_label_raises
     error = assert_raises(ArgumentError) { render_group(label: "") }
 
