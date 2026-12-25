@@ -104,6 +104,7 @@ instead.
 | `side` | Symbol | `:bottom` | `:bottom`, `:top`, `:left`, or `:right` |
 | `trigger_class` | String | `"btn-secondary"` | CSS classes **added to** the trigger's accessibility floor (focus ring + 44px target size), which cannot be replaced |
 | `trigger_attrs` | Hash | `{}` | Attributes for the trigger `<button>` (see below) |
+| `**html_attrs` | Hash | — | Forwarded to the outer `<div>` |
 
 ### Where caller attributes land
 
@@ -122,8 +123,8 @@ this wrapper-plus-panel shape.
 A caller's `data:` is merged **one level deep**, so your hooks sit alongside the
 component's Stimulus wiring rather than replacing it. The component's own `data`
 keys win inside that merge — they are what makes the popover work, and a caller
-overwriting them would break it silently.
-| `**html_attrs` | Hash | — | Forwarded to the outer `<div>` |
+overwriting them would break it silently. A `controller` or `action` of yours is added
+after the popover's own, so both run.
 
 ### `trigger_attrs:` vs `**html_attrs`
 
