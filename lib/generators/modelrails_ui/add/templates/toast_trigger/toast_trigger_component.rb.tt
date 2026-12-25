@@ -20,7 +20,23 @@ module UI
         raise ArgumentError, "UI::ToastTriggerComponent needs text: pass it as a block, or an aria-label"
       end
 
-      render(UI::ButtonComponent.new(**@html_attrs)) { content }
+      data = add_caller_data(controller: "toast-trigger", action: "toast-trigger#show",
+        toast_trigger_template_value: @template, toast_trigger_region_value: @region)
+      render(UI::ButtonComponent.new(**@html_attrs, data: data)) { content }
+    end
+
+    private
+
+    # Takes the caller's data out of the attributes. Their controller and action run beside ours.
+    def add_caller_data(**wiring)
+      nested = @html_attrs.delete(:data).to_h
+      names = @html_attrs.keys.grep(/\Adata-/)
+      flat = names.to_h { |name| [ name[/\Adata-(.+)/, 1], @html_attrs.delete(name) ] }
+      given = flat.merge(nested).transform_keys { |key| key.to_s.tr("-", "_").to_sym }
+
+      given.merge(wiring) do |name, theirs, ours|
+        %i[controller action].include?(name) ? "#{ours} #{theirs}" : ours
+      end
     end
   end
 end

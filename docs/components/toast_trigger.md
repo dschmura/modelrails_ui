@@ -8,7 +8,8 @@ A button that shows a toast you wrote in the page, with no request to the server
 bin/rails g modelrails_ui:add toast_trigger
 ```
 
-Creates `app/components/ui/toast_trigger_component.rb`, and installs `button`.
+Creates `app/components/ui/toast_trigger_component.rb` and
+`app/javascript/controllers/toast_trigger_controller.js`, and installs `button`.
 
 ## Usage
 
@@ -54,7 +55,8 @@ the page once.
 | `**html_attrs` | Hash | — | Forwarded to `button`, its `variant:`, `tone:` and `size:` included |
 
 The block is the button's text. A blank `template:` or `region:` raises `ArgumentError`,
-and so does a button with neither text nor an `aria-label`.
+and so does a button with neither text nor an `aria-label`. Your own `data:` is kept, and
+a `controller` or `action` in it runs beside the component's.
 
 ## When to use
 
@@ -70,5 +72,9 @@ and so does a button with neither text nor an `aria-label`.
 ## Accessibility contract
 
 - **Guarantees:** a real button, at least 44px high, with the `focus-ring` outline.
+  Focus stays on it when the toast shows. The toast is added inside your live region, so
+  screen readers read it out.
+- **Without JavaScript** the button does nothing, so nothing people need may be only in
+  the toast.
 - **You supply:** the button's text, and a live region that is on the page from the
   start. `toaster` is one.

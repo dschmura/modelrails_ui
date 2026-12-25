@@ -21,6 +21,13 @@ class ToastTriggerRenderTest < ViewComponent::TestCase
     assert_selector "button[type='submit'].btn-secondary.mt-4#tour[data-test='tour']"
   end
 
+  def test_the_callers_data_does_not_replace_the_wiring
+    render_trigger(data: {controller: "shop", action: "click->shop#count", toast_trigger_region_value: "shop"}, "data-action": "x")
+
+    assert_selector "button[data-controller='toast-trigger shop'][data-toast-trigger-region-value='toasts']"
+    assert_selector "button[data-action='toast-trigger#show click->shop#count'][data-toast-trigger-template-value='tour-toast']"
+  end
+
   def test_a_blank_template_or_region_raises
     %i[template region].each do |option|
       error = assert_raises(ArgumentError) { render_trigger(option => " ") }
