@@ -76,6 +76,13 @@ class MenubarRenderTest < ViewComponent::TestCase
                     "[data-action~='click->menu#activate']", text: "New", visible: :all
   end
 
+  def test_every_button_and_item_is_at_least_44px_high
+    render_bar
+
+    assert_selector "[data-menubar-target=item].min-h-input", count: 2, visible: :all
+    assert_selector "[role=menu] [role=menuitem].min-h-input", count: 4, visible: :all
+  end
+
   def test_submenu_disabled_separator_href_variants
     render_bar
 
