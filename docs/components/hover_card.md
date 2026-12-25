@@ -89,12 +89,13 @@ between trigger and card. The controller opens on `mouseenter` / `focus` and
 closes on `mouseleave` / `blur` **after a short delay** (`hideDelay`, default
 `150`ms). The delay survives the gap crossing (and brief mouse-outs), so the
 pointer can move onto the card and click its content. The mouse leaving doesn't close
-a card in use from the keyboard, or one with focus in a text field. Opening sets
+a card in use from the keyboard, or one with focus in a text field, or one with a popover,
+menu or picker open in it: the card closes once that has closed. Opening sets
 `data-state="open"` on the wrapper; `group-data-[state=open]` reveals the card.
 
 `Escape` closes the card immediately, wherever focus is. Focus goes back to the trigger
-if it was in the card. A dialog, popover or flyout around the card stays open until the
-next `Escape`.
+if it was in the card. A popover, menu or picker open in the card closes first. A dialog,
+popover or flyout around the card stays open until the next `Escape`.
 
 ## Accessibility contract
 
