@@ -71,7 +71,11 @@ Then take the new copies; leave out the ones you don't have:
 rails g modelrails_ui:add button badge alert toaster indicator timeline banner form_builder command speed_dial navigation_menu navbar popover tooltip hover_card dropdown_menu context_menu menubar combobox calendar date_picker rating_input form_draft
 ```
 
-`form_builder` installs `sensitive_input` too. If you have our Lookbook previews, run the Lookbook generator again: the old ones use the old names.
+`form_builder` installs `sensitive_input` too.
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit.
+
+Our Lookbook previews use the old names too. If you never changed them, run the Lookbook generator again. If you did, change the names by hand: the generator also replaces your own scenarios, `component_preview.html.erb` and the Lookbook initializer.
 
 ### Added
 
@@ -110,6 +114,7 @@ These fixes change how something looks or behaves. Check them after you upgrade:
 - `navigation_menu`: the first click below an open flyout works in browsers without CSS anchor positioning.
 - `hover_card`: the card stays while a popover, menu or picker opened in it is open.
 - `combobox`: Escape closes only the list, not the dialog, popover or flyout around it. The option the arrow keys are on has an outline. Holding Enter picks an option and doesn't send the form.
+- `combobox`: typing after a choice opens the list again. It stayed closed, so the matches were hidden.
 - `calendar`, `date_picker` and `rating_input`: a choice made while the form is saving, or refused with errors, stays when the page refreshes itself. Inside a `<turbo-frame>` it is still lost.
 - `form_draft`: drafts are still kept after a form saves and stays on the page.
 - The button examples on six pages raised an error when you copied them.
