@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "render_test_helper"
+load_component "button", "button_component.rb.tt"
 load_component "input", "input_component.rb.tt"
 load_component "label", "label_component.rb.tt"
 load_component "sensitive_input", "sensitive_input_component.rb.tt"

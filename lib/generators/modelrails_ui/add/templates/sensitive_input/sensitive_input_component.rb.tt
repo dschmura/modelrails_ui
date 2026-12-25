@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module UI
-  # A masked field for a password, a token or an API key.
+  # A masked field for a password, a token or an API key, with a button that shows it.
   # Usage, options and the accessibility contract: docs/components/sensitive_input.md in the
   # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
   class SensitiveInputComponent < ApplicationComponent
@@ -22,12 +22,25 @@ module UI
     end
 
     def call
-      content_tag(:div, class: "space-y-1", data: { slot: "control" }) do
-        safe_join([ label_tag, input ].compact)
+      content_tag(:div, class: "space-y-1", data: wiring) do
+        safe_join([ label_tag, row ].compact)
       end
     end
 
     private
+
+    def wiring
+      show = I18n.t("modelrails_ui.sensitive_input.show", default: "Show")
+      hide = I18n.t("modelrails_ui.sensitive_input.hide", default: "Hide")
+      { slot: "control", controller: "sensitive-input",
+        sensitive_input_show_value: show, sensitive_input_show_label_value: button_label(show),
+        sensitive_input_hide_value: hide, sensitive_input_hide_label_value: button_label(hide) }
+    end
+
+    # The visible word comes first, so someone who says "click Show" is understood.
+    def button_label(action)
+      I18n.t("modelrails_ui.sensitive_input.button_label", action: action, label: @label, default: "%{action} %{label}")
+    end
 
     def label_tag
       return if @label_hidden
@@ -35,12 +48,25 @@ module UI
       render(UI::LabelComponent.new(@label, for: @id, required: @html_attrs[:required], data: { slot: "label" }))
     end
 
+    def row
+      content_tag(:div, class: "flex items-center gap-2") { safe_join([ input, toggle ]) }
+    end
+
     # Browsers may send text they check for spelling to a server.
     def input
       attrs = { id: @id, name: @name, value: @value, autocomplete: @autocomplete,
-                spellcheck: "false", autocapitalize: "none", autocorrect: "off" }
+                spellcheck: "false", autocapitalize: "none", autocorrect: "off",
+                data: { sensitive_input_target: "input" } }
       attrs[:"aria-label"] = @label if @label_hidden
       render(UI::InputComponent.new(type: "password", **merge_html_attrs(attrs, @html_attrs)))
+    end
+
+    # Hidden until the controller connects, because it does nothing without it.
+    def toggle
+      render(UI::ButtonComponent.new(
+        variant: :outline, tone: :neutral, hidden: true, "aria-controls": @id,
+        data: { sensitive_input_target: "toggle", action: "mousedown->sensitive-input#keepFocus sensitive-input#toggle" }
+      ))
     end
   end
 end
