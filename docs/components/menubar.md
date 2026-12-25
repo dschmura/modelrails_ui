@@ -66,6 +66,9 @@ tethered to the bar item.
 | `Enter` / `Space` / click | Activate submenu item, close |
 | `Escape` | Close submenu, focus the bar item |
 
+A menu with more items than fit stays in the window and scrolls. The keys bring the item
+into view.
+
 ## Accessibility
 
 WCAG 2.2 AAA. Proven by `spec/system/ui/menubar_component_spec.rb` in the host app.

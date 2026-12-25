@@ -98,6 +98,14 @@ class MenubarRenderTest < ViewComponent::TestCase
     assert_selector "[data-menu-target='menu'][class*='position-area:bottom_span-right']", visible: :all
   end
 
+  # The panel gets the room beside its button. At least half the window, so it flips to the side with more.
+  def test_a_long_menu_stays_in_the_window_and_scrolls
+    render_bar
+    classes = page.first("[role=menu]", visible: :all)[:class].split
+
+    assert_empty %w[max-h-[calc(50dvh-1.75rem)] supports-[position-area:bottom]:max-h-[max(100%-0.25rem,50dvh-anchor-size(height)/2-0.25rem)] overflow-y-auto overscroll-contain] - classes
+  end
+
   def test_menubar_requires_a_label
     assert_raises(ArgumentError) { UI::MenubarComponent.new }
   end
