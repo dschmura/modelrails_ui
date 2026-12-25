@@ -7,6 +7,113 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-25
+
+Seven new components, 44px menu items, and one name for each option.
+
+### Breaking
+
+Your copies keep working until you run `add` again.
+
+- `button`, `badge`, `alert`, `toaster`, `indicator` and `timeline` no longer take their old option names. Each raises `ArgumentError` in every environment and says what to write instead.
+- `banner`: `variant: :destructive` is now `variant: :danger`, like the other components. The old name raises too.
+- A `toaster:add` event with `variant` or `"destructive"` shows no toast, and logs what to write in the browser's console.
+- `form_builder`: `f.password_field` starts empty, as Rails' own does. It no longer sends back a refused password or a saved secret. **A form that uses it for a saved token now shows a blank field, and saving it could overwrite the token.** Skip blank values when you save, or pass `value:`.
+
+| Component | Old | New |
+|---|---|---|
+| `button` | `variant: :primary` | `variant: :solid, tone: :primary` |
+| | `variant: :secondary` | `variant: :outline, tone: :neutral` |
+| | `variant: :danger`, `variant: :destructive` | `variant: :solid, tone: :danger` |
+| | `variant: :text_interactive` | `variant: :text, tone: :primary` |
+| | `variant: :text_danger` | `variant: :text, tone: :danger` |
+| `badge` | `variant: :default` | `variant: :solid, tone: :primary` |
+| | `variant: :secondary` | `variant: :soft, tone: :primary` |
+| | `variant: :info`, `:success`, `:warning` | `variant: :soft`, with `tone: :info`, `:success`, `:warning` |
+| | `variant: :danger`, `variant: :destructive` | `variant: :soft, tone: :danger` |
+| | `variant: :outline` with no tone | `variant: :outline, tone: :neutral` |
+| | `variant: :ghost` with no tone | `variant: :ghost, tone: :neutral` |
+| `alert` | `variant: :default` | `tone: :neutral` |
+| | `variant: :info`, `:success`, `:warning`, `:danger` | `tone:` with the same value |
+| | `variant: :destructive` | `tone: :danger` |
+| `toaster` (a toast) | `variant:` with any value | `severity:` with the same value |
+| | `severity: :destructive`, `variant: :destructive` | `severity: :danger` |
+| `toaster:add` event | `variant`, `"destructive"` | `severity`, `"danger"` |
+| `indicator` | `variant: :destructive` | `variant: :danger` |
+| `timeline` (an item) | `variant: :destructive` | `variant: :danger` |
+| `banner` | `variant: :destructive` | `variant: :danger`, new in this version |
+
+### Upgrade
+
+- **`banner`:** take the new copy and change its calls in the same commit. An older banner doesn't know `danger`.
+- **The other six:** the new names have worked since 0.3.0. Change your calls first, and take the new copies afterwards.
+
+The errors are raised in production too, so a call you miss breaks its page there. That includes:
+
+- a shape with a tone it never had, such as `variant: :outline, tone: :danger` on a badge or `variant: :text, tone: :neutral` on a button. The tone used to be ignored.
+- any `variant:` on an alert or a toast, even `nil` or a value that never existed.
+
+Find the calls to change:
+
+```bash
+grep -rnwE 'variant|destructive' app lib test spec --exclude='*.css' | grep -vE 'variant: :(solid, tone: :(primary|danger)|outline, tone: :neutral|ghost, tone: :neutral|link, tone: :primary|text, tone: :(primary|danger)|soft, tone: :[a-z]+)\b'
+```
+
+- Add your other folders after `spec`: `config`, `engines`, or wherever else you have Ruby or views.
+- The second half hides calls that are already right. It also hides a line with a right call and an old one. Run the first half alone to see every line.
+- It can't show a name that comes from a YAML file or the database. Check those by hand.
+- When a call takes two lines, look above for the component's name.
+- Skip hits inside our own components in `app/components/ui/`, and calls to `empty_state`, `device_mockup` and `list_group_item`. Their `variant:` has no old names.
+
+Then take the new copies; leave out the ones you don't have:
+
+```bash
+rails g modelrails_ui:add button badge alert toaster indicator timeline banner form_builder command speed_dial navigation_menu navbar popover tooltip hover_card dropdown_menu context_menu menubar combobox calendar date_picker rating_input form_draft
+```
+
+`form_builder` installs `sensitive_input` too. If you have our Lookbook previews, run the Lookbook generator again: the old ones use the old names.
+
+### Added
+
+- `sensitive_input`: a masked field for a password, a token or an API key, with a button that shows what is in it. `copyable: true` adds a button that copies the value without showing it. The field is masked again when its form is sent and when the person leaves the page, and what was typed is gone after the Back button. A `form_draft` never keeps a secret, even one on the screen.
+- `form_builder`: `f.password_field :password, reveal: true` adds the Show button. The page never gets a password back, saved or refused, and `value:` raises `ArgumentError`.
+- `tag_group`: what is chosen already, as a list of tags with a Remove button each. Each tag sends its value in a hidden `name[]` field. The group also sends one blank value, so that removing every tag is saved; drop the blank one unless you assign to `*_ids=`. Removing a tag sends `change` and `tag-group:removed`.
+- `autocomplete`: a text field that suggests answers and accepts any text. Use `combobox` when the answer must come from the list.
+- `toolbar`: a named group of buttons, toggles and inputs. It is one Tab stop, with arrow keys inside.
+- `tree`: a nested list for things like folders and pages, with arrow keys and type-ahead. What someone opened stays open when the page refreshes itself, even when a label changes. Without JavaScript everything is open.
+- `deferred`: a part of a page that loads after the rest. It announces that it is loading, and shows a message and a "Try again" button when it can't. What someone typed in it stays when the page refreshes itself, until they save it.
+- `toast_trigger`: a button that shows a toast already written in the page, in `toaster` or in your own live region.
+- `modelrails_ui.en.yml` has new strings for `sensitive_input`, `tag_group`, `autocomplete` and `deferred`. An app with its own copy of the file shows the English defaults until it adds them.
+
+### Changed
+
+These fixes change how something looks or behaves. Check them after you upgrade:
+
+- `dropdown_menu`, `context_menu` and `menubar`: items are at least 44px high, and so are the buttons on a menubar. They were 32px, so a menu is about a third longer. One that doesn't fit in the window scrolls.
+- `command` and `combobox`: items and options are at least 44px high; they were 32px. The lists keep their height, so fewer show at once. If you wrote your own classes for the palette's items, add `min-h-input`.
+- `dropdown_menu`, `context_menu`, `menubar` and `command`: a `min-h-*` class of yours on an item no longer changes its height. Use `h-*` for a taller one.
+- `command`: the search field is 44px high, so its row is about 5px taller.
+- `speed_dial`: the actions are at least 44px high; they were 38px. A long label that wraps starts at the same edge in a link and in a button.
+- `dropdown_menu`, `context_menu` and `menubar`: a `controller` or `action` in the `data:` you pass to the menu, the bar or one of its menus runs after the component's own. It used to replace it. If you replaced it to keep a menu open on a click outside, that menu closes again.
+- The Lookbook scenarios have the new names: alert `destructive` is `danger`, button `secondary` is `outline`, and button `text_interactive` is `text`. Badge `destructive` is gone. Change the address in a test that visits one.
+
+### Fixed
+
+- `popover`, `tooltip` and `hover_card`: a `controller` or `action` in the `data:` you pass runs after the component's own. It was dropped, and a `"data-action"` attribute broke the component.
+- `dropdown_menu`, `context_menu`, `menubar` and `popover`: Escape closes one layer at a time, wherever focus is: a submenu, the menu or popover, then the dialog around it.
+- `dropdown_menu`, `context_menu` and `menubar`: Escape dismisses a tooltip under the mouse and leaves the menu open. Take `menu_controller.js` and `submenu_controller.js` together.
+- `dropdown_menu`: a submenu the mouse opened closes when focus moves to another item.
+- `dropdown_menu`, `context_menu` and `menubar`: a long menu stays in the window and scrolls, near the window's edges too. It used to be cut off. Scrolling past its end doesn't scroll the page.
+- `dropdown_menu`: a long submenu scrolls, and opens upwards when there is more room there. In a narrow window with no room beside the menu it is still cut off. In a browser without CSS anchor positioning it opens under its item; the menu used to hide it.
+- `command` and `combobox`: the last item can be reached in a short window.
+- `navbar`: Escape closes a tooltip under the mouse or a dialog on top before the mobile menu.
+- `navigation_menu`: the first click below an open flyout works in browsers without CSS anchor positioning.
+- `hover_card`: the card stays while a popover, menu or picker opened in it is open.
+- `combobox`: Escape closes only the list, not the dialog, popover or flyout around it. The option the arrow keys are on has an outline. Holding Enter picks an option and doesn't send the form.
+- `calendar`, `date_picker` and `rating_input`: a choice made while the form is saving, or refused with errors, stays when the page refreshes itself. Inside a `<turbo-frame>` it is still lost.
+- `form_draft`: drafts are still kept after a form saves and stays on the page.
+- The button examples on six pages raised an error when you copied them.
+
 ## [0.27.2] - 2026-12-24
 
 Fixes for using components from the keyboard, and for pages that refresh themselves.
