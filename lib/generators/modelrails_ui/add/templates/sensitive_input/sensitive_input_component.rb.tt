@@ -1,0 +1,46 @@
+# frozen_string_literal: true
+
+module UI
+  # A masked field for a password, a token or an API key.
+  # Usage, options and the accessibility contract: docs/components/sensitive_input.md in the
+  # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
+  class SensitiveInputComponent < ApplicationComponent
+    # label_hidden: names the input with aria-label, for a page that already shows the label
+    # html_attrs:   go to the input, with required:, invalid: and describedby: as in UI::InputComponent
+    def initialize(name:, label:, value: nil, label_hidden: false, autocomplete: "off", **html_attrs)
+      raise ArgumentError, "UI::SensitiveInputComponent name: can't be blank. Pass the field's name, such as \"service[api_key]\"." if name.blank?
+      raise ArgumentError, "UI::SensitiveInputComponent label: can't be blank. Pass a noun, such as \"API key\"." if label.blank?
+
+      @name = name
+      @label = label
+      @value = value
+      @label_hidden = label_hidden
+      @autocomplete = autocomplete
+      @html_attrs = html_attrs.symbolize_keys
+      @html_attrs.delete(:type)
+      @id = @html_attrs.delete(:id).presence || name.to_s.gsub(/[^[:alnum:]]+/, "_").gsub(/\A_+|_+\z/, "")
+    end
+
+    def call
+      content_tag(:div, class: "space-y-1", data: { slot: "control" }) do
+        safe_join([ label_tag, input ].compact)
+      end
+    end
+
+    private
+
+    def label_tag
+      return if @label_hidden
+
+      render(UI::LabelComponent.new(@label, for: @id, required: @html_attrs[:required], data: { slot: "label" }))
+    end
+
+    # Browsers may send text they check for spelling to a server.
+    def input
+      attrs = { id: @id, name: @name, value: @value, autocomplete: @autocomplete,
+                spellcheck: "false", autocapitalize: "none", autocorrect: "off" }
+      attrs[:"aria-label"] = @label if @label_hidden
+      render(UI::InputComponent.new(type: "password", **merge_html_attrs(attrs, @html_attrs)))
+    end
+  end
+end

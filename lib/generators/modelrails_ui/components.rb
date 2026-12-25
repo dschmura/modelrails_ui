@@ -169,6 +169,7 @@ module ModelrailsUi
         "copy" => %w[button input],
         "date_picker" => %w[calendar],
         "form_field" => %w[label],
+        "sensitive_input" => %w[input label],
         "table" => %w[scroll_area]
       }.freeze
 
