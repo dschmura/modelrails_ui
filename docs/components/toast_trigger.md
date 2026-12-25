@@ -43,6 +43,12 @@ the page, empty, before the toast arrives. Screen readers say nothing otherwise.
 `aria-atomic="false"` lets a screen reader read only the new toast. Without it, the browser
 tells screen readers to read the whole region again each time.
 
+A toast stays when the page refreshes itself with a morph, unless the refresh brings a
+toast from the server. That one then takes its place. A template with only words in it,
+and no element around them, doesn't stay.
+
+In your own region, removing a toast is up to you.
+
 Leave ids out of the template. Each press adds another copy, and an id may only be on
 the page once.
 

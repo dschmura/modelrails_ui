@@ -13,7 +13,10 @@ end
 BrowserHarness.refreshing_scenario("toast_trigger/toaster", controllers: %w[toaster toast-trigger]) do
   view = ActionController::Base.new.view_context
   toast = UI::ToasterComponent::ToastComponent.new(message: "The tour starts on Monday", duration: 0).render_in(view)
-  view.safe_join([UI::ToasterComponent.new(id: "toasts").render_in(view), view.tag.template(toast, id: "tour-toast"),
+  toaster = UI::ToasterComponent.new(id: "toasts").render_in(view) do |tray|
+    tray.with_toast(message: BrowserHarness.server_state, duration: 0) if BrowserHarness.server_state
+  end
+  view.safe_join([toaster, view.tag.template(toast, id: "tour-toast"),
     TOAST_TRIGGER.call("toasts")])
 end
 
@@ -62,6 +65,27 @@ class ToastTriggerSystemTest < BrowserTestCase
 
     assert_selector "#notes[role=status] > p", text: toast, count: 2
     assert_axe_clean
+  end
+
+  def test_a_toast_someone_is_reading_stays_when_the_page_refreshes
+    visit_scenario("toast_trigger/toaster")
+    click_button "When is the tour?"
+    find("#toasts > [data-open=true]")
+    2.times { refresh_page }
+
+    assert_selector "#toasts > [data-open=true]", text: toast, count: 1
+    find("button[aria-label=Dismiss]").click
+
+    assert_no_selector "#toasts > [data-open=true]"
+  end
+
+  def test_a_toast_the_server_sends_with_a_refresh_is_shown
+    visit_scenario("toast_trigger/toaster")
+    click_button "When is the tour?"
+    find("#toasts > [data-open=true]")
+    refresh_page("Saved")
+
+    assert_selector "#toasts > [data-open=true]", text: "Saved"
   end
 
   def test_it_works_after_a_refresh_and_after_coming_back
