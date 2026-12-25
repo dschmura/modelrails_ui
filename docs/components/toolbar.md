@@ -52,6 +52,10 @@ A number, date, email or read-only box doesn't tell us where its cursor is, so R
 Left leave it at once. Up and Down still change a number in a horizontal toolbar. In a
 vertical one they leave it.
 
+A disabled or hidden control is passed over. If the control that held the Tab stop
+goes away, the first usable one takes it. A menu or panel inside the toolbar keeps its
+own keys.
+
 Without JavaScript, every control is its own Tab stop.
 
 ### An icon button with a tooltip
