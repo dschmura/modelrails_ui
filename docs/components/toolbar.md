@@ -30,8 +30,8 @@ The controls wrap onto a new line when there is no room. Pass
 
 ## Keyboard
 
-Its buttons, links and fields share one Tab stop. Tab goes to the control you used last, or to the
-first one.
+Its buttons, links and fields share one Tab stop. Tab goes to the control you used last,
+or to the first one.
 
 | Key | Moves to |
 |---|---|
@@ -44,6 +44,13 @@ first again.
 
 In a vertical toolbar, Down and Up go past a menu button instead of opening its menu.
 Enter and Space still open it.
+
+In a text box, Right and Left move the cursor first. They leave the box once the
+cursor is at its end or start. Home and End stay in the box.
+
+A number, date, email or read-only box doesn't tell us where its cursor is, so Right and
+Left leave it at once. Up and Down still change a number in a horizontal toolbar. In a
+vertical one they leave it.
 
 Without JavaScript, every control is its own Tab stop.
 
