@@ -60,8 +60,9 @@ Unknown values for `align:` or `side:` raise `ArgumentError` (fail-loud).
 ## Close on Escape
 
 The popover closes automatically when the user presses `Escape`. Focus returns
-to the trigger button. One `Escape` closes one thing: a dialog or menu opened from the
-popover closes first, and a dialog or flyout the popover is in stays open.
+to the trigger button. This works too when nothing has focus, such as after the focused
+button was removed. One `Escape` closes one thing: a dialog, menu, picker or speed dial
+open in the popover closes first, and a dialog or flyout the popover is in stays open.
 
 ## Close on outside click
 
@@ -146,7 +147,7 @@ expanded state the controller actually maintains.
 
 A `data:` hash is the one exception to a flat merge: it is merged one level
 deeper, so your own hooks survive next to the component's wiring rather than
-replacing it (or being silently dropped).
+replacing it. An `action` of yours is dropped, because the trigger needs its own.
 
 ```erb
 trigger_attrs: { data: { testid: "range-trigger" } }
