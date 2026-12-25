@@ -113,6 +113,22 @@ output (see `test_check_box_legacy_name_produces_identical_output`).
   a browser shows nothing for a value it can't read.
 - **`min:`, `max:` and `value:`** take a time or a string, as in Rails.
 
+## Saved passwords and tokens
+
+`password_field` starts empty, as Rails' own does. The page never gets back what the
+model holds: a saved secret, or a password that was just refused.
+
+So a blank field can mean "no change". Skip blank values when you save, or they
+overwrite the saved secret:
+
+```ruby
+attributes = params.expect(service: [:name, :api_token])
+attributes.delete(:api_token) if attributes[:api_token].blank?
+@service.update(attributes)
+```
+
+Pass `value:` to send one anyway. It is then in the page's HTML.
+
 ## Checkbox family
 
 ```erb
