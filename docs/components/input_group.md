@@ -57,7 +57,7 @@ link, so it raises `ArgumentError`.
 <%= ui :form_field, label: "Discount code", id: "order_code" do |f| %>
   <%= ui :input_group do |g| %>
     <% g.with_trailing do %>
-      <%= ui :button, "Apply", variant: :text %>
+      <%= ui :button, "Apply", variant: :text, tone: :primary %>
     <% end %>
     <%= ui :input, name: "order[code]", value: @order.code, **g.input_attrs(**f.input_attrs) %>
   <% end %>
