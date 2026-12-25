@@ -42,7 +42,8 @@ module ModelrailsUi
         "hover_card" => {source: "popover/floating_controller.js", name: "floating"},
         "context_menu" => {source: "dropdown_menu/menu_controller.js", name: "menu"},
         "menubar" => {source: "dropdown_menu/menu_controller.js", name: "menu"},
-        "gallery" => {source: "dialog/modal_controller.js", name: "modal"}
+        "gallery" => {source: "dialog/modal_controller.js", name: "modal"},
+        "sensitive_input" => {source: "copy/copy_controller.js", name: "copy"}
       }.freeze
 
       # Shared ES modules — plain modules, NOT Stimulus controllers. Some behaviour has to

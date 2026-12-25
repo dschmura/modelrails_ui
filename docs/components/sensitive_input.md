@@ -8,8 +8,8 @@ A field for a password, a token or an API key, with a button that shows what is 
 rails g modelrails_ui:add sensitive_input
 ```
 
-Creates `app/components/ui/sensitive_input_component.rb` and its Stimulus controller, and
-installs `button`, `input` and `label`.
+Creates `app/components/ui/sensitive_input_component.rb` and its Stimulus controller and
+`copy_controller.js`, and installs `button`, `input` and `label`.
 
 ## Usage
 
@@ -42,6 +42,21 @@ sends no `submit` event. Use `form.requestSubmit()`.
 
 Without JavaScript there is no button, and the field works as a plain password field.
 
+## Copying the value
+
+```erb
+<%= ui :sensitive_input, name: "service[api_key]", label: "API key",
+      value: @service.api_key, copyable: true %>
+```
+
+The Copy button copies the value without showing it, and announces "Copied API key to
+the clipboard". When the browser refuses, the message says to show the value first,
+because nobody can copy out of a masked field.
+
+It uses `copy`'s controller, so it needs `https://` or `localhost`, and it sends the
+same `copy:copied` and `copy:failed` events. Their `event.detail.value` is the secret,
+so don't log it.
+
 ## The `autocomplete:` option
 
 It is `"off"` unless you set it. Use `"current-password"` to sign in and
@@ -54,6 +69,7 @@ It is `"off"` unless you set it. Use `"current-password"` to sign in and
 | `name` | String | required | The form field name. A blank one raises `ArgumentError` |
 | `label` | String | required | The noun for the value. A blank one raises `ArgumentError` |
 | `value` | String | `nil` | What the field holds. It is in the page's HTML for anyone who can open it, so leave it out unless the person may read the secret |
+| `copyable` | Boolean | `false` | Adds a button that copies the value |
 | `label_hidden` | Boolean | `false` | Names the input with `aria-label` instead of a visible label |
 | `autocomplete` | String | `"off"` | See above |
 | `id` | String | from `name` | The input's id |
@@ -111,7 +127,10 @@ shown field has `type="text"`.
 |-----|---------|
 | `modelrails_ui.sensitive_input.show` | `Show` |
 | `modelrails_ui.sensitive_input.hide` | `Hide` |
-| `modelrails_ui.sensitive_input.button_label` | `%{action} %{label}`, the button's spoken name |
+| `modelrails_ui.sensitive_input.button_label` | `%{action} %{label}`, the spoken name of a button |
+| `modelrails_ui.sensitive_input.copy_failed` | `Couldn't copy %{label}. Show it, then use your browser or device copy command.` |
+
+The Copy button's own text comes from `modelrails_ui.copy.action` and `.copied`.
 
 ## When to use
 
