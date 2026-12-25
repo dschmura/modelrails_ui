@@ -30,8 +30,8 @@ module UI
     end
 
     def call
-      content_tag(:div, safe_join([ frame, status, message, link ]), **merge_html_attrs({
-        data: add_caller_data(controller: "deferred", action: ACTIONS,
+      content_tag(:div, safe_join([ frame, status, message, retry_button, link ]), **merge_html_attrs({
+        data: add_caller_data(controller: "deferred", action: ACTIONS, deferred_src_value: @src,
           deferred_loading_value: loading_text, deferred_failed_value: failed_text)
       }, @html_attrs))
     end
@@ -63,7 +63,15 @@ module UI
 
     def status = tag.p(role: "status", class: "sr-only", data: { deferred_target: "status" })
 
-    def message = tag.p(role: "alert", class: "text-sm text-danger", data: { deferred_target: "message" })
+    def message
+      tag.p(id: "#{@id}-message", role: "alert", class: "text-sm text-danger", data: { deferred_target: "message" })
+    end
+
+    def retry_button
+      text = I18n.t("modelrails_ui.deferred.retry", default: "Try again")
+      render(UI::ButtonComponent.new(text, variant: :outline, tone: :neutral, hidden: true, class: "mt-3",
+        "aria-describedby": "#{@id}-message", data: { deferred_target: "retry", action: "deferred#retry" }))
+    end
 
     def link
       text = I18n.t("modelrails_ui.deferred.open", default: "Open this section")

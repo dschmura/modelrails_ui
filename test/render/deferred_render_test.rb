@@ -40,6 +40,13 @@ class DeferredRenderTest < ViewComponent::TestCase
     assert_selector "p[role='alert']", exact_text: "", visible: :all
   end
 
+  def test_the_try_again_button_waits_out_of_sight
+    render_deferred
+
+    assert_selector "button[type='button'][hidden][data-action='deferred#retry']", exact_text: "Try again", visible: :all
+    assert_no_selector "button", visible: true
+  end
+
   # Without JavaScript the frame never loads.
   def test_a_page_without_javascript_links_to_the_address
     render_deferred

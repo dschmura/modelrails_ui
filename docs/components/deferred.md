@@ -53,9 +53,10 @@ what will arrive, so the page doesn't jump:
 
 ### When it can't load
 
-"This section couldn't load." takes the placeholder's place. That covers a lost
-connection, an error page, and any page without the frame in it, such as your sign-in
-page after a redirect. What had loaded before stays on the page.
+"This section couldn't load." and a "Try again" button take the placeholder's place. That
+covers a lost connection, an error page, and any page without the frame in it, such as
+your sign-in page after a redirect. "Try again" asks for the first address again, as
+often as it takes. What had loaded before stays on the page.
 
 If the answer has `<meta name="turbo-visit-control" content="reload">`, as some sign-in
 pages do, Turbo opens it in place of the whole page instead. Leave that tag out if people
@@ -101,5 +102,6 @@ A blank `id:` or `src:`, or an unknown `loading:`, raises `ArgumentError`.
 - **Guarantees:** the placeholder is hidden from screen readers when it is ours. The
   frame is marked busy while it loads, and screen readers hear "Loading…" once. Links
   you follow inside it afterwards say nothing extra. They hear at once when it can't load.
+  When "Try again" works, focus goes from the button to what arrived.
 - **You supply:** a heading outside it, so people know what is on its way, and a
   placeholder about as big as what arrives.
