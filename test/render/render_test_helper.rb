@@ -54,3 +54,12 @@ end
 
 # Wire up the UI acronym inflection so UI::ButtonComponent resolves correctly.
 ActiveSupport::Inflector.inflections(:en) { |i| i.acronym "UI" }
+
+# Runs the block as a production app would, then puts the environment back.
+def as_production
+  before = Rails.env
+  Rails.env = "production"
+  yield
+ensure
+  Rails.env = before
+end
