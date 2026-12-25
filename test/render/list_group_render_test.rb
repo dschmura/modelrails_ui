@@ -218,7 +218,7 @@ class ListGroupRenderTest < ViewComponent::TestCase
 
   # The other half of the posture: a bad flag must not 500 a production page.
   def test_active_without_href_degrades_instead_of_raising_in_production
-    with_production_rails_env do
+    as_production do
       render_inline(UI::ListGroupItemComponent.new("Billing", active: true))
     end
 
@@ -233,18 +233,11 @@ class ListGroupRenderTest < ViewComponent::TestCase
     assert_selector "li > a.bg-interactive[aria-current='page']", text: "Profile"
   end
 
-  private
+  def test_acting_as_production_puts_the_environment_back
+    before = Rails.env
 
-  # This harness is deliberately Rails-less — `rails/generators` defines Rails
-  # without `Rails.env` — so the production branch is unreachable unless Rails is
-  # given an env for the duration. Without this the degrade half is unproven.
-  def with_production_rails_env
-    require "action_controller/base" # loading it asks Rails.env for more than `production?`
-    env = Object.new
-    def env.production? = true
-    Rails.define_singleton_method(:env) { env }
-    yield
-  ensure
-    Rails.singleton_class.send(:remove_method, :env)
+    as_production { assert_predicate Rails.env, :production? }
+
+    assert_equal before, Rails.env
   end
 end
