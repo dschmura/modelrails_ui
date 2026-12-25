@@ -8,6 +8,7 @@ BrowserHarness.refreshing_scenario("refresh/date_picker", controllers: %w[date-p
   modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
   view = ActionController::Base.new.view_context
   state = {day: 5, name: "due_on", format: :iso}.merge(BrowserHarness.server_state.to_h)
+  sleep state[:slow] if state[:slow]
   picker = UI::DatePickerComponent.new(id: "dp", name: state[:name], label: "Due date", format: state[:format],
     max: state[:max] && Date.current.change(day: state[:max]),
     value: state[:time] || (state[:day] && Date.current.change(day: state[:day]))).render_in(view)
@@ -50,6 +51,17 @@ class DatePickerRefreshSystemTest < BrowserTestCase
     yield
   ensure
     page.driver.browser.page.command("Emulation.setLocaleOverride")
+  end
+
+  # Yields while the server is still answering.
+  def save_slowly(**state)
+    BrowserHarness.server_state = BrowserHarness.server_state.merge(slow: 0.5, **state)
+    expect_a_morph
+    click_button "Save"
+
+    assert_selector "form[aria-busy]"
+    yield
+    wait_for_the_morph
   end
 
   def field = find("[data-date-picker-target=hidden]", visible: :all).value
@@ -211,6 +223,78 @@ class DatePickerRefreshSystemTest < BrowserTestCase
     wait_for_the_morph
 
     assert_equal ["", "", []], [find("#dp-input").value, field, pressed_days]
+  end
+
+  def test_a_date_picked_while_the_form_is_saving_stays
+    open_picker(day: nil, path: "refresh/date_picker#{guarded}")
+    type(day(20))
+    save_slowly(day: 20) do
+      find("#dp-trigger").click
+      find("button[data-calendar-date-param='#{day(12)}']").click
+    end
+
+    assert_equal [day(12), day(12), [day(12)]], [find("#dp-input").value, field, pressed_days]
+    refresh_page(day: 20)
+
+    assert_equal [day(12), day(12), [day(12)]], [find("#dp-input").value, field, pressed_days]
+  end
+
+  def test_a_date_put_back_while_the_form_is_saving_stays_put_back
+    open_picker(path: "refresh/date_picker#{guarded}")
+    type(day(20))
+    save_slowly(day: 20) { type(day(5)) }
+
+    assert_equal [day(5), day(5), [day(5)]], [find("#dp-input").value, field, pressed_days]
+  end
+
+  # The refused form shows the date it was sent, which isn't saved.
+  ["due_on", nil].each do |name|
+    define_method(:"test_a_refused_date_stays_in_a_#{name ? "named" : "nameless"}_field_when_someone_else_changes_the_page") do
+      open_picker(name: name, path: "refresh/date_picker#{guarded}")
+      type(day(20))
+      save_slowly(day: 20, refuse: true) { nil }
+
+      assert_equal [day(20), [day(20)]], [find("#dp-input").value, pressed_days]
+      2.times { refresh_page(name: name, day: 7) }
+
+      assert_equal [day(20), [day(20)]], [find("#dp-input").value, pressed_days]
+      assert_equal day(20), field if name
+    end
+  end
+
+  def test_a_date_put_back_during_a_refused_save_stays_put_back
+    open_picker(path: "refresh/date_picker#{guarded}")
+    type(day(20))
+    save_slowly(day: 20, refuse: true) { type(day(5)) }
+
+    assert_equal [day(5), day(5), [day(5)]], [find("#dp-input").value, field, pressed_days]
+  end
+
+  def test_reset_after_a_refused_save_puts_back_the_date_the_server_has
+    open_picker(path: "refresh/date_picker#{guarded}")
+    type(day(20))
+    save_slowly(day: 20, refuse: true) { nil }
+    page.execute_script("document.forms[0].reset()")
+    page.evaluate_async_script("setTimeout(arguments[0], 20)")
+
+    assert_equal [day(5), day(5), [day(5)]], [find("#dp-input").value, field, pressed_days]
+  end
+
+  def test_a_date_changed_and_changed_back_without_a_save_follows_the_server
+    open_picker
+    type(day(20))
+    type(day(5))
+    refresh_page(day: 7)
+
+    assert_equal [day(7), day(7), [day(7)]], [find("#dp-input").value, field, pressed_days]
+  end
+
+  def test_a_nameless_fields_date_typed_while_the_form_is_saving_stays
+    open_picker(name: nil, path: "refresh/date_picker#{guarded}")
+    type(day(20))
+    save_slowly(day: 20) { type(day(12)) }
+
+    assert_equal [day(12), [day(12)]], [find("#dp-input").value, pressed_days]
   end
 
   # Turbo's copy of the page holds the typed date in every field, so it counts as the server's.

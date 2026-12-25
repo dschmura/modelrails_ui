@@ -111,6 +111,10 @@ module BrowserHarness
       stream = '<turbo-stream action="append" targets="main"><template><p>One more</p></template></turbo-stream>'
       return [200, {"content-type" => "text/vnd.turbo-stream.html"}, [stream]]
     end
+    # A save the server refuses: the form comes back as it was sent, which the test puts in server_state.
+    if path.start_with?("/save/") && BrowserHarness.server_state&.dig(:refuse)
+      return [422, {"content-type" => "text/html"}, [BrowserHarness.page(SCENARIOS[path.delete_prefix("/save/")])]]
+    end
     # A form's own save: redirect back to the page it was sent from.
     return [303, {"location" => path.delete_prefix("/save")}, []] if path.start_with?("/save/")
 
