@@ -1,0 +1,8 @@
+<%# ✗ The code is gone when the toast goes. Put it on the page. %>
+<%= ui :toaster, id: "toasts" %>
+
+<template id="code-toast">
+  <%= render UI::ToasterComponent::ToastComponent.new(message: "Your door code is 4821") %>
+</template>
+
+<%= ui(:toast_trigger, template: "code-toast", region: "toasts") { "Show my door code" } %>

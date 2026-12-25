@@ -23,8 +23,28 @@ module UI
   class ToastTriggerComponentPreview < ViewComponent::Preview
     include UIHelper
 
+    # @!group Examples
+
     # The toast is in the page already, in a `<template>`.
     def default
     end
+
+    # Your own region and markup. The region is a live region, empty from the start.
+    def your_own_region
+    end
+
+    # @!endgroup
+
+    # @!group Reference
+
+    # ## Don't — text people need later
+    #
+    # The toast goes away, perhaps before someone has read the code or written it down.
+    # Put it on the page.
+    # @label Don't · text people need later
+    def dont_hide_what_people_need
+    end
+
+    # @!endgroup
   end
 end
