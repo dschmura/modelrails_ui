@@ -4,8 +4,9 @@ require "system_test_helper"
 load_component "command", "command_component.rb.tt"
 load_component "context_menu", "context_menu_component.rb.tt"
 load_component "dropdown_menu", "dropdown_menu_component.rb.tt"
+load_component "tooltip", "tooltip_component.rb.tt"
 
-BrowserHarness.scenario("dropdown_menu_escape/in_a_dialog", controllers: %w[menu submenu],
+BrowserHarness.scenario("dropdown_menu_escape/in_a_dialog", controllers: %w[menu submenu floating],
   modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
   view = ActionController::Base.new.view_context
   menu = UI::DropdownMenuComponent.new.render_in(view) do |c|
@@ -14,7 +15,8 @@ BrowserHarness.scenario("dropdown_menu_escape/in_a_dialog", controllers: %w[menu
     c.with_item(submenu: "Share") { |sub| sub.with_item { "Email" } }
     nil
   end
-  view.tag.dialog(menu + view.tag.button("Save", type: "button") + view.tag.dialog(view.tag.button("Got it", type: "button"), id: "notice"), id: "outer")
+  tooltip = UI::TooltipComponent.new(text: "Two people can edit", id: "tip").render_in(view) { "Shared" }
+  view.tag.dialog(menu + tooltip + view.tag.button("Save", type: "button") + view.tag.dialog(view.tag.button("Got it", type: "button"), id: "notice"), id: "outer")
 end
 
 BrowserHarness.scenario("dropdown_menu_escape/under_a_palette", controllers: %w[menu command],
@@ -130,6 +132,35 @@ class DropdownMenuEscapeSystemTest < BrowserTestCase
 
     assert_no_button "Edit"
     assert_selector "#outer[open]"
+  end
+
+  # The tooltip under the mouse is on top, and takes the first Escape.
+  def test_it_dismisses_a_tooltip_and_then_closes_the_menu
+    find("[aria-describedby=tip]").hover
+    press(:Escape)
+
+    assert_selector "[aria-describedby=tip][data-dismissed]"
+    assert_button "Edit"
+    press(:Escape)
+
+    assert_no_button "Edit"
+    assert_selector "#outer[open]"
+  end
+
+  def test_it_dismisses_a_tooltip_and_then_closes_the_submenu
+    press(:Down)
+    press(:Right)
+
+    assert_equal "Email", focused
+    find("[aria-describedby=tip]").hover
+    press(:Escape)
+
+    assert_selector "[aria-describedby=tip][data-dismissed]"
+    assert_button "Email"
+    press(:Escape)
+
+    assert_no_button "Email"
+    assert_button "Edit"
   end
 
   def test_a_dialog_on_top_closes_first

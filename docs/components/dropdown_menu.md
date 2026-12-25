@@ -107,9 +107,9 @@ on-screen. Placement is CSS anchor positioning: the panel is `position: fixed`
 
 Choosing an item in a submenu closes the whole menu and returns focus to the trigger.
 
-`Escape` closes one layer at a time: a dialog open on top first, then an open submenu, then
-the menu, then what the menu is in. It works when nothing has focus too, such as after the
-focused element was removed.
+`Escape` closes one layer at a time: a dialog open on top or a tooltip under the mouse
+first, then an open submenu, then the menu, then what the menu is in. It works when nothing
+has focus too, such as after the focused element was removed.
 
 ## Accessibility
 
