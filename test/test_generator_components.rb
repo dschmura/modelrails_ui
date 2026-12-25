@@ -528,7 +528,7 @@ class TestGeneratorComponents < Minitest::Test
     assert_includes source, "renders_many :items"
     assert_includes source, "VARIANTS"
     assert_includes source, ":success"
-    assert_includes source, ":destructive"
+    assert_includes source, ":danger"
     assert_includes source, ":warning"
   end
 
