@@ -21,7 +21,8 @@ module UI
       end
 
       data = add_caller_data(controller: "toast-trigger", action: "toast-trigger#show",
-        toast_trigger_template_value: @template, toast_trigger_region_value: @region)
+        toast_trigger_template_value: @template, toast_trigger_region_value: @region,
+        toast_trigger_debug_value: Rails.env.local?)
       render(UI::ButtonComponent.new(**@html_attrs, data: data)) { content }
     end
 

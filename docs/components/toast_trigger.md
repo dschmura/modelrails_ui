@@ -64,6 +64,9 @@ The block is the button's text. A blank `template:` or `region:` raises `Argumen
 and so does a button with neither text nor an `aria-label`. Your own `data:` is kept, and
 a `controller` or `action` in it runs beside the component's.
 
+In development and test, pressing the button logs an error in the browser's console when
+the template or the region is missing, or when the region isn't a live region.
+
 ## When to use
 
 - Pressing a button only needs a short answer, and the page already knows it.
