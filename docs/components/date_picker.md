@@ -58,8 +58,10 @@ syncs the text.
 A form's Reset button puts back the text, the submitted value and the calendar's day.
 
 A date someone has typed or picked stays when Turbo refreshes the page, until the form
-saves or comes back with errors, or `min:`/`max:` no longer allow it. After that, and in a
-field nobody has changed, the server's date shows.
+saves, or `min:`/`max:` no longer allow it. After that, and in a field nobody has changed,
+the server's date shows. A date entered while the form is saving stays too, and so does
+one whose form came back with errors. Inside a `<turbo-frame>` both are still lost: the frame
+replaces the date picker.
 
 The calendar opens on the month of the stored date, typed or picked. Without one it
 opens on this month, or on the nearest month `min:`/`max:` allow.
