@@ -38,7 +38,7 @@ module UI
       content_tag(:div, safe_join([ frame, status, message, retry_button, link ]), **merge_html_attrs({
         id: "#{@id}-section",
         data: add_caller_data(controller: "deferred", action: ACTIONS, deferred_src_value: @src,
-          deferred_loading_value: loading_text, deferred_failed_value: failed_text)
+          deferred_loading_value: loading_text, deferred_failed_value: failed_text, deferred_unsure_value: unsure_text)
       }, @html_attrs))
     end
 
@@ -60,6 +60,10 @@ module UI
 
     def failed_text
       I18n.t("modelrails_ui.deferred.failed", default: "This section couldn't load.")
+    end
+
+    def unsure_text
+      I18n.t("modelrails_ui.deferred.unsure", default: "We can't tell if that worked. Anything you typed is still here.")
     end
 
     def frame

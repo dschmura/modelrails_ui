@@ -71,6 +71,14 @@ could lose what they typed elsewhere on the page.
 If an answer had begun to arrive before the component's script started, it gets ten seconds
 more. Then the message shows, and an answer that still comes takes its place.
 
+A form is different. If its answer is an error page, an empty error or a sign-in page, or
+never comes, the part says "We can't tell if that worked. Anything you typed is still
+here." What was typed stays, and there is no "Try again", because that would load the part
+again and empty the form. People press your own button again. A form with only a button,
+such as "Delete", says the same, and the part keeps updating. An error you send as a Turbo
+Stream speaks for itself. A form in another frame inside the part is that frame's
+business, and Turbo writes "Content missing" there.
+
 ### When the page refreshes itself
 
 What has loaded stays on the page, and the frame asks its address for anything new. It
