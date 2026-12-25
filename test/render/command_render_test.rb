@@ -109,6 +109,12 @@ class CommandRenderTest < ViewComponent::TestCase
     end
   end
 
+  def test_every_item_is_at_least_44px_high
+    render_basic
+
+    assert_selector "button[data-command-value].min-h-input", count: 2
+  end
+
   # The field is what takes the click, so it has the height and the row grows to fit it.
   def test_the_search_field_is_44px_high
     render_basic
