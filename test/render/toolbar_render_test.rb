@@ -55,4 +55,13 @@ class ToolbarRenderTest < ViewComponent::TestCase
     assert_includes toolbar[:class].split, "gap-4"
     refute_includes toolbar[:class].split, "gap-2"
   end
+
+  def test_the_callers_data_runs_beside_the_wiring
+    [{data: {controller: "shop", action: "shop#save"}}, {"data-controller": "shop", "data-action": "shop#save"}].each do |given|
+      render_toolbar(**given)
+
+      assert_equal %w[toolbar shop], toolbar["data-controller"].split
+      assert_equal %w[keydown->toolbar#passMenuButton:capture keydown->toolbar#move focusin->toolbar#remember shop#save], toolbar["data-action"].split
+    end
+  end
 end
