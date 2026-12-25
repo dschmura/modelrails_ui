@@ -99,6 +99,12 @@ after the Back button, a `value:` from the server too.
 The tag needs the component's JavaScript. If a page sends a `value:` and loads its
 controllers late, put `<% turbo_exempts_page_from_cache %>` on that page as well.
 
+## With form_draft
+
+`form_draft` never saves this field, shown or masked. There is nothing to set. Your own
+script that stores form fields should skip `[data-form-draft-ignore]` too, because a
+shown field has `type="text"`.
+
 ## Strings
 
 | Key | Default |

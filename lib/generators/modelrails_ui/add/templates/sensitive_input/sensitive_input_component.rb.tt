@@ -52,11 +52,12 @@ module UI
       content_tag(:div, class: "flex items-center gap-2") { safe_join([ input, toggle ]) }
     end
 
-    # Browsers may send text they check for spelling to a server.
+    # Browsers may send text they check for spelling to a server. form_draft skips password fields by
+    # their type, and this one has another type while it is shown.
     def input
       attrs = { id: @id, name: @name, value: @value, autocomplete: @autocomplete,
                 spellcheck: "false", autocapitalize: "none", autocorrect: "off",
-                data: { sensitive_input_target: "input" } }
+                data: { sensitive_input_target: "input", form_draft_ignore: true } }
       attrs[:"aria-label"] = @label if @label_hidden
       render(UI::InputComponent.new(type: "password", **merge_html_attrs(attrs, @html_attrs)))
     end
