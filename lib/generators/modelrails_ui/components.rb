@@ -42,7 +42,8 @@ module ModelrailsUi
         "hover_card" => {source: "popover/floating_controller.js", name: "floating"},
         "context_menu" => {source: "dropdown_menu/menu_controller.js", name: "menu"},
         "menubar" => {source: "dropdown_menu/menu_controller.js", name: "menu"},
-        "gallery" => {source: "dialog/modal_controller.js", name: "modal"}
+        "gallery" => {source: "dialog/modal_controller.js", name: "modal"},
+        "sensitive_input" => {source: "copy/copy_controller.js", name: "copy"}
       }.freeze
 
       # Shared ES modules — plain modules, NOT Stimulus controllers. Some behaviour has to
@@ -165,10 +166,11 @@ module ModelrailsUi
       # generator installs these transitively — without this, `add form_builder`
       # in a bare app installs a file that NameErrors on the first field.
       DEPENDENCIES = {
-        "form_builder" => %w[form_field input textarea file_input select label error_summary],
+        "form_builder" => %w[form_field input textarea file_input select label error_summary sensitive_input],
         "copy" => %w[button input],
         "date_picker" => %w[calendar],
         "form_field" => %w[label],
+        "sensitive_input" => %w[button input label],
         "table" => %w[scroll_area]
       }.freeze
 
