@@ -138,5 +138,6 @@ names `:alert` (→ `:warning`) and `:error` (→ `:danger`) are accepted too.
 
 ### Old names
 Before 0.28 a toast also took `variant:` for `severity:`, and `:destructive` for
-`:danger`. In Ruby both now raise `ArgumentError` in every environment, and the
-message says what to write instead.
+`:danger`. Both now raise `ArgumentError` in every environment, and the message says
+what to write instead. A `toaster:add` event with an old name shows no toast and logs
+the same message in the browser's console.

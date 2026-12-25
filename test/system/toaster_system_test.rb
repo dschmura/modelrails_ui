@@ -102,4 +102,35 @@ class ToasterSystemTest < BrowserTestCase
     assert_axe_clean
     assert_no_stimulus_errors
   end
+
+  def errors_after_adding(detail)
+    visit_scenario("toaster")
+    page.execute_script("window.dispatchEvent(new CustomEvent('toaster:add', { detail: arguments[0] }))", detail)
+    page.evaluate_script("window.__stimulusErrors").join
+  end
+
+  def test_an_event_with_variant_says_to_write_severity
+    errors = errors_after_adding(message: "Late", variant: "destructive")
+
+    assert_includes errors, 'toaster: use severity: "danger" instead of variant: "destructive"'
+    assert_no_selector "[data-toaster-target=toast]", text: "Late"
+  end
+
+  def test_an_event_with_a_variant_it_never_had_lists_the_severities
+    errors = errors_after_adding(message: "Late", variant: "bogus")
+
+    assert_includes errors, 'toaster: use severity: instead of variant: "bogus". Severities: default, info, success, warning, danger'
+  end
+
+  def test_an_event_with_severity_destructive_says_to_write_danger
+    errors = errors_after_adding(message: "Late", severity: "destructive")
+
+    assert_includes errors, 'toaster: use severity: "danger" instead of severity: "destructive"'
+  end
+
+  def test_an_event_with_a_flash_key_still_shows_its_toast
+    assert_empty errors_after_adding(message: "Late", severity: "error")
+
+    assert_selector "[data-toaster-target=toast][role=alert]", text: "Late"
+  end
 end
