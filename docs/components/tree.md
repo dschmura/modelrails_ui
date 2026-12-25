@@ -57,13 +57,19 @@ its own page first inside:
 <% end %>
 ```
 
+What someone opened stays open when the page refreshes itself, and when they come back
+with the Back button. An item whose count changes, such as "Inbox (3)" to "Inbox (4)",
+is still the same item. So is one with a new label in the same place. If an item can get
+a new label and move at once, give it its own `id:`.
+
 Without JavaScript, everything is open and the links work. If JavaScript is on but the
 tree's script doesn't load, closed items stay hidden and nothing opens them.
 
 ### Ids
 
 Each item gets an id made from the tree's label and the labels above it, so it is the
-same on every render. If two trees on one page have the same label, give each its own
+same on every render, but changes when one of those labels does. If you link to an item,
+give it its own `id:`. If two trees on one page have the same label, give each its own
 `id:`.
 
 ## Keyboard
