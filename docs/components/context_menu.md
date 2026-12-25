@@ -81,6 +81,8 @@ corner. If it would not fit there, it moves to stay inside the window.
 
 WCAG 2.2 AAA. Proven by `spec/system/ui/context_menu_component_spec.rb` in the host app.
 
+Items are at least 44px high. A long label wraps and makes its item taller.
+
 ## When to use
 
 - A region (a row, a card, a canvas, a file tile) exposes contextual actions on right-click.
