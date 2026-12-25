@@ -134,5 +134,9 @@ The app's `shared/_toasts` flash pipeline names its severities after Rails flash
 keys — there, `:alert` means *warning* and `:error`/`:alert` map to danger. This
 gem component instead names severities after the canonical SIGNAL axis, so
 `:warning` is warning and `:danger` is danger. To smooth that mismatch, the flash
-names `:alert` (→ `:warning`) and `:error` (→ `:danger`) are accepted as aliases.
-The legacy gem name `:destructive` is also accepted as an alias for `:danger`.
+names `:alert` (→ `:warning`) and `:error` (→ `:danger`) are accepted too.
+
+### Old names
+Before 0.28 a toast also took `variant:` for `severity:`, and `:destructive` for
+`:danger`. In Ruby both now raise `ArgumentError` in every environment, and the
+message says what to write instead.
