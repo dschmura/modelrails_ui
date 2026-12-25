@@ -49,6 +49,9 @@ Clicking the overlay or pressing `Escape` closes the drawer. The drag handle is 
 Give it a fixed `id:`, or a Turbo refresh closes it. See
 [Dialog](dialog.md#on-a-page-that-refreshes-itself), which behaves the same way.
 
+A form inside it that saves and redirects closes it, and what someone typed while it was
+saving is lost.
+
 ## When to use
 
 - A bottom sheet is the right pattern for mobile-friendly secondary actions
