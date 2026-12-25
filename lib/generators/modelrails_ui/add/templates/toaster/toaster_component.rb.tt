@@ -86,11 +86,8 @@ module UI
         }
       }.freeze
 
-      # Deprecated / flash-pipeline severity aliases → canonical signal severity.
-      # `destructive` is the legacy gem name for `danger`; `alert`/`error` are the
-      # app `shared/_toasts` flash names (Rails-flash semantics, where `:alert` reads
-      # as a warning and `:error` as danger). See the class-level collision note.
-      SEVERITY_ALIASES = { destructive: :danger, error: :danger, alert: :warning }.freeze
+      # Flash keys an app can pass as they are: Rails' own `alert`, and the usual `error`.
+      FLASH_SEVERITIES = { error: :danger, alert: :warning }.freeze
 
       # Live-region urgency by severity: only `danger` interrupts (assertive); every
       # other severity announces politely.
@@ -114,13 +111,13 @@ module UI
       # message:  toast body (required)
       # title:    optional bold heading
       # severity: :default | :info | :success | :warning | :danger
-      #           (aliases: :destructive/:error → :danger, :alert → :warning;
-      #            `variant:` is accepted as a deprecated alias for `severity:`)
+      #           (and the flash keys :error → :danger, :alert → :warning)
       # duration: auto-dismiss in ms; 0 = no auto-dismiss (default: 4000)
-      def initialize(message:, title: nil, severity: :default, variant: nil, duration: 4000, **html_attrs)
+      def initialize(message:, title: nil, severity: :default, duration: 4000, **html_attrs)
+        refuse_variant(html_attrs[:variant]) if html_attrs.key?(:variant)
         @message = message
         @title = title
-        @severity = resolve_severity(severity, variant)
+        @severity = resolve_severity(severity)
         @duration = duration.to_i
         @extra_class = html_attrs.delete(:class)
         # Merge the caller's `data:` with the component's own (target + duration param)
@@ -149,22 +146,29 @@ module UI
 
       private
 
-      # Resolve the severity, accepting the deprecated `variant:` alias and the flash
-      # / legacy severity names. Fail loud on an unknown severity in development/test
-      # so misuse is caught immediately; fall back to :default in production so a bad
-      # severity never 500s a page. The Rails.respond_to?(:env) guard stays correct
-      # even when Rails is defined but Rails.env isn't booted (the gem's Rails-less
-      # render tests load rails/generators, which defines Rails without Rails.env).
-      def resolve_severity(severity, variant)
-        sev = (variant || severity).to_sym
-        sev = SEVERITY_ALIASES.fetch(sev, sev)
+      # Raises in production too. As an HTML attribute it would leave an error looking like any toast.
+      def refuse_variant(given)
+        severity = given.to_s == "destructive" ? :danger : given.to_s.to_sym
+        if SEVERITIES.key?(severity) || FLASH_SEVERITIES.key?(severity)
+          raise ArgumentError, "toaster: use severity: #{severity.inspect} instead of variant: #{given.to_sym.inspect}"
+        end
+
+        raise ArgumentError, "toaster: use severity: instead of variant: #{given.inspect}. Severities: #{SEVERITIES.keys.join(", ")}"
+      end
+
+      # An unknown severity raises, except in production, where it shows as the default toast.
+      # The old name for `:danger` raises there too: a failure must not look like any other toast.
+      def resolve_severity(severity)
+        sev = severity.to_sym
+        raise ArgumentError, "toaster: use severity: :danger instead of severity: :destructive" if sev == :destructive
+
+        sev = FLASH_SEVERITIES.fetch(sev, sev)
         return sev if SEVERITIES.key?(sev)
 
         unless defined?(Rails) && Rails.respond_to?(:env) && Rails.env.production?
           raise ArgumentError,
             "UI::ToasterComponent::ToastComponent: unknown severity #{sev.inspect}. " \
-            "Expected one of: #{SEVERITIES.keys.join(", ")} " \
-            "(aliases — destructive/error→danger, alert→warning)."
+            "Expected one of: #{SEVERITIES.keys.join(", ")} (or a flash key: error, alert)."
         end
 
         :default
