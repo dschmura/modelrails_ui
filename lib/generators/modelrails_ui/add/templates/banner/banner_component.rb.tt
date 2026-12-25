@@ -16,6 +16,7 @@ module UI
       info:        "bg-info-surface border-info-border text-info",
       success:     "bg-success-surface border-success-border text-success",
       warning:     "bg-warning-surface border-warning-border text-warning",
+      danger:      "bg-danger-surface border-danger-border text-danger",
       destructive: "bg-danger-surface border-danger-border text-danger"
     }.freeze
 
@@ -30,6 +31,7 @@ module UI
       info:        "hover:bg-info-hover",
       success:     "hover:bg-success-hover",
       warning:     "hover:bg-warning-hover",
+      danger:      "hover:bg-danger-hover",
       destructive: "hover:bg-danger-hover"
     }.freeze
 
