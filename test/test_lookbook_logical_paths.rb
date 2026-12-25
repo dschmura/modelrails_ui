@@ -33,6 +33,7 @@ class TestLookbookLogicalPaths < Minitest::Test
     "tag_group" => "Forms & Inputs",
     "autocomplete" => "Forms & Inputs",
     "button" => "Actions", "button_group" => "Actions", "speed_dial" => "Actions", "command" => "Actions",
+    "toolbar" => "Actions",
     "dialog" => "Overlays", "drawer" => "Overlays", "sheet" => "Overlays",
     "popover" => "Overlays", "tooltip" => "Overlays", "hover_card" => "Overlays",
     "dropdown_menu" => "Overlays", "context_menu" => "Overlays", "menubar" => "Overlays",

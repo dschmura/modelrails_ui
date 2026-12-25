@@ -113,8 +113,9 @@ ledger is human judgment (Tier + Notes) only.
 | sensitive_input | hardened | Masked field for a secret (2026-12-25): a real label or an `aria-label`; `type:` can't be overridden; no spelling check; `input` supplies the error state, the 44px height and `focus-ring`. 0a; app 0b lands with adoption. |
 | tag_group | hardened | Removable tags (2026-12-25): a named group with a real list; one hidden field per tag and one blank, so removing them all is saved; a blank label or value and a repeated value raise. 0a; app 0b lands with adoption. |
 | autocomplete | hardened | Text field with suggestions (2026-12-25): any text is sent, so there is no hidden value; an option with a value behind it raises and names `combobox`; `input` supplies the error state, the 44px height and `focus-ring`. 0a; app 0b lands with adoption. |
+| toolbar | hardened | Named group of controls (2026-12-25): `role="toolbar"` needs a label; blank label and unknown `orientation:` raise. One Tab stop that skips disabled and hidden controls and survives a refresh; arrows, Home and End move; a text box keeps its arrows until its edge. 0a + browser lane; app 0b lands with adoption. |
 
-**Hardening program COMPLETE** — all 98 components are `proven` (0a + app 0b/AAA), `hardened` (gem 0a; `wysiwyg`/`toaster` are superseded in this host and adopt no app 0b), or `gem-0a-proven / app-0b-pending` (form_draft, form_builder, error_summary). No `experimental` components remain. (98 counts the `menubar_menu` sub-component row; the generator catalog itself is 97.)
+**Hardening program COMPLETE** — all 99 components are `proven` (0a + app 0b/AAA), `hardened` (gem 0a; `wysiwyg`/`toaster` are superseded in this host and adopt no app 0b), or `gem-0a-proven / app-0b-pending` (form_draft, form_builder, error_summary). No `experimental` components remain. (99 counts the `menubar_menu` sub-component row; the generator catalog itself is 98.)
 
 **Sibling templates to copy:** `alert` is the canonical Wave 1 reference. Copy its render test
 (`test/render/alert_render_test.rb`), template-backed preview, and — for 0b — its preview-host
