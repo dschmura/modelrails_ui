@@ -92,6 +92,9 @@ and neither does one answered with a Turbo Stream. A save that redirects closes 
 when the new page renders it with `open: true`, so put the steps of a longer form in a
 `<turbo-frame>`.
 
+A save that succeeds and redirects closes it even if someone kept typing while it was
+saving, and what they typed meanwhile is lost.
+
 ## When to use
 
 - You need a focus-trapped modal for a confirmation, form, or detail overlay.

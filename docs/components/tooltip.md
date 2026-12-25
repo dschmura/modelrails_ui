@@ -113,7 +113,7 @@ classes for the given side (default `:top`); an unknown side raises `KeyError`.
 | `text` | String | required | Tooltip bubble text |
 | `id` | String | auto `tooltip-<hex>` | Bubble element ID; wired to `aria-describedby` on the wrapper |
 | `side` | Symbol | `:top` | `:top`, `:bottom`, `:left`, or `:right` |
-| `**html_attrs` | Hash | — | Forwarded to the outer `<span>` wrapper |
+| `**html_attrs` | Hash | — | Forwarded to the outer `<span>` wrapper. A `data:` adds to the wiring and can't replace it: your `controller` and `action` run after the tooltip's own |
 
 ## When to use
 

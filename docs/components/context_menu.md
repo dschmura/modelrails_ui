@@ -51,6 +51,8 @@ yours runs after the menu's own:
 <% c.with_item(data: { action: "click->report#print" }) { "Print" } %>
 ```
 
+A `data:` on the menu itself works the same way, for a `controller` as well as an `action`.
+
 Pass `label:` to name the menu explicitly (`aria-label`); omit it to name the menu by
 the host region (`aria-labelledby`) — prefer `label:` when the host is large.
 

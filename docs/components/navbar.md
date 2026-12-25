@@ -38,7 +38,7 @@ hamburger that discloses a stacked menu.
 | Key | Action |
 |-----|--------|
 | `Enter` / `Space` on the hamburger | Toggle the mobile menu (syncs `aria-expanded`) |
-| `Escape` | Close the mobile menu, return focus to the hamburger |
+| `Escape` | Close the mobile menu, return focus to the hamburger. A tooltip under the mouse, or a dialog on top, goes first |
 | `Tab` out of the navbar | Close the mobile menu |
 | click outside | Close the mobile menu |
 

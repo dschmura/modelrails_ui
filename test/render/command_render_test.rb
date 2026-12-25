@@ -109,6 +109,15 @@ class CommandRenderTest < ViewComponent::TestCase
     end
   end
 
+  # The field is what takes the click, so it has the height and the row grows to fit it.
+  def test_the_search_field_is_44px_high
+    render_basic
+    field = page.find("input[role='combobox']")
+
+    assert_includes field[:class].split, "min-h-input"
+    refute_includes field.find(:xpath, "..")[:class].split, "h-10"
+  end
+
   # Semantic AAA tokens, not raw palette: the panel sits on the overlay surface and
   # the scrim uses the neutral ramp (no literal `bg-black`).
   def test_renders_with_semantic_tokens_not_raw_palette
