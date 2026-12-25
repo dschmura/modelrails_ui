@@ -33,17 +33,17 @@ Creates `app/components/ui/banner_component.rb`.
 | `default` | Neutral, matches the page background |
 | `info` | Blue tones |
 | `warning` | Yellow tones |
-| `destructive` | Red tones |
+| `danger` | Red tones |
 | `success` | Green tones |
 
 ```erb
 <%= ui :banner, "Trial expires in 3 days.",          variant: :warning %>
-<%= ui :banner, "Payment failed. Update billing.",   variant: :destructive %>
+<%= ui :banner, "Payment failed. Update billing.",   variant: :danger %>
 <%= ui :banner, "Deployment succeeded.",             variant: :success %>
 <%= ui :banner, "Read the updated privacy policy.",  variant: :info %>
 ```
 
-`default` · `info` · `success` · `warning` · `destructive`
+`default` · `info` · `success` · `warning` · `danger`
 Signal variants use the tinted-surface treatment (`bg-<signal>-surface` +
 `border-<signal>-border` + `text-<signal>`), never a solid signal fill.
 
