@@ -67,6 +67,13 @@ class SpeedDialRenderTest < ViewComponent::TestCase
       text: "Upload", visible: :all
   end
 
+  # A button centres its text and a link doesn't, so a long label that wraps needs telling.
+  def test_actions_are_44px_high_and_a_wrapped_label_starts_at_the_same_edge
+    render_dial
+
+    assert_selector "[data-speed-dial-target='panel'] > .min-h-input.text-start", count: 2, visible: :all
+  end
+
   def test_unknown_position_raises
     assert_raises(ArgumentError) do
       render_inline(UI::SpeedDialComponent.new(position: :bogus))

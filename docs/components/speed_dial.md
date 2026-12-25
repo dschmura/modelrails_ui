@@ -100,6 +100,7 @@ Pass a block with `data-*` attributes instead of `href:` for JavaScript-triggere
 - The FAB and every action carry the AAA offset `focus-ring` (never a box-shadow
   `ring`, which is clipped by `overflow:hidden` ancestors and vanishes in
   forced-colors mode).
+- The FAB and every action are at least 44px high.
 - The `+` glyph is decorative (`aria-hidden`); the accessible name comes from
   `aria-label`.
 - `position:` is fail-loud — an unknown value raises in dev rather than silently
