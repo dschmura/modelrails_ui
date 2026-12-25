@@ -70,6 +70,9 @@ tethered to the bar item.
 
 WCAG 2.2 AAA. Proven by `spec/system/ui/menubar_component_spec.rb` in the host app.
 
+The buttons on the bar and the items in the menus are at least 44px high. A long label wraps
+and makes its item taller.
+
 ## When to use
 
 - An app-level command bar (File / Edit / View …) where one row exposes several menus.

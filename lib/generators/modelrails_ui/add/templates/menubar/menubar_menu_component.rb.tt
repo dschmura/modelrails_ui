@@ -27,7 +27,7 @@ module UI
 
     # Bar-item button (also the submenu's `menu` trigger). `aria-expanded:` highlights it
     # while its submenu is open. Focus-visible ring; disabled-safe.
-    TRIGGER = "flex cursor-pointer select-none items-center rounded-sm px-3 py-1.5 text-sm " \
+    TRIGGER = "flex cursor-pointer select-none min-h-input items-center rounded-sm px-3 py-1.5 text-sm " \
               "font-medium outline-none " \
               "hover:bg-surface-sunken hover:text-text-heading " \
               "focus-visible:bg-surface-sunken focus-visible:text-text-heading " \
@@ -41,7 +41,7 @@ module UI
     # Submenu item — identical to dropdown_menu's ITEM (focus-visible highlight + aria-disabled
     # treatment + SVG normalisation).
     ITEM = "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm " \
-           "px-2 py-1.5 text-sm outline-none " \
+           "min-h-input px-2 py-1.5 text-sm outline-none " \
            "hover:bg-surface-sunken hover:text-text-heading " \
            "focus-visible:bg-surface-sunken focus-visible:text-text-heading " \
            "aria-disabled:pointer-events-none aria-disabled:opacity-60 aria-disabled:cursor-not-allowed " \
