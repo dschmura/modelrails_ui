@@ -18,15 +18,15 @@ module UI
   #   pending the consuming app's 0b axe row), including the adaptive signal treatments
   #   (`danger`/`success`/`info`/`warning`) that stay legible in dark mode.
   # - **You supply:** an accessible name when the badge conveys status not already in
-  #   the surrounding text, and a valid `variant` (an unknown one raises in development).
+  #   the surrounding text, and a valid `variant` and `tone` pair (an unproven one
+  #   raises in development).
   #
   # ## Cells (variant × tone)
   # Two-axis API: `variant:` (shape — `solid` · `soft` · `outline` · `ghost` · `link`)
   # × `tone:` (signal — `primary` · `neutral` · `info` · `success` · `warning` ·
   # `danger`). Only the 10 shipped cells render; signal tones live on the SOFT
   # variant as tinted chips (soft `*-surface` + saturated `text-<level>`, matching
-  # the alert + toast cards). Legacy flat `variant:` values still render via a
-  # deprecation shim — write the two axes in new code.
+  # the alert + toast cards).
   # @logical_path Feedback & Status
   class BadgeComponentPreview < ViewComponent::Preview
     include UIHelper
@@ -45,7 +45,7 @@ module UI
     def default
     end
 
-    # Lower-emphasis label — the `soft`/`primary` cell (the legacy `secondary`).
+    # Lower-emphasis label — the `soft`/`primary` cell.
     def secondary
     end
 
@@ -68,12 +68,6 @@ module UI
 
     # Error / removed / failed status — the `soft`/`danger` tinted chip; keeps a danger focus ring.
     def danger
-    end
-
-    # The legacy-shim demo: historical flat values (here `variant: :destructive`)
-    # still resolve to their cell (`soft`/`danger`) byte-identically. New code
-    # writes the two axes.
-    def destructive
     end
 
     # Outlined label — the `outline`/`neutral` cell, a border with no fill.

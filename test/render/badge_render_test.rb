@@ -18,25 +18,42 @@ class BadgeRenderTest < ViewComponent::TestCase
     assert_selector "span.text-text-on-interactive"
   end
 
-  # Back-compat lock: every legacy flat `variant:` value must keep rendering its
-  # exact marker class (byte-identical output through the deprecation shim). The
-  # 9 historical variants + `destructive` alias.
   {
-    default: "bg-interactive",
-    secondary: "bg-interactive-subtle",
-    info: "bg-info-surface",
-    success: "bg-success-surface",
-    warning: "bg-warning-surface",
-    danger: "bg-danger-surface",
-    destructive: "bg-danger-surface",
-    outline: "border-border",
-    ghost: "[a&]:hover:bg-surface-sunken",
-    link: "underline-offset-4"
-  }.each do |legacy, marker|
-    define_method("test_legacy_variant_#{legacy}_still_renders") do
-      render_inline(UI::BadgeComponent.new("X", variant: legacy))
+    default: "variant: :solid, tone: :primary",
+    secondary: "variant: :soft, tone: :primary",
+    info: "variant: :soft, tone: :info",
+    success: "variant: :soft, tone: :success",
+    warning: "variant: :soft, tone: :warning",
+    danger: "variant: :soft, tone: :danger",
+    destructive: "variant: :soft, tone: :danger",
+    outline: "variant: :outline, tone: :neutral",
+    ghost: "variant: :ghost, tone: :neutral"
+  }.each do |old, replacement|
+    define_method("test_the_old_name_#{old}_raises_and_names_its_replacement") do
+      error = assert_raises(ArgumentError) { UI::BadgeComponent.new("X", variant: old) }
 
-      assert_selector "span.#{marker.gsub(/[\[\]()&:]/) { |c| "\\#{c}" }}"
+      assert_equal "badge: use #{replacement} instead of variant: :#{old}", error.message
+    end
+  end
+
+  def test_an_old_name_raises_in_production_too
+    as_production do
+      assert_raises(ArgumentError) { UI::BadgeComponent.new("X", variant: "danger") }
+    end
+  end
+
+  def test_link_alone_is_still_a_link_styled_badge
+    render_inline(UI::BadgeComponent.new("X", variant: :link))
+
+    assert_selector "span[data-variant='link'][data-tone='primary']"
+  end
+
+  # It used to show as `:neutral`. Falling back to a filled badge would be a silent change.
+  def test_a_shape_with_a_tone_it_never_had_raises_in_production_too
+    as_production do
+      error = assert_raises(ArgumentError) { UI::BadgeComponent.new("X", variant: :outline, tone: :danger) }
+
+      assert_equal "badge: use variant: :outline, tone: :neutral instead of variant: :outline, tone: :danger", error.message
     end
   end
 
@@ -45,31 +62,23 @@ class BadgeRenderTest < ViewComponent::TestCase
   # text-white. No focus-ring here — a span is not focusable (#147); see
   # test_span_badge_carries_no_focus_ring_or_invalid_ring below.
   def test_danger_uses_tinted_surface
-    render_inline(UI::BadgeComponent.new("Error", variant: :danger))
+    render_inline(UI::BadgeComponent.new("Error", variant: :soft, tone: :danger))
 
     assert_selector "span.bg-danger-surface.text-danger.border-danger-border"
     refute_selector "span.text-white"
   end
 
-  # `destructive` is a non-breaking alias for the canonical `danger` — identical fill
-  # (the SOFT chip, NOT a solid fill).
-  def test_destructive_alias_renders_as_danger
-    render_inline(UI::BadgeComponent.new("Error", variant: :destructive))
-
-    assert_selector "span.bg-danger-surface.text-danger.border-danger-border"
-  end
-
   # Tinted signal chips (only AAA semantic tokens, never raw palette): soft *-surface
   # background + saturated text-<level> + *-border, matching the alert + toast cards.
   def test_info_uses_tinted_surface
-    render_inline(UI::BadgeComponent.new("Note", variant: :info))
+    render_inline(UI::BadgeComponent.new("Note", variant: :soft, tone: :info))
 
     assert_selector "span.bg-info-surface.text-info.border-info-border"
     refute_selector "span.text-white"
   end
 
   def test_success_uses_tinted_surface
-    render_inline(UI::BadgeComponent.new("Done", variant: :success))
+    render_inline(UI::BadgeComponent.new("Done", variant: :soft, tone: :success))
 
     assert_selector "span.bg-success-surface.text-success.border-success-border"
     refute_selector "span.text-white"
@@ -78,13 +87,12 @@ class BadgeRenderTest < ViewComponent::TestCase
   # warning is tinted (soft amber surface + dark amber text), NOT a solid bg-warning
   # fill (amber-900 = a dark brown chip) and NOT text-text-heading (low-contrast).
   def test_warning_uses_tinted_surface
-    render_inline(UI::BadgeComponent.new("Careful", variant: :warning))
+    render_inline(UI::BadgeComponent.new("Careful", variant: :soft, tone: :warning))
 
     assert_selector "span.bg-warning-surface.text-warning.border-warning-border"
     refute_selector "span.text-text-heading"
   end
 
-  # New two-axis API: variant: (shape) × tone: (signal).
   def test_two_axis_soft_info_renders_info_chip
     render_inline(UI::BadgeComponent.new("Note", variant: :soft, tone: :info))
 
@@ -137,7 +145,7 @@ class BadgeRenderTest < ViewComponent::TestCase
   end
 
   # Contract hooks (#149): every badge emits data-variant/data-tone reflecting the
-  # POST-shim axes, so host specs can assert on the two-axis contract instead of
+  # axes it was given, so host specs can assert on the two-axis contract instead of
   # reaching into private class internals.
   def test_badge_emits_variant_and_tone_hooks
     render_inline(UI::BadgeComponent.new("Active", variant: :soft, tone: :success))
