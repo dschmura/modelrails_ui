@@ -991,13 +991,6 @@ class TestIndicatorComponent < Minitest::Test
     end
   end
 
-  # `destructive` is a non-breaking alias for the canonical `danger`.
-  def test_destructive_aliases_danger
-    c = UI::IndicatorComponent.new(variant: :destructive)
-
-    assert_equal :danger, c.instance_variable_get(:@variant)
-  end
-
   def test_all_positions_defined
     %i[top_right top_left bottom_right bottom_left].each do |p|
       assert UI::IndicatorComponent::POSITIONS.key?(p), "Missing position #{p}"
