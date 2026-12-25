@@ -59,6 +59,12 @@ It is `"off"` unless you set it. Use `"current-password"` to sign in and
 | `id` | String | from `name` | The input's id |
 | `**html_attrs` | Hash | — | Forwarded to the `<input>`, with `required:`, `invalid:`, `describedby:` and `class:` as in `input`. `type:` is ignored |
 
+## On a page that refreshes itself
+
+When Turbo refreshes the page with a morph, what the person typed stays, and so does
+whether it is shown. A field nobody typed in follows the server. Once the form has
+saved, the field follows the server too, unless the person typed while it was saving.
+
 ## Strings
 
 | Key | Default |
