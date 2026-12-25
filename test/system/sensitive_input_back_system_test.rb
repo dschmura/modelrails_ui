@@ -152,8 +152,10 @@ class SensitiveInputBackSystemTest < BrowserTestCase
     open_page("between_steps", value: "s3cret")
     click_link "Start"
 
-    assert_no_selector "turbo-frame[busy]"
-    click_link "Next"
+    # Turbo clears `busy` before it is done, and a click before that stops the first request.
+    link = find_link("Next")
+    page.evaluate_async_script("document.querySelector('turbo-frame').loaded.then(arguments[0])")
+    link.click
 
     assert_step_two_and_back("s3cret")
   end
