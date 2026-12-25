@@ -5,8 +5,8 @@ require_relative "lib/modelrails_ui/version"
 Gem::Specification.new do |spec|
   spec.name = "modelrails_ui"
   spec.version = ModelrailsUi::VERSION
-  spec.authors = ["Alexey Poimtsev"]
-  spec.email = ["alexey.poimtsev@gmail.com"]
+  spec.authors = ["Alexey Poimtsev", "Dave Chmura"]
+  spec.email = ["alexey.poimtsev@gmail.com", "hello@modelrails.io"]
 
   spec.summary = "Primitive view components and helpers for Rails applications"
   spec.description = "Provides a set of primitive view components and helpers for building " \
