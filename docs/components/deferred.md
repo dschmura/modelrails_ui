@@ -65,6 +65,29 @@ could lose what they typed elsewhere on the page.
 If an answer had begun to arrive before the component's script started, it gets ten seconds
 more. Then the message shows, and an answer that still comes takes its place.
 
+### When the page refreshes itself
+
+What has loaded stays on the page, and the frame asks its address for anything new. It
+doesn't ask once someone has followed a link inside it, or if the address redirects. A
+part that hasn't loaded yet isn't asked for again, so a refresh never holds it up. If it
+had failed, it waits for "Try again".
+
+If a refresh can't reach the address, what was there stays, with the message above. The
+message is said once, however often the page refreshes.
+
+What this costs:
+
+- Each loaded part makes one request on every refresh, so 20 parts make 20. For many
+  parts, or a page that refreshes often, render them together or update them with a stream.
+- A new refresh stops the request before it. A part slower than the refreshes shows
+  nothing new until they pause.
+- An address that is different on every render, such as one with the time in it, loads as a
+  new part each time. Keep it the same.
+- A `<details>` someone opened in the part closes when the answer comes.
+
+Coming back with the Back button shows what had loaded. A part that had failed loads
+again.
+
 ### Without JavaScript
 
 An "Open this section" button goes to the address itself, so that page has to make

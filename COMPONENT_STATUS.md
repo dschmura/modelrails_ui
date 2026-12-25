@@ -110,7 +110,7 @@ ledger is human judgment (Tier + Notes) only.
 | stat | hardened | Headline number (2026-12-22): direction is a visible word and separate from sentiment; no heading element. Good and bad differ by icon and hidden word as well as color. 0a; app 0b lands with adoption. |
 | meter | hardened | Amount in a range (2026-12-22): `role="meter"` named by its visible label; value always written out and clamped with the fill; system colors in forced colors mode. 0a; app 0b lands with adoption. |
 | sparkline | hardened | Inline SVG trend (2026-12-22): named image with a `label:`, hidden without one; empty, single, equal, negative and very large values draw without NaN. 0a; app 0b lands with adoption. |
-| deferred | hardened | Part of a page that loads later (2026-12-25): a Turbo Frame with a skeleton or your own placeholder; without JavaScript, a link to the address. 0a; app 0b lands with adoption. |
+| deferred | hardened | Part of a page that loads later (2026-12-25): a Turbo Frame with a skeleton or your own placeholder; without JavaScript, a link to the address. Loading is said once; any failed or frameless answer shows a message and "Try again", which asks the first address; what loaded survives a refresh. 0a + browser lane; app 0b lands with adoption. |
 
 **Hardening program COMPLETE** — all 96 components are `proven` (0a + app 0b/AAA), `hardened` (gem 0a; `wysiwyg`/`toaster` are superseded in this host and adopt no app 0b), or `gem-0a-proven / app-0b-pending` (form_draft, form_builder, error_summary). No `experimental` components remain. (96 counts the `menubar_menu` sub-component row; the generator catalog itself is 95.)
 
