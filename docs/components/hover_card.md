@@ -110,7 +110,7 @@ next `Escape`.
 | `id` | String | auto `hovercard-<hex>` | Card element ID |
 | `label` | String | `nil` | Accessible name → `role="group"` + `aria-label` on the card |
 | `side` | Symbol | `:bottom` | `:bottom`, `:top`, `:left`, or `:right` |
-| `**html_attrs` | Hash | — | Forwarded to the outer `<span>` wrapper |
+| `**html_attrs` | Hash | — | Forwarded to the outer `<span>` wrapper. A `data:` adds to the wiring and can't replace it: your `controller` and `action` run after the card's own |
 
 | Slot | Required | Description |
 |------|----------|-------------|
