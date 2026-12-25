@@ -315,14 +315,6 @@ class TestAlertComponent < Minitest::Test
 
     assert_equal "Something happened.", c.instance_variable_get(:@description)
   end
-
-  # `destructive` is a non-breaking alias for the canonical `danger` tone, resolved via
-  # the deprecated `variant:` path in coerce_tone, so the stored tone is `:danger`.
-  def test_destructive_aliases_danger
-    c = UI::AlertComponent.new(variant: :destructive)
-
-    assert_equal :danger, c.instance_variable_get(:@tone)
-  end
 end
 
 class TestAccordionComponent < Minitest::Test

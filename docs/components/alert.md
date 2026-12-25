@@ -35,7 +35,8 @@ Slots take precedence over kwargs when both are provided.
 | `warning` | Warning on the warning-tinted surface |
 | `danger` | Error — announced assertively (`role="alert"`) on the danger surface |
 
-`variant:` is accepted as a deprecated alias for `tone:` (`default`→`neutral`, `destructive`→`danger`, the rest 1:1).
+Before 0.28 this option was called `variant:`. That name now raises `ArgumentError` in every
+environment, and the message says which tone to use.
 
 ```erb
 <%= ui :alert, tone: :info,
@@ -129,7 +130,6 @@ end
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `tone` | Symbol | `:neutral` | Severity level — see Tones table. Alert is always a filled banner; it has no shape axis, only a tone |
-| `variant` | Symbol | `nil` | Deprecated alias for `tone:` (`default`→`neutral`, `destructive`→`danger`) |
 | `icon` | Boolean | `true` | Render the tone's severity icon. `false` suppresses it |
 | `role` | Symbol/String | `nil` | Override the tone's role (e.g. `:note` for persistent context); any override drops `aria-live` |
 | `title` | String | `nil` | Plain-text title, alternative to `with_alert_title` slot |
