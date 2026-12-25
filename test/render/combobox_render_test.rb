@@ -172,6 +172,12 @@ class ComboboxRenderTest < ViewComponent::TestCase
     refute_includes html, "outline-none"
   end
 
+  def test_every_option_is_at_least_44px_high
+    render_basic
+
+    assert_selector "[role=option].min-h-input", count: 3
+  end
+
   # --- semantic tokens (no raw palette) -----------------------------------
 
   def test_renders_with_aaa_semantic_tokens
