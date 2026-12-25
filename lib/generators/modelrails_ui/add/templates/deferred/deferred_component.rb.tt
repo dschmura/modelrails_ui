@@ -12,7 +12,12 @@ module UI
 
     ACTIONS = "turbo:before-fetch-request->deferred#started turbo:frame-load->deferred#loaded " \
               "turbo:frame-missing->deferred#missing turbo:before-fetch-response->deferred#answered " \
-              "turbo:fetch-request-error->deferred#unreachable"
+              "turbo:fetch-request-error->deferred#unreachable turbo:before-frame-render->deferred#rendering " \
+              "turbo:submit-start@document->deferred#submitting turbo:submit-end@document->deferred#submitted " \
+              "input->deferred#leaveAlone:capture change->deferred#leaveAlone:capture " \
+              "lexxy:change->deferred#leaveAlone:capture reset->deferred#release " \
+              "keydown@document->deferred#touched:capture pointerdown@document->deferred#touched:capture " \
+              "click@document->deferred#touched:capture"
 
     def initialize(id:, src:, loading: :lazy, **html_attrs)
       { id: id, src: src }.each do |name, value|
@@ -31,6 +36,7 @@ module UI
 
     def call
       content_tag(:div, safe_join([ frame, status, message, retry_button, link ]), **merge_html_attrs({
+        id: "#{@id}-section",
         data: add_caller_data(controller: "deferred", action: ACTIONS, deferred_src_value: @src,
           deferred_loading_value: loading_text, deferred_failed_value: failed_text)
       }, @html_attrs))

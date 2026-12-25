@@ -40,6 +40,12 @@ person may see it, as you would for any other page.
 Never build `src:` from something a person sent, such as `params[:url]`. What the address
 answers goes into your page, scripts and all.
 
+Refusing the address doesn't take away what is already on the screen. Someone who loses
+permission keeps seeing the old content, with "This section couldn't load." under it. If
+they had typed in the part, they don't even see that, because the address isn't asked. To
+take a part away from someone, leave it out of the page: the next refresh then removes it,
+with anything typed in it.
+
 ### While it loads
 
 A grey block holds the space. Pass your own placeholder as the block, in the shape of
@@ -71,6 +77,30 @@ What has loaded stays on the page, and the frame asks its address for anything n
 doesn't ask once someone has followed a link inside it, or if the address redirects. A
 part that hasn't loaded yet isn't asked for again, so a refresh never holds it up. If it
 had failed, it waits for "Try again".
+
+What someone typed or picked stays. From the first key, the part shows nothing new, even
+if the server gives it another `src:`, until one of these happens:
+
+- They save the form, and the answer is a success. It doesn't have to load the part again.
+  A form in another frame inside the part counts too.
+- They reset the form, or the form leaves the page.
+- They follow a link in the part. If the link can't load, the form stays and the message
+  shows without "Try again", because that would empty the form.
+
+With two forms filled in, saving one empties the other if the answer loads the part again,
+as in any Turbo Frame. Give each form a frame of its own if both should stay. An answer
+that doesn't load the part, such as a Turbo Stream, leaves the other form alone. A field outside any form can't be
+saved as far as the part can tell, so put fields in a form. Emptying a field by hand
+doesn't count as a reset. A form that comes back with an error (a 4xx or 5xx status)
+stays, with its messages.
+
+If keeping the form would leave the wrong one on the page, give the new part another
+`id:`. Turbo then puts it in place of the old one, with what was typed.
+
+This works with any field that sends `input` or `change`, and with the Lexxy editor. A
+change made by a script counts only after someone has pressed a key or clicked since the
+part loaded, because some editors send one as they start. For an editor with an event of
+its own, pass it along: `data: { action: "my-editor:change->deferred#leaveAlone" }`.
 
 If a refresh can't reach the address, what was there stays, with the message above. The
 message is said once, however often the page refreshes.
