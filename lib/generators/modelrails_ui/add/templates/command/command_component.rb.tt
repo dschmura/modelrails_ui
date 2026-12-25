@@ -35,7 +35,7 @@ module UI
     # outline when an item takes DOM focus (e.g. Tab); `aria-selected:` styles the
     # controller-tracked active option for pointer + keyboard parity.
     ITEM          = "relative flex w-full cursor-default select-none items-center gap-2 rounded-sm " \
-                    "px-2 py-1.5 text-sm text-text-body outline-none focus-ring " \
+                    "min-h-input px-2 py-1.5 text-sm text-text-body outline-none focus-ring " \
                     "hover:bg-surface-sunken hover:text-text-heading " \
                     "aria-selected:bg-surface-sunken aria-selected:text-text-heading " \
                     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 " \
