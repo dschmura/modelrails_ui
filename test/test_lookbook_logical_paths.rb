@@ -49,6 +49,7 @@ class TestLookbookLogicalPaths < Minitest::Test
     "indicator" => "Feedback & Status", "stepper" => "Feedback & Status", "toaster" => "Feedback & Status",
     "meter" => "Feedback & Status",
     "toast_trigger" => "Feedback & Status",
+    "deferred" => "Feedback & Status",
     "card" => "Data Display", "list_group" => "Data Display", "data_table" => "Data Display", "table" => "Data Display",
     "timeline" => "Data Display", "accordion" => "Data Display", "collapsible" => "Data Display",
     "chat_bubble" => "Data Display", "avatar" => "Data Display", "kbd" => "Data Display",
