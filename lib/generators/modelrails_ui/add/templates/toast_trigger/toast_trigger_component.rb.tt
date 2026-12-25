@@ -1,0 +1,26 @@
+# frozen_string_literal: true
+
+module UI
+  # A button that shows a toast you wrote in the page, with no request to the server.
+  # Usage, options and the accessibility contract: docs/components/toast_trigger.md in the
+  # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
+  class ToastTriggerComponent < ApplicationComponent
+    def initialize(template:, region:, **html_attrs)
+      { template: template, region: region }.each do |name, value|
+        raise ArgumentError, "UI::ToastTriggerComponent #{name}: can't be blank" if value.blank?
+      end
+
+      @template = template
+      @region = region
+      @html_attrs = html_attrs.symbolize_keys
+    end
+
+    def call
+      if content.blank? && @html_attrs.values_at(:"aria-label", :"aria-labelledby").all?(&:blank?)
+        raise ArgumentError, "UI::ToastTriggerComponent needs text: pass it as a block, or an aria-label"
+      end
+
+      render(UI::ButtonComponent.new(**@html_attrs)) { content }
+    end
+  end
+end

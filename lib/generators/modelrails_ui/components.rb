@@ -169,7 +169,8 @@ module ModelrailsUi
         "copy" => %w[button input],
         "date_picker" => %w[calendar],
         "form_field" => %w[label],
-        "table" => %w[scroll_area]
+        "table" => %w[scroll_area],
+        "toast_trigger" => %w[button]
       }.freeze
 
       # Transitive dependency expansion, input order first, no duplicates.
