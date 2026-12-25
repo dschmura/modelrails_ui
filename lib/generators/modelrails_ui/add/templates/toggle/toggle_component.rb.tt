@@ -10,7 +10,7 @@ module UI
     # so an off item already looked selected on hover and the click produced no
     # visible change). Off-hover is the neutral `surface-sunken`; the selected (on)
     # state is the tinted `interactive-subtle` / `text-interactive` pairing (AAA,
-    # same as badge `:secondary`). Hover is scoped to `data-[state=off]` so a
+    # same as badge `:soft`/`:primary`). Hover is scoped to `data-[state=off]` so a
     # selected toggle keeps its tinted look on hover instead of reverting to neutral.
     BASE = "inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap " \
            "transition-[color,box-shadow] outline-none " \
