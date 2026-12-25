@@ -25,10 +25,9 @@ Defer to it instead of inventing UI from scratch.
 - **Two-axis variants.** `button` and `badge` take `variant:` (shape) × `tone:` (signal) —
   button: `variant: :solid|:outline|:text` × `tone: :primary|:neutral|:danger`; badge:
   `variant: :solid|:soft|:outline|:ghost|:link` × `tone: :primary|:neutral|:info|:success|:warning|:danger`.
-  `alert` is tone-only (`tone: :neutral|:info|:success|:warning|:danger`). Old flat values
-  (`variant: :text_danger`, etc.) still work via a deprecation shim, but **write the two axes
-  in new code.** Only AAA-proven `(variant, tone)` cells exist — an unproven combo **raises in
-  dev**; add one only with a 0b axe row to prove the new on-color pairing.
+  `alert` is tone-only (`tone: :neutral|:info|:success|:warning|:danger`). **Always write both
+  `variant:` and `tone:` on `button` and `badge`.** Only AAA-proven `(variant, tone)` cells exist —
+  an unproven combo **raises in dev**; add one only with a 0b axe row to prove the new on-color pairing.
 - **`data-slot` is the role contract.** Compound primitives tag their parts
   (`data-slot=label/control/description/item/…`); spacing adjacency and ARIA key off it. When
   you compose a field, put `data-slot=control` on the input **group** (prefix + input + suffix),
