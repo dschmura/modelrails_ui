@@ -118,6 +118,7 @@ Give it a fixed `id:`, or a Turbo refresh replaces it and drops the typed text. 
   the highlighted option via `aria-activedescendant` and outlines it (DOM focus stays on the
   input — ↑/↓/Home/End move the active option, Enter selects it, Escape closes
   the list and leaves a dialog, popover or flyout around it open for the next Escape).
+  Holding Enter selects once and doesn't send the form.
   Options are `tabindex="-1"`, so Tab leaves the widget rather than walking the
   list, and focus leaving the widget by any route dismisses it; an option's
   `mousedown` is cancelled so a pointer selection keeps focus on the input and

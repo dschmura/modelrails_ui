@@ -21,6 +21,12 @@ BrowserHarness.scenario("combobox/two", controllers: %w[combobox], modules: %w[o
     UI::ComboboxComponent.new(name: "destination", label: "Destination", options: OPTIONS).render_in(view)
 end
 
+BrowserHarness.scenario("combobox/submits", controllers: %w[combobox], modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
+  view = ActionController::Base.new.view_context
+  combobox = UI::ComboboxComponent.new(name: "country", label: "Country", options: OPTIONS).render_in(view)
+  view.tag.form(combobox + view.tag.button("Save"), onsubmit: "event.preventDefault(); window.sent = (window.sent || 0) + 1")
+end
+
 # Filtering, activedescendant and commit are all runtime behaviour. The duplicate-id case
 # especially: ids minted by the controller at runtime cannot be checked from markup at all.
 class ComboboxSystemTest < BrowserTestCase
@@ -148,6 +154,20 @@ class ComboboxSystemTest < BrowserTestCase
     assert_no_stimulus_errors
   end
 
+  def test_holding_enter_picks_an_option_and_leaves_the_form_unsent
+    visit_scenario("combobox/submits")
+    input.click
+    press(:Down)
+    hold_enter
+
+    assert_no_selector "[role=listbox]"
+    assert_equal "Canada", input.value
+    assert_nil page.evaluate_script("window.sent")
+    press(:Enter)
+
+    assert_equal 1, page.evaluate_script("window.sent")
+  end
+
   # The runtime half of the duplicate-id fix: option ids are minted by the controller, so
   # two instances with a shared prefix collide and aria-activedescendant becomes ambiguous.
   def test_option_ids_are_unique_across_two_instances
@@ -199,6 +219,17 @@ class ComboboxSystemTest < BrowserTestCase
     input.click
 
     assert_axe_clean
+  end
+
+  private
+
+  # Down, repeated as the keyboard does while it is held, then up.
+  def hold_enter
+    key = {key: "Enter", code: "Enter", windowsVirtualKeyCode: 13}
+    [false, true, true].each do |repeat|
+      page.driver.browser.page.command("Input.dispatchKeyEvent", type: "keyDown", autoRepeat: repeat, text: "\r", **key)
+    end
+    page.driver.browser.page.command("Input.dispatchKeyEvent", type: "keyUp", **key)
   end
 end
 
