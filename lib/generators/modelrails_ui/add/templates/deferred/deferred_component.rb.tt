@@ -10,6 +10,8 @@ module UI
     # Without JavaScript the frame never loads, so its placeholder goes and a link takes over.
     FRAME = "block rounded-md focus-ring [@media(scripting:none)]:hidden"
 
+    ACTIONS = "turbo:before-fetch-request->deferred#started turbo:frame-load->deferred#loaded"
+
     def initialize(id:, src:, loading: :lazy, **html_attrs)
       { id: id, src: src }.each do |name, value|
         raise ArgumentError, "UI::DeferredComponent #{name}: can't be blank" if value.blank?
@@ -26,15 +28,33 @@ module UI
     end
 
     def call
-      content_tag(:div, safe_join([ frame, link ]), **@html_attrs)
+      content_tag(:div, safe_join([ frame, status, link ]), **merge_html_attrs({
+        data: add_caller_data(controller: "deferred", action: ACTIONS, deferred_loading_value: loading_text)
+      }, @html_attrs))
     end
 
     private
 
+    # Takes the caller's data out of the attributes. Their controller and action run beside ours.
+    def add_caller_data(**wiring)
+      nested = @html_attrs.delete(:data).to_h
+      names = @html_attrs.keys.grep(/\Adata-/)
+      flat = names.to_h { |name| [ name[/\Adata-(.+)/, 1], @html_attrs.delete(name) ] }
+      given = flat.merge(nested).transform_keys { |key| key.to_s.tr("-", "_").to_sym }
+
+      given.merge(wiring) do |name, theirs, ours|
+        %i[controller action].include?(name) ? "#{ours} #{theirs}" : ours
+      end
+    end
+
+    def loading_text = I18n.t("modelrails_ui.deferred.loading", default: "Loading…")
+
     def frame
       content_tag(:"turbo-frame", content.presence || render(UI::SkeletonComponent.new(class: "h-24 w-full")),
-        id: @id, src: @src, loading: @loading, class: FRAME)
+        id: @id, src: @src, loading: @loading, class: FRAME, data: { deferred_target: "frame" })
     end
+
+    def status = tag.p(role: "status", class: "sr-only", data: { deferred_target: "status" })
 
     def link
       text = I18n.t("modelrails_ui.deferred.open", default: "Open this section")

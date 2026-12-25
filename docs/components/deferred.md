@@ -8,7 +8,8 @@ A part of a page that loads after the rest, in a Turbo Frame.
 bin/rails g modelrails_ui:add deferred
 ```
 
-Creates `app/components/ui/deferred_component.rb`, and installs `button` and
+Creates `app/components/ui/deferred_component.rb` and
+`app/javascript/controllers/deferred_controller.js`, and installs `button` and
 `skeleton`. Your app needs Turbo, which comes with Rails.
 
 ## Usage
@@ -67,7 +68,7 @@ A link in what arrives loads inside the frame, as in any Turbo Frame. Give it
 | `id` | String | required | The frame's id, the same in the page and in the answer |
 | `src` | String | required | The address to load |
 | `loading` | Symbol | `:lazy` | `:lazy` loads when it scrolls into view, `:eager` at once |
-| `**html_attrs` | Hash | — | Forwarded to the outer `<div>` |
+| `**html_attrs` | Hash | — | Forwarded to the outer `<div>`. Your own `data-controller` and `data-action` run beside ours |
 
 A blank `id:` or `src:`, or an unknown `loading:`, raises `ArgumentError`.
 
@@ -85,6 +86,7 @@ A blank `id:` or `src:`, or an unknown `loading:`, raises `ArgumentError`.
 ## Accessibility contract
 
 - **Guarantees:** the placeholder is hidden from screen readers when it is ours. The
-  frame is marked busy while it loads.
+  frame is marked busy while it loads, and screen readers hear "Loading…" once. Links
+  you follow inside it afterwards say nothing extra.
 - **You supply:** a heading outside it, so people know what is on its way, and a
   placeholder about as big as what arrives.

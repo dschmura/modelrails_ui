@@ -32,6 +32,13 @@ class DeferredRenderTest < ViewComponent::TestCase
     assert_no_selector "turbo-frame > *"
   end
 
+  # A live region only speaks when it was there, empty, before the text came.
+  def test_the_status_region_is_there_and_empty_from_the_start
+    render_deferred
+
+    assert_selector "p.sr-only[role='status']", exact_text: "", visible: :all
+  end
+
   # Without JavaScript the frame never loads.
   def test_a_page_without_javascript_links_to_the_address
     render_deferred
@@ -57,5 +64,14 @@ class DeferredRenderTest < ViewComponent::TestCase
     render_deferred(class: "mt-4", data: {test: "visits"})
 
     assert_selector "div.mt-4[data-test='visits'] > turbo-frame"
+  end
+
+  def test_the_callers_data_runs_beside_the_wiring
+    render_deferred(data: {controller: "shop", action: "turbo:frame-load->shop#count"})
+    wrapper = page.find("[data-controller]")
+
+    assert_equal %w[deferred shop], wrapper["data-controller"].split
+    assert_equal "turbo:frame-load->shop#count", wrapper["data-action"].split.last
+    assert_includes wrapper["data-action"], "turbo:frame-load->deferred#loaded"
   end
 end
