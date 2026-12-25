@@ -107,6 +107,10 @@ on-screen. Placement is CSS anchor positioning: the panel is `position: fixed`
 
 Choosing an item in a submenu closes the whole menu and returns focus to the trigger.
 
+`Escape` closes one layer at a time: a dialog open on top first, then an open submenu, then
+the menu, then what the menu is in. It works when nothing has focus too, such as after the
+focused element was removed.
+
 ## Accessibility
 
 WCAG 2.2 AAA. Proven by `spec/system/ui/dropdown_menu_component_spec.rb` in the host app
