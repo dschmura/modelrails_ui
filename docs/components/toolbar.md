@@ -56,6 +56,9 @@ A disabled or hidden control is passed over. If the control that held the Tab st
 goes away, the first usable one takes it. A menu or panel inside the toolbar keeps its
 own keys.
 
+The Tab stop stays where it was when the page refreshes itself, and when someone comes
+back with the Back button.
+
 Without JavaScript, every control is its own Tab stop.
 
 ### An icon button with a tooltip
