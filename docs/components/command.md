@@ -98,8 +98,9 @@ palette, then a dialog the palette is in.
   `[data-command-value]` item to `role="option"` with a stable id and tracks
   the highlighted option via `aria-activedescendant` (DOM focus stays on the
   input — ↑/↓ move the active option, Enter activates it, Escape closes).
-  The search row shows the focus outline while its input has focus, and items carry
-  the AAA `focus-ring`; the empty-state message is an i18n-labelled live region.
+  The search input is at least 44px high. Its row shows the focus outline while the
+  input has focus, and items carry the AAA `focus-ring`; the empty-state message is an
+  i18n-labelled live region.
 - **You supply:** an optional `with_trigger` slot and the grouped item markup
   (use the exposed `GROUP_WRAPPER` / `GROUP` / `ITEM` / `SHORTCUT` /
   `SEPARATOR` constants). Each actionable item must carry a
