@@ -47,6 +47,8 @@ Creates `app/components/ui/banner_component.rb`.
 Signal variants use the tinted-surface treatment (`bg-<signal>-surface` +
 `border-<signal>-border` + `text-<signal>`), never a solid signal fill.
 
+`:danger` was called `:destructive` before 0.28. That name now raises `ArgumentError` in every environment.
+
 ## API
 
 | Option | Type | Default | Description |
