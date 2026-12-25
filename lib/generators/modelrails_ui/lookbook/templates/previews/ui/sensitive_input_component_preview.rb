@@ -24,8 +24,32 @@ module UI
   class SensitiveInputComponentPreview < ViewComponent::Preview
     include UIHelper
 
+    # @!group Examples
+
     # A password being chosen, so a password manager offers a new one.
     def default
     end
+
+    # A key the person may read. Copy puts it on the clipboard and leaves it masked.
+    def copyable
+    end
+
+    # The form field writes the label, so the input takes its name from `label:` instead.
+    def in_a_form_field
+    end
+
+    # @!endgroup
+
+    # @!group Reference
+
+    # ## Don't — send a saved password back
+    #
+    # A `value:` is in the page's HTML for anyone who opens it, masked or not. Leave a
+    # password empty and say that leaving it empty keeps the old one.
+    # @label Don't · a saved password
+    def dont_send_a_saved_password
+    end
+
+    # @!endgroup
   end
 end
