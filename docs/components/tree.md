@@ -31,12 +31,23 @@ A tree with no items renders nothing. Show an `empty_state` in its place.
 
 ### Opening and closing
 
+Items start closed. Pass `expanded: true` to start one open, such as the ones around
+the current page:
+
+```erb
+<% tree.with_item(label: "Guides", expanded: true) do |guides| %>
+  <% guides.with_item(label: "Install", href: "/install", "aria-current": "page") %>
+<% end %>
+```
+
 Clicking an item that holds others opens or closes it. If that item is also a link,
 only its arrow does that, and its text follows the link.
 
 Avoid giving `href:` to an item that holds others. A screen reader on a touch screen
 can't reach the arrow, so the person using it can't open the item or learn what is
-inside. Make it a plain item, and put its own page first inside:
+inside. Such an item starts open on its own page and on the pages inside it, whatever
+`expanded:` says, but it stays closed everywhere else. Make it a plain item, and put
+its own page first inside:
 
 ```erb
 <% tree.with_item(label: "Lamps") do |lamps| %>
@@ -45,7 +56,8 @@ inside. Make it a plain item, and put its own page first inside:
 <% end %>
 ```
 
-Without JavaScript, everything is open and the links work.
+Without JavaScript, everything is open and the links work. If JavaScript is on but the
+tree's script doesn't load, closed items stay hidden and nothing opens them.
 
 ### Ids
 
@@ -84,6 +96,7 @@ Right and Left swap over in a right-to-left page.
 |---|---|---|---|
 | `label` | String | required | The item's text |
 | `href` | String | `nil` | Makes the item a link |
+| `expanded` | Boolean | `false` | Starts the item open. It does nothing on an item that holds no others |
 | `**html_attrs` | Hash | — | Forwarded to the item's `<a>` or `<span>` |
 
 A blank `label:` raises `ArgumentError`.

@@ -4,9 +4,9 @@ require "system_test_helper"
 load_component "tree", "tree_component.rb.tt"
 
 TREE_ITEMS = lambda do |tree|
-  tree.with_item(label: "Guides") do |guides|
+  tree.with_item(label: "Guides", expanded: true) do |guides|
     guides.with_item(label: "Install", href: "#install")
-    guides.with_item(label: "Deploy") { |deploy| deploy.with_item(label: "Backups") }
+    guides.with_item(label: "Deploy", expanded: true) { |deploy| deploy.with_item(label: "Backups") }
   end
   tree.with_item(label: "Contact", href: "#contact")
   nil
@@ -40,6 +40,15 @@ BrowserHarness.scenario("tree/current", controllers: %w[tree]) do
     nil
   end
   view.safe_join([view.tag.button("Before"), tree])
+end
+
+BrowserHarness.scenario("tree/closed", controllers: %w[tree]) do
+  view = ActionController::Base.new.view_context
+  UI::TreeComponent.new(label: "Handbook").render_in(view) do |tree|
+    tree.with_item(label: "Guides") { |guides| guides.with_item(label: "Install", "aria-current": "page") }
+    tree.with_item(label: "People", expanded: true) { |people| people.with_item(label: "Teams") }
+    nil
+  end
 end
 
 class TreeSystemTest < BrowserTestCase
@@ -118,6 +127,16 @@ class TreeSystemTest < BrowserTestCase
 
       assert_equal address, page.evaluate_script("location.hash")
     end
+  end
+
+  def test_only_an_item_the_app_opens_starts_open
+    visit_scenario("tree/closed")
+
+    assert_no_text "Install"
+    assert_equal %w[Guides People Teams], all("[role=treeitem]").map(&:text)
+    assert_equal %w[false true], all("[aria-expanded]").map { |item| item["aria-expanded"] }
+    assert_selector "[role=treeitem][tabindex='0']", count: 1, exact_text: "Guides"
+    assert_axe_clean
   end
 
   def test_the_callers_own_controller_runs_beside_it

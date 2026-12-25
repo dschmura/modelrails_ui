@@ -68,15 +68,19 @@ module UI
       CHEVRON = "size-4 motion-safe:transition-transform rtl:-scale-x-100 " \
                 "group-aria-expanded/row:rotate-90 rtl:group-aria-expanded/row:-rotate-90"
 
+      # Keeps a closed list from flashing open before the controller runs.
+      GROUP = "ps-6 data-[start=closed]:[@media(scripting:enabled)]:hidden"
+
       renders_many :items, "UI::TreeComponent::ItemComponent"
 
       attr_reader :label
 
-      def initialize(label:, href: nil, **html_attrs)
+      def initialize(label:, href: nil, expanded: false, **html_attrs)
         raise ArgumentError, "UI::TreeComponent item label: can't be blank" if label.blank?
 
         @label = label
         @href = href
+        @expanded = expanded
         @html_attrs = html_attrs.symbolize_keys
         @extra_class = @html_attrs.delete(:class)
       end
@@ -87,10 +91,21 @@ module UI
 
       def call
         place(items, parent_id: @id, level: @level + 1)
-        tag.li(safe_join([ row, (group if items?) ]), role: "none")
+        inside = safe_join(items)
+        tag.li(safe_join([ row, (group(inside) if items?) ]), role: "none")
       end
 
+      # The items inside are only known once they have been rendered.
+      def holds_current? = current? || items.any?(&:holds_current?)
+
       private
+
+      def current?
+        value = @html_attrs[:"aria-current"] || @html_attrs[:aria].to_h.symbolize_keys[:current]
+        value.present? && value.to_s != "false"
+      end
+
+      def starts_open? = @expanded || (@href.present? && holds_current?)
 
       def row
         own = {
@@ -104,7 +119,10 @@ module UI
         content_tag(@href ? :a : :span, safe_join([ marker, tag.span(@label, class: "min-w-0 wrap-anywhere") ]), **merge_html_attrs(own, @html_attrs))
       end
 
-      def group = tag.ul(safe_join(items), role: "group", class: "ps-6")
+      def group(inside)
+        tag.ul(inside, role: "group", class: GROUP,
+          data: { tree_target: "group", start: ("closed" unless starts_open?) })
+      end
 
       # An item with nothing inside leaves the same space, so the labels line up.
       def marker

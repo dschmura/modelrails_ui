@@ -49,6 +49,32 @@ class TreeRenderTest < ViewComponent::TestCase
     assert_no_selector "[hidden], [aria-expanded='false']", visible: :all
   end
 
+  def test_only_the_items_the_app_opens_are_marked_to_start_open
+    render_tree do |tree|
+      tree.with_item(label: "Guides", expanded: true) do |guides|
+        guides.with_item(label: "Deploy") { |deploy| deploy.with_item(label: "Backups") }
+      end
+      nil
+    end
+
+    assert_no_selector "[role='treeitem'] + ul[data-start='closed']", text: "Deploy"
+    assert_selector "[role='treeitem'] + ul[data-start='closed']", text: "Backups"
+  end
+
+  # Pressing its text follows the link, so on the page it leads to its own items are already showing.
+  def test_a_link_with_items_starts_open_on_its_own_page_and_the_pages_inside_it
+    render_tree do |tree|
+      tree.with_item(label: "Own page", href: "/own", aria: {current: "page"}) { |own| own.with_item(label: "Child") }
+      tree.with_item(label: "Around it", href: "/around") do |around|
+        around.with_item(label: "Between") { |between| between.with_item(label: "Here", "aria-current": "page") }
+      end
+      tree.with_item(label: "Elsewhere", href: "/else") { |other| other.with_item(label: "Not here", "aria-current": "false") }
+      nil
+    end
+
+    assert_equal %w[Between Elsewhere], page.all("ul[data-start='closed']").map { |list| list.sibling("[role='treeitem']").text }
+  end
+
   def test_an_item_with_an_address_is_a_link_and_can_be_the_current_page
     render_tree
 
