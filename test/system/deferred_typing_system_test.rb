@@ -12,12 +12,13 @@ load_component "deferred", "deferred_component.rb.tt"
   end
 end
 
-# server_state is :slow, :down, or a word that shows which answer this is.
+# server_state is :slow, :down, :signed_out, or a word that shows which answer this is.
 NOTE_PAGES = lambda do |env|
   path = env["PATH_INFO"]
   return BrowserHarness::APP.call(env) unless path.start_with?("/typing/note", "/typing/june", "/typing/day")
 
   sleep 0.02 while BrowserHarness.server_state == :slow
+  return [303, {"location" => "/elsewhere"}, []] if BrowserHarness.server_state == :signed_out
   sent = Rack::Request.new(env).params["note"] if env["REQUEST_METHOD"] == "POST"
   return [303, {"location" => "/typing/note"}, []] if sent == "short"
 
@@ -253,6 +254,32 @@ class DeferredTypingSystemTest < BrowserTestCase
     assert_no_button "Try again"
     assert_selector "[role=alert]", exact_text: ""
     assert_equal "harbor", typed
+  end
+
+  # Turbo gives the frame the address a redirect ended at.
+  def test_the_part_updates_again_after_a_refresh_that_led_to_a_sign_in_page
+    open_page
+    refresh_page(:signed_out)
+    find_button("Try again")
+    refresh_page("later")
+
+    assert_text "Note later"
+    assert_no_button "Try again"
+  end
+
+  def test_the_part_updates_again_after_a_sign_in_page_and_typing_and_a_reset
+    open_page
+    refresh_page(:signed_out)
+    find_button("Try again")
+    fill_in "Text", with: "harbor"
+    refresh_page(:signed_out)
+    give_an_answer_time_to_come
+
+    assert_equal "harbor", typed
+    page.execute_script("document.querySelector('form').reset()")
+    refresh_page("later")
+
+    assert_text "Note later"
   end
 
   def test_what_someone_typed_stays_after_a_link_that_failed_and_the_back_button

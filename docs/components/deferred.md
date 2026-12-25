@@ -82,9 +82,10 @@ business, and Turbo writes "Content missing" there.
 ### When the page refreshes itself
 
 What has loaded stays on the page, and the frame asks its address for anything new. It
-doesn't ask once someone has followed a link inside it, or if the address redirects. A
-part that hasn't loaded yet isn't asked for again, so a refresh never holds it up. If it
-had failed, it waits for "Try again".
+doesn't ask once someone has followed a link inside it, or once the address has led to
+another page with the part in it. After a redirect to a page without the part, such as your
+sign-in page, the next refresh asks again. A part that hasn't loaded yet isn't asked for
+again, so a refresh never holds it up. If it had failed, it waits for "Try again".
 
 What someone typed or picked stays. From the first key, the part shows nothing new, even
 if the server gives it another `src:`, until one of these happens:
