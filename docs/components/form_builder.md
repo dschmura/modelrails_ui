@@ -14,7 +14,7 @@ rails g modelrails_ui:add form_builder
 Creates `app/form_builders/ui/form_builder.rb`. The builder renders through
 several other components at field-render time, so the generator installs its
 dependencies automatically: `form_field`, `input`, `textarea`, `file_input`,
-`select`, `label`, `error_summary`. You do not need to `add` any of these
+`select`, `label`, `error_summary`, `sensitive_input`. You do not need to `add` any of these
 yourself.
 
 **Requires Rails >= 8.0.** `checkbox`/`b.checkbox` is Rails 8's canonical
@@ -89,6 +89,16 @@ alias-definition time. Overriding only `check_box` would leave `f.checkbox`
 walking straight past this builder. The template defines `checkbox` and then
 re-aliases `check_box` to it, so both names produce identical, wrapped
 output (see `test_check_box_legacy_name_produces_identical_output`).
+
+## Passwords
+
+```erb
+<%= f.password_field :password, help: "At least 12 characters.", reveal: true %>
+```
+
+`reveal: true` renders `sensitive_input`, which adds a Show button. With it, the page
+never gets a password back: not a saved one, and not one that was typed and refused.
+Passing `value:` raises `ArgumentError`.
 
 ## Times
 
