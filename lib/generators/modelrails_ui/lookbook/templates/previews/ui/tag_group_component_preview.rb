@@ -24,8 +24,32 @@ module UI
   class TagGroupComponentPreview < ViewComponent::Preview
     include UIHelper
 
+    # @!group Examples
+
     # Remove a tag. Focus moves to the next one, and the form no longer sends it.
     def default
     end
+
+    # A tag's text can be a link. Its Remove button stays a separate target.
+    def with_links
+    end
+
+    # Nothing is chosen yet. The `empty` slot says what to do about it.
+    def with_nothing_chosen
+    end
+
+    # @!endgroup
+
+    # @!group Reference
+
+    # ## Don't — use it for labels nobody can remove
+    #
+    # Every tag gets a Remove button. For a status or a category that is only shown,
+    # use `badge`.
+    # @label Don't · labels nobody can remove
+    def dont_use_for_labels
+    end
+
+    # @!endgroup
   end
 end
