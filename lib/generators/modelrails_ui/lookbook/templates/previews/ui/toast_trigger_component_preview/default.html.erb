@@ -1,0 +1,7 @@
+<%= ui :toaster, id: "toasts" %>
+
+<template id="tour-toast">
+  <%= render UI::ToasterComponent::ToastComponent.new(message: "The tour starts on Monday") %>
+</template>
+
+<%= ui(:toast_trigger, template: "tour-toast", region: "toasts") { "When is the tour?" } %>
