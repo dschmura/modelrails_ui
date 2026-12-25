@@ -1040,7 +1040,7 @@ class TestBannerComponent < Minitest::Test
   end
 
   def test_all_variants_defined
-    %i[default info warning destructive success].each do |v|
+    %i[default info warning danger success].each do |v|
       assert UI::BannerComponent::VARIANTS.key?(v), "Missing variant #{v}"
     end
   end

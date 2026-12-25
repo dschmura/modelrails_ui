@@ -44,6 +44,23 @@ class BannerRenderTest < ViewComponent::TestCase
     assert_selector "div.bg-warning-surface.border-warning-border.text-warning"
   end
 
+  def test_danger_uses_the_danger_surface_and_tints_its_dismiss_button
+    render_inline(UI::BannerComponent.new("Payment failed", variant: :danger, dismissible: true))
+
+    assert_selector "div[role='region'].bg-danger-surface.border-danger-border.text-danger", text: "Payment failed"
+    assert_selector "button.hover\\:bg-danger-hover"
+  end
+
+  def test_destructive_raises_and_names_danger
+    error = assert_raises(ArgumentError) { UI::BannerComponent.new("x", variant: :destructive) }
+
+    assert_equal "banner: use variant: :danger instead of variant: :destructive", error.message
+  end
+
+  def test_destructive_raises_in_production_too
+    as_production { assert_raises(ArgumentError) { UI::BannerComponent.new("x", variant: "destructive") } }
+  end
+
   # Dismiss is a real focusable <button> with an i18n accessible name + focus-ring.
   def test_dismissible_renders_an_accessible_dismiss_button
     render_inline(UI::BannerComponent.new("Cookies", dismissible: true))
