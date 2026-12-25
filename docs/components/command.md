@@ -101,6 +101,7 @@ palette, then a dialog the palette is in.
   The search input is at least 44px high. Its row shows the focus outline while the
   input has focus, and items carry the AAA `focus-ring`; the empty-state message is an
   i18n-labelled live region.
+  In a short window the list gets lower, so that its last item can still be reached.
 - **You supply:** an optional `with_trigger` slot and the grouped item markup
   (use the exposed `GROUP_WRAPPER` / `GROUP` / `ITEM` / `SHORTCUT` /
   `SEPARATOR` constants). Each actionable item must carry a
