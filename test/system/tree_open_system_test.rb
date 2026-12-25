@@ -3,7 +3,7 @@
 require "system_test_helper"
 load_component "tree", "tree_component.rb.tt"
 
-BrowserHarness.scenario("tree_open", controllers: %w[tree]) do
+BrowserHarness.scenario("tree_open", controllers: %w[tree], modules: %w[keyboard/keyboard_nav]) do
   view = ActionController::Base.new.view_context
   tree = UI::TreeComponent.new(label: "Handbook").render_in(view) do |t|
     t.with_item(label: "Guides") do |guides|

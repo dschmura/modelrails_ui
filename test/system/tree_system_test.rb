@@ -17,7 +17,7 @@ end
   "right_to_left" => {dir: "rtl"},
   "shared" => {data: {controller: "shop", action: "keydown->shop#count"}}
 }.each do |name, options|
-  BrowserHarness.scenario("tree/#{name}", controllers: %w[tree]) do
+  BrowserHarness.scenario("tree/#{name}", controllers: %w[tree], modules: %w[keyboard/keyboard_nav]) do
     view = ActionController::Base.new.view_context
     tree = UI::TreeComponent.new(label: "Handbook", **options).render_in(view, &TREE_ITEMS)
     view.safe_join([view.tag.button("Before"), tree, view.tag.button("After"), <<~HTML.html_safe])
@@ -32,7 +32,7 @@ end
   end
 end
 
-BrowserHarness.scenario("tree/current", controllers: %w[tree]) do
+BrowserHarness.scenario("tree/current", controllers: %w[tree], modules: %w[keyboard/keyboard_nav]) do
   view = ActionController::Base.new.view_context
   tree = UI::TreeComponent.new(label: "Handbook").render_in(view) do |t|
     t.with_item(label: "Install", href: "#install")
@@ -42,11 +42,21 @@ BrowserHarness.scenario("tree/current", controllers: %w[tree]) do
   view.safe_join([view.tag.button("Before"), tree])
 end
 
-BrowserHarness.scenario("tree/closed", controllers: %w[tree]) do
+BrowserHarness.scenario("tree/closed", controllers: %w[tree], modules: %w[keyboard/keyboard_nav]) do
   view = ActionController::Base.new.view_context
   UI::TreeComponent.new(label: "Handbook").render_in(view) do |tree|
     tree.with_item(label: "Guides") { |guides| guides.with_item(label: "Install", "aria-current": "page") }
     tree.with_item(label: "People", expanded: true) { |people| people.with_item(label: "Teams") }
+    nil
+  end
+end
+
+BrowserHarness.scenario("tree/type_ahead", controllers: %w[tree], modules: %w[keyboard/keyboard_nav]) do
+  view = ActionController::Base.new.view_context
+  UI::TreeComponent.new(label: "Handbook").render_in(view) do |tree|
+    tree.with_item(label: "Archive") { |archive| archive.with_item(label: "Mailing list") }
+    %w[Minutes Meetings Members Contact].each { |label| tree.with_item(label: label) }
+    ["New York", "New York Office"].each { |label| tree.with_item(label: label, href: "#new-york") }
     nil
   end
 end
@@ -137,6 +147,52 @@ class TreeSystemTest < BrowserTestCase
     assert_equal %w[false true], all("[aria-expanded]").map { |item| item["aria-expanded"] }
     assert_selector "[role=treeitem][tabindex='0']", count: 1, exact_text: "Guides"
     assert_axe_clean
+  end
+
+  def typed(*keys)
+    visit_scenario("tree/type_ahead")
+    find("[role=tree] [tabindex='0']").execute_script("this.focus()")
+    after(*keys).last
+  end
+
+  def test_a_letter_goes_to_the_next_row_that_starts_with_it
+    assert_equal "Minutes", typed("m")
+  end
+
+  def test_more_letters_narrow_it_and_stay_on_a_row_that_still_fits
+    assert_equal "Meetings", typed("m", "e")
+    assert_equal "Meetings", typed("m", "e", "e")
+    assert_equal "Members", typed("m", "e", "m")
+  end
+
+  def test_a_space_between_words_is_one_more_letter
+    assert_equal "New York Office", typed(*"new york o".chars)
+    assert_empty URI(current_url).fragment.to_s
+  end
+
+  def test_a_space_that_fits_no_name_presses_the_row_at_once
+    assert_equal "Archive", typed("a", :Space)
+    assert_selector "[aria-expanded='true']", exact_text: "Archive"
+    press(:Space)
+
+    assert_selector "[aria-expanded='false']", exact_text: "Archive"
+  end
+
+  def test_a_space_after_an_arrow_key_presses_the_row
+    assert_equal "Archive", typed("m", :Home, :Space)
+    assert_selector "[aria-expanded='true']", exact_text: "Archive"
+  end
+
+  def test_it_starts_again_at_the_top
+    assert_equal "Archive", typed(:End, "a")
+  end
+
+  def test_a_row_inside_a_closed_item_is_not_found
+    assert_equal "Minutes", typed("m", "a")
+  end
+
+  def test_a_letter_with_a_modifier_key_is_left_to_the_browser
+    assert_equal "Archive", typed([:ctrl, "m"])
   end
 
   def test_the_callers_own_controller_runs_beside_it

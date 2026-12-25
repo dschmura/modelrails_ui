@@ -8,8 +8,9 @@ A nested list for things that hold other things, such as folders and pages.
 bin/rails g modelrails_ui:add tree
 ```
 
-Creates `app/components/ui/tree_component.rb` and
-`app/javascript/controllers/tree_controller.js`.
+Creates `app/components/ui/tree_component.rb`,
+`app/javascript/controllers/tree_controller.js` and
+`app/javascript/keyboard/keyboard_nav.js`, which the menus share.
 
 ## Usage
 
@@ -78,6 +79,7 @@ page, then to the first row.
 | Home / End | Goes to the first or last row |
 | Enter / Space | Follows a link. On any other item, opens or closes it |
 | * | Opens every item at this level |
+| Letters | Goes to the next row that starts with what you type. Space counts as one while a name with a space there fits, such as "New York" after "new" |
 
 Right and Left swap over in a right-to-left page.
 
