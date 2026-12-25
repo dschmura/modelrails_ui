@@ -31,7 +31,8 @@ module UI
 
     # Panel is `fixed` (positioned by the controller's `openAt`, not anchor positioning —
     # a context menu tethers to a point, not an element).
-    PANEL = "fixed z-50 min-w-[8rem] overflow-hidden rounded-md border border-border " \
+    PANEL = "fixed z-50 min-w-[8rem] rounded-md border border-border " \
+            "max-h-[calc(100dvh-2rem)] scroll-py-1 overflow-x-hidden overflow-y-auto overscroll-contain " \
             "bg-surface-overlay p-1 text-text-body shadow-md outline-none"
 
     # Menu item — focus-visible AND hover share the highlight (roving focus must be visible);

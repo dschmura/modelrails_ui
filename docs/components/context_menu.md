@@ -75,7 +75,8 @@ focus restore) is identical to `dropdown_menu`.
 | `Tab` / outside-click | Close (focus is not returned to the host) |
 
 A right-click opens the menu at the pointer, and a key opens it at the host's bottom left
-corner. If it would not fit there, it moves to stay inside the window.
+corner. If it would not fit there, it moves to stay inside the window. A menu with more items
+than fit scrolls, and the keys bring the item into view.
 
 ## Accessibility
 

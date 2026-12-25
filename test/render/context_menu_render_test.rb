@@ -97,6 +97,13 @@ class ContextMenuRenderTest < ViewComponent::TestCase
       text: "Edit", visible: :all
   end
 
+  def test_a_long_menu_stays_in_the_window_and_scrolls
+    render_menu
+    classes = page.find("[role=menu]", visible: :all)[:class].split
+
+    assert_empty %w[max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain] - classes
+  end
+
   def test_requires_a_trigger_slot
     error = assert_raises(ArgumentError) do
       render_inline(UI::ContextMenuComponent.new) { |c| c.with_item { "Edit" } }
