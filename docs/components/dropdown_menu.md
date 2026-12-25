@@ -106,6 +106,7 @@ on-screen. Placement is CSS anchor positioning: the panel is `position: fixed`
 | `Tab` | Close, advance focus to the next page element |
 
 Choosing an item in a submenu closes the whole menu and returns focus to the trigger.
+Moving to another item of the parent menu closes the submenu, even with the mouse still on it.
 
 `Escape` closes one layer at a time: a dialog open on top or a tooltip under the mouse
 first, then an open submenu, then the menu, then what the menu is in. It works when nothing

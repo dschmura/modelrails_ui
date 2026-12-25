@@ -116,6 +116,22 @@ class DropdownMenuSystemTest < BrowserTestCase
     assert_no_selector "[data-submenu-target=panel]"
   end
 
+  # The mouse stays on "Share", so only the keyboard moves on.
+  def test_focus_moving_to_another_item_closes_a_submenu_the_mouse_opened
+    find("[data-submenu-target=trigger]").hover
+
+    assert_selector "[data-submenu-target=panel]"
+    press(:Down)
+
+    assert_equal "Share", page.evaluate_script("document.activeElement.textContent.trim()")
+    assert_selector "[data-submenu-target=panel]"
+    press(:Up)
+
+    assert_no_selector "[data-submenu-target=panel]"
+    assert_equal "Edit", page.evaluate_script("document.activeElement.textContent.trim()")
+    assert_selector "[data-submenu-target=trigger][aria-expanded=false]"
+  end
+
   def test_choosing_a_submenu_item_closes_the_whole_menu
     press(:Down)
     press(:Right)
