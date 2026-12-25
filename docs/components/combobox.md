@@ -115,8 +115,10 @@ Give it a fixed `id:`, or a Turbo refresh replaces it and drops the typed text. 
   `aria-controls` (→ the list) and `aria-autocomplete="list"`, named by an i18n
   `aria-label` (override via `label:`). The popup is a named `role="listbox"`;
   each option is a `role="option"` with `aria-selected`. The controller tracks
-  the highlighted option via `aria-activedescendant` (DOM focus stays on the
-  input — ↑/↓/Home/End move the active option, Enter selects it, Escape closes).
+  the highlighted option via `aria-activedescendant` and outlines it (DOM focus stays on the
+  input — ↑/↓/Home/End move the active option, Enter selects it, Escape closes
+  the list and leaves a dialog, popover or flyout around it open for the next Escape).
+  Holding Enter selects once and doesn't send the form.
   Options are `tabindex="-1"`, so Tab leaves the widget rather than walking the
   list, and focus leaving the widget by any route dismisses it; an option's
   `mousedown` is cancelled so a pointer selection keeps focus on the input and

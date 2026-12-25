@@ -21,6 +21,12 @@ BrowserHarness.scenario("combobox/two", controllers: %w[combobox], modules: %w[o
     UI::ComboboxComponent.new(name: "destination", label: "Destination", options: OPTIONS).render_in(view)
 end
 
+BrowserHarness.scenario("combobox/submits", controllers: %w[combobox], modules: %w[overlays/top_layer keyboard/keyboard_nav]) do
+  view = ActionController::Base.new.view_context
+  combobox = UI::ComboboxComponent.new(name: "country", label: "Country", options: OPTIONS).render_in(view)
+  view.tag.form(combobox + view.tag.button("Save"), onsubmit: "event.preventDefault(); window.sent = (window.sent || 0) + 1")
+end
+
 # Filtering, activedescendant and commit are all runtime behaviour. The duplicate-id case
 # especially: ids minted by the controller at runtime cannot be checked from markup at all.
 class ComboboxSystemTest < BrowserTestCase
@@ -121,6 +127,24 @@ class ComboboxSystemTest < BrowserTestCase
     assert state["isOption"], "aria-activedescendant does not name an option"
   end
 
+  # The chosen option keeps aria-selected, so the one the keys are on is marked apart from it.
+  def test_only_the_option_the_keys_are_on_is_marked_active
+    visit_scenario("combobox/basic")
+    input.click
+    find("[role=option]", text: "Canada").click
+    press(:Down)
+
+    assert_selector "[role=option][data-active]", count: 1, text: "Canada"
+    6.times { press(:Backspace) }
+    press(:End)
+
+    assert_selector "[role=option][data-active]", count: 1, text: "Mexico"
+    assert_selector "[role=option][aria-selected=true]", count: 1, text: "Canada"
+    press(:Escape)
+
+    assert_no_selector "[data-active]", visible: :all
+  end
+
   def test_choosing_an_option_commits_the_value
     visit_scenario("combobox/basic")
     input.click
@@ -128,6 +152,20 @@ class ComboboxSystemTest < BrowserTestCase
 
     assert_equal "mx", page.evaluate_script(%{document.querySelector("[data-combobox-target=hidden]").value})
     assert_no_stimulus_errors
+  end
+
+  def test_holding_enter_picks_an_option_and_leaves_the_form_unsent
+    visit_scenario("combobox/submits")
+    input.click
+    press(:Down)
+    hold_enter
+
+    assert_no_selector "[role=listbox]"
+    assert_equal "Canada", input.value
+    assert_nil page.evaluate_script("window.sent")
+    press(:Enter)
+
+    assert_equal 1, page.evaluate_script("window.sent")
   end
 
   # The runtime half of the duplicate-id fix: option ids are minted by the controller, so
@@ -181,6 +219,17 @@ class ComboboxSystemTest < BrowserTestCase
     input.click
 
     assert_axe_clean
+  end
+
+  private
+
+  # Down, repeated as the keyboard does while it is held, then up.
+  def hold_enter
+    key = {key: "Enter", code: "Enter", windowsVirtualKeyCode: 13}
+    [false, true, true].each do |repeat|
+      page.driver.browser.page.command("Input.dispatchKeyEvent", type: "keyDown", autoRepeat: repeat, text: "\r", **key)
+    end
+    page.driver.browser.page.command("Input.dispatchKeyEvent", type: "keyUp", **key)
   end
 end
 

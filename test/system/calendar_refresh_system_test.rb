@@ -6,6 +6,7 @@ load_component "calendar", "calendar_component.rb.tt"
 BrowserHarness.refreshing_scenario("refresh/calendar", controllers: %w[calendar]) do
   view = ActionController::Base.new.view_context
   state = {selected: "2026-03-10", month: "2026-03-01", name: "on"}.merge(BrowserHarness.server_state || {})
+  sleep state[:slow] if state[:slow]
   bounds = {min: state[:min], max: state[:max]}.compact.transform_values { |date| Date.parse(date) }
   calendar = UI::CalendarComponent.new(
     selected: state[:selected] && Date.parse(state[:selected]), month: Date.parse(state[:month]), name: state[:name], **bounds
@@ -146,6 +147,54 @@ class CalendarRefreshSystemTest < BrowserTestCase
     assert_equal ["", []], [submitted, selected_days]
   end
 
+  def test_a_date_picked_while_the_form_is_saving_stays
+    open_calendar(selected: nil, path: "refresh/calendar#{guarded}")
+    pick_march_20_with_the_keyboard
+    save_slowly(selected: "2026-03-20") { find("button[data-calendar-date-param='2026-03-25']").click }
+
+    assert_equal ["2026-03-25", ["2026-03-25"]], [submitted, selected_days]
+    refresh_page(selected: "2026-03-20")
+
+    assert_equal ["2026-03-25", ["2026-03-25"]], [submitted, selected_days]
+  end
+
+  def test_a_date_put_back_while_the_form_is_saving_stays_put_back
+    open_calendar(path: "refresh/calendar#{guarded}")
+    pick_march_20_with_the_keyboard
+    save_slowly(selected: "2026-03-20") { find("button[data-calendar-date-param='2026-03-10']").click }
+
+    assert_equal ["2026-03-10", ["2026-03-10"]], [submitted, selected_days]
+  end
+
+  # The refused form shows the date it was sent, which isn't saved.
+  def test_a_picked_date_stays_when_its_save_is_refused_and_someone_else_changes_the_page
+    open_calendar(path: "refresh/calendar#{guarded}")
+    pick_march_20_with_the_keyboard
+    save_slowly(selected: "2026-03-20", refuse: true) { nil }
+
+    assert_equal ["2026-03-20", ["2026-03-20"]], [submitted, selected_days]
+    2.times { refresh_page(selected: "2026-03-12") }
+
+    assert_equal ["2026-03-20", ["2026-03-20"]], [submitted, selected_days]
+  end
+
+  def test_a_date_put_back_during_a_refused_save_stays_put_back
+    open_calendar(path: "refresh/calendar#{guarded}")
+    pick_march_20_with_the_keyboard
+    save_slowly(selected: "2026-03-20", refuse: true) { find("button[data-calendar-date-param='2026-03-10']").click }
+
+    assert_equal ["2026-03-10", ["2026-03-10"]], [submitted, selected_days]
+  end
+
+  def test_a_date_changed_and_changed_back_without_a_save_follows_the_server
+    open_calendar
+    pick_march_20_with_the_keyboard
+    find("button[data-calendar-date-param='2026-03-10']").click
+    refresh_page(selected: "2026-03-12")
+
+    assert_equal ["2026-03-12", ["2026-03-12"]], [submitted, selected_days]
+  end
+
   def test_paging_back_after_a_refresh_works
     open_calendar
     turn_to("Next month")
@@ -168,6 +217,17 @@ class CalendarRefreshSystemTest < BrowserTestCase
   private
 
   def submitted = find("input[name=on]", visible: :all).value
+
+  # Yields while the server is still answering.
+  def save_slowly(**state)
+    BrowserHarness.server_state = BrowserHarness.server_state.merge(slow: 0.5, **state)
+    expect_a_morph
+    click_button "Save"
+
+    assert_selector "form[aria-busy]"
+    yield
+    wait_for_the_morph
+  end
 
   def pick_march_20_with_the_keyboard
     page.execute_script("document.querySelector(\"[data-calendar-date-param='2026-03-19']\").focus()")
