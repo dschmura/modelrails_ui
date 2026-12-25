@@ -33,7 +33,7 @@ Creates `app/components/ui/spinner_component.rb`.
 ## Loading button
 
 ```erb
-<%= ui :button, variant: :outline, disabled: true do %>
+<%= ui :button, variant: :outline, tone: :neutral, disabled: true do %>
   <%= ui :spinner, size: :sm, class: "mr-2" %>
   Saving…
 <% end %>

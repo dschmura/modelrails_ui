@@ -38,7 +38,7 @@ Creates `app/components/ui/sheet_component.rb`.
 
 ```erb
 <%= ui :sheet, side: :left, title: "Navigation" do |sheet| %>
-  <% sheet.with_trigger { ui :button, "Menu", variant: :ghost } %>
+  <% sheet.with_trigger { ui :button, "Menu", variant: :outline, tone: :neutral } %>
   <nav>…</nav>
 <% end %>
 ```
