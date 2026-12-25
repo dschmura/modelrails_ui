@@ -69,14 +69,16 @@ and `variant: :solid, tone: :danger` is unproven.
 (`bg-surface` + `text-text-muted` + `border-border`) for draft-style pills
 that shouldn't read as a status signal.
 
-### Unproven cells: raise in dev, fall back in production
+### What happens outside the table
 
-Passing a `(variant, tone)` pair outside the table above raises
-`ArgumentError` in development/test, so a bad cell is caught immediately
-rather than shipping a silently-wrong chip. In production the same call
-falls back to `[:solid, :primary]` instead of raising, so a bad cell never
-500s a page — check your logs/error tracker if a badge looks wrong in
-production; it means a cell slipped through review.
+A pair that isn't in the table raises `ArgumentError`:
+
+- **In every environment:** `outline` or `ghost` with a tone other than `neutral`, or with none;
+  `link` with a tone other than `primary`; and the names from before 0.28, which are `default`,
+  `secondary`, `info`, `success`, `warning`, `danger` and `destructive`. The message says what
+  to write instead.
+- **Outside production:** any other pair. In production it shows as `[:solid, :primary]`, so if a
+  badge looks wrong there, check its pair.
 
 ## Link mode (`href:`)
 
@@ -97,8 +99,7 @@ either yourself.
 ## Data hooks (`data-variant` / `data-tone`)
 
 Every badge — span or link — emits `data-variant` and `data-tone` reflecting
-the **post-shim** axes (i.e. after a legacy flat `variant:` value has been
-resolved through `SHIM`). Host specs should assert on these hooks instead of
+its two axes. Host specs should assert on these hooks instead of
 reaching into the component's private class internals:
 
 ```ruby
@@ -110,26 +111,13 @@ it "renders the draft badge as the soft/neutral cell" do
 end
 ```
 
-## Legacy shim
-
-The historical flat `variant:` values (`default`, `secondary`, `info`,
-`success`, `warning`, `danger`, `destructive`, `outline`, `ghost`, `link`)
-still render byte-identical output via a deprecation shim that maps each to
-its `[variant, tone]` cell — write the two axes in new code.
-
-The exact mapping, byte-identically via `SHIM`: `default`→`[solid,primary]`,
-`secondary`→`[soft,primary]`, `info`→`[soft,info]`, `success`→`[soft,success]`,
-`warning`→`[soft,warning]`, `danger`→`[soft,danger]`, `destructive`→`[soft,danger]`,
-`outline`→`[outline,neutral]`, `ghost`→`[ghost,neutral]`, `link`→`[link,primary]`.
-(`danger`/`destructive` map to the SOFT chip — NOT solid.)
-
 ## API
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `label` | String | required | Plain-text label — positional (`"text"`) or keyword (`label:`), alternative to block |
-| `variant` | Symbol | `:solid` | Shape axis — see Cells table; also accepts a legacy flat value via the shim |
-| `tone` | Symbol | `:primary` | Signal axis — see Cells table; ignored when `variant:` is a legacy flat value |
+| `variant` | Symbol | `:solid` | Shape axis — see Cells table |
+| `tone` | Symbol | `:primary` | Signal axis — see Cells table |
 | `href` | String | `nil` | Renders `<a>` instead of `<span>`; sets `tag: :a`, adds `min-h-11 focus-ring` |
 | `**html_attrs` | Hash | — | Forwarded to the rendered element |
 
@@ -152,4 +140,4 @@ The exact mapping, byte-identically via `SHIM`: `default`→`[solid,primary]`,
 - **You supply:** if the badge conveys status that isn't already in the
   surrounding text (e.g. a color-coded "danger" pill), give it an accessible
   name so screen-reader users get the same signal. A valid `(variant, tone)`
-  cell is required — an unproven one raises in development.
+  cell is required (see "What happens outside the table").

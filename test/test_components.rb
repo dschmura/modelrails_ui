@@ -388,15 +388,6 @@ class TestBadgeComponent < Minitest::Test
       assert UI::BadgeComponent::COMBOS.key?(cell), "Missing cell #{cell.inspect}"
     end
   end
-
-  # `destructive` is a non-breaking alias for the canonical `danger`, which on badge
-  # is the SOFT tinted chip — so it resolves to the [:soft, :danger] cell (NOT solid).
-  def test_destructive_aliases_soft_danger
-    c = UI::BadgeComponent.new("Error", variant: :destructive)
-
-    assert_equal :soft, c.instance_variable_get(:@variant)
-    assert_equal :danger, c.instance_variable_get(:@tone)
-  end
 end
 
 class TestAvatarComponent < Minitest::Test
