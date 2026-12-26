@@ -5,8 +5,8 @@ load_component "markdown", "markdown_component.rb.tt"
 
 # CommonMarker is replaced by one that lets everything through, so only our own rebuild is left.
 class MarkdownRebuildRenderTest < ViewComponent::TestCase
-  ELEMENTS = %w[div p br em strong del blockquote ul ol li hr code].freeze
-  ATTRIBUTES = %w[class dir start].freeze
+  ELEMENTS = %w[div p br em strong del blockquote ul ol li hr code a].freeze
+  ATTRIBUTES = %w[class dir start href rel].freeze
 
   def render_html(html)
     require "commonmarker"
@@ -21,8 +21,9 @@ class MarkdownRebuildRenderTest < ViewComponent::TestCase
 
   def test_only_listed_elements_and_attributes_come_out
     bad = 'id="a" name="b" class="c" style="d" target="e" data-controller="f" data-turbo-method="g" ' \
-      'aria-label="h" role="alert" onclick="i" hidden is="j" slot="k" nonce="l" contenteditable tabindex="1"'
-    tags = %w[p br em strong del blockquote ul ol li hr code div span b form input button textarea select iframe object
+      'aria-label="h" role="alert" onclick="i" hidden is="j" slot="k" nonce="l" contenteditable tabindex="1" ' \
+      'href="/ok" ping="//example.com" download formaction="/x" src="/x" srcset="/x" action="/x" xlink:href="/x"'
+    tags = %w[a p br em strong del blockquote ul ol li hr code div span b form input button textarea select iframe object
       embed base meta link svg math video audio template turbo-frame turbo-stream dialog details]
     page = render_html(tags.map { |tag| "<#{tag} #{bad}>text</#{tag}>" }.join)
 
@@ -56,6 +57,16 @@ class MarkdownRebuildRenderTest < ViewComponent::TestCase
     end
 
     assert_equal ["7", "0", nil, nil, nil, nil, nil], starts
+  end
+
+  # Raw characters that CommonMarker would have encoded.
+  def test_links_are_checked_without_help_from_commonmarker
+    refused = ["java\tscript:x", "java\nscript:x", "\u0001javascript:x", " \u00A0javascript:x", "java\u200Bscript:x", "\u202Ejavascript:x",
+      "javascript\u00AD:x", "\\\\example.com", "/\\example.com", "/\t/example.com", " //example.com", ":x"]
+    page = render_html(refused.map { |address| "<p><a href='#{address}'>text</a></p>" }.join)
+
+    assert_empty page.css("a").map { |link| link["href"] }
+    assert_equal "text" * refused.size, page.text
   end
 
   # Nokogiri refuses the tree, so the text is shown as it was typed.
