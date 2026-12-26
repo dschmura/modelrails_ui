@@ -52,6 +52,9 @@ The Copy button copies the code exactly as you passed it, with its line breaks, 
 announces "Copied code to the clipboard". With a title it says "Copied config/routes.rb to
 the clipboard". When the browser refuses, a message says to select the code instead.
 
+One character can't be copied. HTML has no way to write a NUL, so the copy has the replacement
+character (U+FFFD) in its place.
+
 Pass `copyable: false` to leave the button out. An empty block has none.
 
 It uses `copy`'s controller, so it needs `https://` or `localhost`, and it sends the same
