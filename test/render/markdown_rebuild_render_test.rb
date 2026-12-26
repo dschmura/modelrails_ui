@@ -5,7 +5,7 @@ load_component "markdown", "markdown_component.rb.tt"
 
 # CommonMarker is replaced by one that lets everything through, so only our own rebuild is left.
 class MarkdownRebuildRenderTest < ViewComponent::TestCase
-  ELEMENTS = %w[div p br em strong del blockquote ul ol li hr code a].freeze
+  ELEMENTS = %w[div p br em strong del blockquote ul ol li hr code a h2].freeze
   ATTRIBUTES = %w[class dir start href rel].freeze
 
   def render_html(html)
@@ -23,7 +23,7 @@ class MarkdownRebuildRenderTest < ViewComponent::TestCase
     bad = 'id="a" name="b" class="c" style="d" target="e" data-controller="f" data-turbo-method="g" ' \
       'aria-label="h" role="alert" onclick="i" hidden is="j" slot="k" nonce="l" contenteditable tabindex="1" ' \
       'href="/ok" ping="//example.com" download formaction="/x" src="/x" srcset="/x" action="/x" xlink:href="/x"'
-    tags = %w[a p br em strong del blockquote ul ol li hr code div span b form input button textarea select iframe object
+    tags = %w[a p h1 br em strong del blockquote ul ol li hr code div span b form input button textarea select iframe object
       embed base meta link svg math video audio template turbo-frame turbo-stream dialog details]
     page = render_html(tags.map { |tag| "<#{tag} #{bad}>text</#{tag}>" }.join)
 

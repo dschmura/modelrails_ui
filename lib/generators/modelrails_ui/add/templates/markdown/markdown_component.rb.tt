@@ -26,14 +26,23 @@ module UI
       "hr" => "border-border-strong"
     }.freeze
 
+    LEVELS = [ 1, 2, 3, 4, 5, 6 ].freeze
+
+    # From the top heading of the text to the deeper ones.
+    HEADING_SIZES = %w[text-xl text-lg text-base].freeze
+
     # text-interactive is under 7:1 on a sunken surface.
     LINK = "rounded-sm text-interactive-hover underline underline-offset-4 focus-ring"
     SCHEMES = %w[http https mailto].freeze
 
     MAX_DEPTH = 100
 
-    def initialize(text:, **html_attrs)
+    # level: the heading level the top heading of the text gets
+    def initialize(text:, level: 2, **html_attrs)
+      raise ArgumentError, "UI::MarkdownComponent level: must be 1 to 6, got #{level.inspect}" unless LEVELS.include?(level)
+
       @text = plain_utf8(text).gsub(/\r\n?/, "\n")
+      @level = level
       @html_attrs = html_attrs.symbolize_keys
       @extra_class = @html_attrs.delete(:class)
     end
@@ -74,6 +83,7 @@ module UI
 
       name = node.name
       return link(node) if name == "a"
+      return heading(node) if name.match?(/\Ah[1-6]\z/)
       # Never loaded: a remote image tells its owner who reads the page and when.
       return node["alt"].to_s if name == "img"
       return rebuilt_children(node) unless ELEMENTS.key?(name)
@@ -90,7 +100,7 @@ module UI
       return text unless [ address, CGI.unescape(address).scrub ].all? { |spelling| harmless?(spelling) }
 
       outside = address[/\A[^\/?#]*:/]
-      text = outside ? address : (return) if text.to_str.gsub(/<[^>]*>|[[:space:]\p{C}]/, "").empty?
+      text = outside ? address : (return) if nothing_to_read?(text)
       content_tag(:a, text, href: address, class: LINK, rel: ("nofollow ugc noopener" if outside&.match?(/\Ahttps?:/i)))
     end
 
@@ -100,6 +110,20 @@ module UI
       scheme = plain[/\A([^\/?#]*):/, 1]
       plain.present? && !plain.start_with?("//") && (scheme.nil? || SCHEMES.include?(scheme.downcase))
     end
+
+    # One level below the heading it belongs to, whatever levels the author skipped.
+    def heading(node)
+      text = rebuilt_children(node)
+      return if nothing_to_read?(text)
+
+      typed_level = node.name[1].to_i
+      @open_headings = (@open_headings || []).take_while { |level| level < typed_level }.push(typed_level)
+      depth = @open_headings.size - 1
+      size = HEADING_SIZES[depth] || HEADING_SIZES.last
+      content_tag(:"h#{[ @level + depth, 6 ].min}", text, class: "font-semibold text-text-heading #{size}")
+    end
+
+    def nothing_to_read?(html) = html.to_str.gsub(/<[^>]*>|[[:space:]\p{C}]/, "").empty?
 
     def first_number(list) = list["start"]&.match(/\A\d{1,9}\z/)&.to_s
 
