@@ -11,7 +11,7 @@ module UI
     COMMONMARK = {
       render: { unsafe: false, escape: true, hardbreaks: true, github_pre_lang: true, escaped_char_spans: false },
       extension: {
-        strikethrough: true, table: true, autolink: true, tasklist: false, header_ids: nil, shortcodes: false, tagfilter: false
+        strikethrough: true, table: true, autolink: true, tasklist: true, header_ids: nil, shortcodes: false, tagfilter: false
       }
     }.freeze
 
@@ -31,6 +31,10 @@ module UI
 
     # From the top heading of the text to the deeper ones.
     HEADING_SIZES = %w[text-xl text-lg text-base].freeze
+
+    TASK_LIST = "list-none space-y-1 ps-6 [&>li>svg+p]:inline"
+    BOX = "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+    CHECK = "M8 12l3 3 5-6"
 
     CELL = "border-b border-border px-3 py-2 align-top"
     HEADER_CELL = "border-b border-border-strong px-3 py-2 align-bottom font-semibold text-text-heading"
@@ -102,6 +106,8 @@ module UI
       name = node.name
       return link(node) if name == "a"
       return code_block(node) if name == "pre"
+      return task_box(node) if name == "input"
+      return task_list(node) if name.in?(%w[ul ol]) && node.at_xpath("./li/input[@type='checkbox']")
       return table(node) if name == "table"
       return cell(node) if name.in?(%w[th td])
       return heading(node) if name.match?(/\Ah[1-6]\z/)
@@ -156,6 +162,21 @@ module UI
     def language_of(node)
       typed = node["lang"] || node.at_css("code[class]").to_h["class"].to_s[/\Alanguage-(.+)/, 1]
       LANGUAGES[typed.to_s[/\A[^\s,{]+/]&.downcase]
+    end
+
+    # role: Safari drops the list role from a list without markers.
+    def task_list(node) = content_tag(node.name, rebuilt_children(node), role: "list", class: TASK_LIST)
+
+    # A picture: a disabled checkbox is too pale to read in most browsers.
+    def task_box(node)
+      return unless node["type"] == "checkbox"
+
+      done = node.key?("checked")
+      name = done ? I18n.t("modelrails_ui.markdown.done", default: "Done") : I18n.t("modelrails_ui.markdown.not_done", default: "Not done")
+      content_tag(:svg, tag.path(d: done ? "#{BOX}#{CHECK}" : BOX),
+        role: "img", "aria-label": name, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+        "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round",
+        class: "-ms-6 me-1 inline size-4 shrink-0 align-[-0.125em]")
     end
 
     # A group, because a text with ten tables would have ten landmarks with the same name.
