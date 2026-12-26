@@ -4,10 +4,11 @@
 module OptionalGem
   def without_gem(name, constant, component)
     hidden = Object.send(:remove_const, constant) if Object.const_defined?(constant)
-    component.define_singleton_method(:require) { |path| (path == name) ? raise(LoadError, "no #{name} here") : super(path) }
+    owners = [component, component.singleton_class]
+    owners.each { |owner| owner.define_method(:require) { |path| (path == name) ? raise(LoadError, "no #{name} here") : super(path) } }
     yield
   ensure
-    component.singleton_class.remove_method(:require)
+    owners.each { |owner| owner.remove_method(:require) }
     Object.const_set(constant, hidden) if hidden
   end
 end
