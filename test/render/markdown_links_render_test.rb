@@ -37,6 +37,13 @@ class MarkdownLinksRenderTest < ViewComponent::TestCase
     assert_no_selector "a[rel], a[target]"
   end
 
+  # Resting the pointer on a link would make Turbo ask our site for it.
+  def test_turbo_does_not_fetch_a_link_before_it_is_pressed
+    render_text("[a](/a) https://example.com dana@example.com")
+
+    assert_selector "a[data-turbo-prefetch='false']", count: 3
+  end
+
   def test_an_address_in_the_text_becomes_a_link
     render_text("See https://example.com/a and dana@example.com.")
 
@@ -47,7 +54,7 @@ class MarkdownLinksRenderTest < ViewComponent::TestCase
   def test_only_the_address_is_taken
     render_text('[x](/a "a title") [y](/b"onclick="x) [z](</c" onclick="x>)')
 
-    assert_equal [%w[class href]], page.all("a").map { |link| link.native.keys.sort }.uniq
+    assert_equal [%w[class data-turbo-prefetch href]], page.all("a").map { |link| link.native.keys.sort }.uniq
   end
 
   # Nobody can see or name a link without text.

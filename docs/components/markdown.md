@@ -83,6 +83,9 @@ another one. People can type `https://` in front.
 Links to `http` and `https` get `rel="nofollow ugc noopener"`, so search engines know that a
 visitor wrote them. A link without text shows its address.
 
+Turbo can fetch a page of your site as soon as the pointer rests on a link to it. Typed links have
+`data-turbo-prefetch="false"`, so your site is asked only when somebody follows one.
+
 ### Code
 
 A code block takes the language after the backticks when it is one of these: bash, c, cpp,
