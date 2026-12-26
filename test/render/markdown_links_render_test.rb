@@ -57,6 +57,23 @@ class MarkdownLinksRenderTest < ViewComponent::TestCase
     assert_equal ["https://example.com", "mailto:dana@example.com"], page.all("a").map(&:text)
   end
 
+  # Letters that take room and show nothing.
+  def test_a_link_that_looks_empty_has_no_text
+    ["\u2800", "\u3164", "\u115F\u1160", "\uFFA0", "\u034F", "\uFE0F", "\u180E", "\u{E0020}"].each do |blank|
+      render_text("a [#{blank}](/a) [#{blank}](https://example.com)\n\n# #{blank}")
+
+      assert_equal ["https://example.com"], page.all("a").map(&:text)
+      assert_no_selector "h2"
+    end
+  end
+
+  # An app with an icon font may show something there.
+  def test_a_private_letter_stays
+    render_text("[\uF8FF](/a)\n\n# \uF8FF")
+
+    assert_equal ["\uF8FF"] * 2, page.all("a, h2").map(&:text)
+  end
+
   def test_links_are_underlined_and_show_focus
     render_text("[x](/a)")
 
