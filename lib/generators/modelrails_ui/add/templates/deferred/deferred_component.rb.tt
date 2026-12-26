@@ -10,6 +10,9 @@ module UI
     # Without JavaScript the frame never loads, so its placeholder goes and a link takes over.
     FRAME = "block rounded-md focus-ring [@media(scripting:none)]:hidden"
 
+    # The controller knows by this comment that a frame still holds its placeholder.
+    PLACEHOLDER = "<!--deferred-placeholder-->".html_safe
+
     ACTIONS = "turbo:before-fetch-request->deferred#started turbo:frame-load->deferred#loaded " \
               "turbo:frame-missing->deferred#missing turbo:before-fetch-response->deferred#answered " \
               "turbo:fetch-request-error->deferred#unreachable turbo:before-frame-render->deferred#rendering " \
@@ -67,7 +70,8 @@ module UI
     end
 
     def frame
-      content_tag(:"turbo-frame", content.presence || render(UI::SkeletonComponent.new(class: "h-24 w-full")),
+      placeholder = content.presence || render(UI::SkeletonComponent.new(class: "h-24 w-full"))
+      content_tag(:"turbo-frame", safe_join([ PLACEHOLDER, placeholder ]),
         id: @id, src: @src, loading: @loading, class: FRAME, data: { deferred_target: "frame" })
     end
 

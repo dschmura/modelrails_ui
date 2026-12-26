@@ -32,6 +32,15 @@ class DeferredRenderTest < ViewComponent::TestCase
     assert_no_selector "turbo-frame > *"
   end
 
+  # An answer that brings this back hasn't loaded anything.
+  def test_the_placeholder_is_marked_whoever_wrote_it
+    [nil, proc { "Counting visits" }].each do |placeholder|
+      render_deferred(&placeholder)
+
+      assert_equal "deferred-placeholder", page.find("turbo-frame").native.children.first.text
+    end
+  end
+
   # A live region only speaks when it was there, empty, before the text came.
   def test_both_live_regions_are_there_and_empty_from_the_start
     render_deferred
