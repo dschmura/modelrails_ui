@@ -37,6 +37,7 @@ is `nil` or blank renders nothing.
 | `- one`, `1. one` | Lists, also inside each other |
 | `> text` | A quote |
 | `` `code` `` | Code in a sentence |
+| `[text](https://example.com)`, `https://example.com` | A link |
 | `---` | A line across |
 | `<b>`, `<script>` or any other HTML | The same characters, as text |
 
@@ -50,6 +51,18 @@ own short list:
 - No attribute is copied. Nobody can set an `id`, a `class`, a `style`, an `onclick` or a
   `data-controller` by typing it. Classes come from the component.
 - A string marked `html_safe` gets the same treatment.
+
+### Links
+
+A link can go to `http`, `https`, `mailto`, or an address on your own site, such as `/posts/1`
+or `#notes`. Any other link, such as `javascript:` or `data:`, leaves only its text. Hidden
+characters and percent codes in the address are removed before the check.
+
+An address that starts with `//` is refused too. It looks like a page of your site and goes to
+another one. People can type `https://` in front.
+
+Links to `http` and `https` get `rel="nofollow ugc noopener"`, so search engines know that a
+visitor wrote them. A link without text shows its address.
 
 ## Limit the length when you save
 

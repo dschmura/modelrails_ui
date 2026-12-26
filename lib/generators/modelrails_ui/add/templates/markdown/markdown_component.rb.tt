@@ -26,6 +26,10 @@ module UI
       "hr" => "border-border-strong"
     }.freeze
 
+    # text-interactive is under 7:1 on a sunken surface.
+    LINK = "rounded-sm text-interactive-hover underline underline-offset-4 focus-ring"
+    SCHEMES = %w[http https mailto].freeze
+
     MAX_DEPTH = 100
 
     def initialize(text:, **html_attrs)
@@ -69,6 +73,7 @@ module UI
       return node.text unless node.element?
 
       name = node.name
+      return link(node) if name == "a"
       return rebuilt_children(node) unless ELEMENTS.key?(name)
       return tag.public_send(name, class: ELEMENTS[name]) if name.in?(%w[br hr])
 
@@ -76,6 +81,23 @@ module UI
     end
 
     def rebuilt_children(node) = safe_join(node.children.map { |child| rebuilt(child) })
+
+    def link(node)
+      text = rebuilt_children(node)
+      address = node["href"].to_s.gsub(/\p{C}/, "").strip
+      return text unless [ address, CGI.unescape(address).scrub ].all? { |spelling| harmless?(spelling) }
+
+      outside = address[/\A[^\/?#]*:/]
+      text = outside ? address : (return) if text.to_str.gsub(/<[^>]*>|[[:space:]\p{C}]/, "").empty?
+      content_tag(:a, text, href: address, class: LINK, rel: ("nofollow ugc noopener" if outside&.match?(/\Ahttps?:/i)))
+    end
+
+    # A browser reads \ as /, and //host leaves the site while it looks like a path of ours.
+    def harmless?(address)
+      plain = address.gsub(/[[:space:]\p{C}]/, "").tr("\\", "/")
+      scheme = plain[/\A([^\/?#]*):/, 1]
+      plain.present? && !plain.start_with?("//") && (scheme.nil? || SCHEMES.include?(scheme.downcase))
+    end
 
     def first_number(list) = list["start"]&.match(/\A\d{1,9}\z/)&.to_s
 
