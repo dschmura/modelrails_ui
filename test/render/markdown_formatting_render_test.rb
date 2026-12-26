@@ -40,6 +40,6 @@ class MarkdownFormattingRenderTest < ViewComponent::TestCase
   end
 
   def test_an_emoji_code_stays_as_typed
-    assert_equal "<p>:smile:</p>", html(":smile:")
+    assert_equal %(<p dir="auto">:smile:</p>), html(":smile:")
   end
 end
