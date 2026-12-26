@@ -134,7 +134,7 @@ module UI
       content_tag(:div, class: "text-xs") do
         safe_join([
           content_tag(:p, nil, role: "status", class: "text-text-body", data: { copy_target: "status" }),
-          content_tag(:p, nil, role: "alert", class: "text-danger", data: { copy_target: "error" })
+          content_tag(:p, nil, role: "alert", class: "text-text-body", data: { copy_target: "error" })
         ])
       end
     end

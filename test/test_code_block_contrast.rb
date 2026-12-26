@@ -12,7 +12,7 @@ class TestCodeBlockContrast < Minitest::Test
     "sky-200" => [0.901, 0.058, 230.902], "sky-900" => [0.391, 0.090, 240.876],
     "indigo-200" => [0.870, 0.065, 274.039], "indigo-800" => [0.398, 0.195, 277.366],
     "slate-100" => [0.968, 0.007, 247.896], "slate-300" => [0.869, 0.022, 252.894],
-    "slate-700" => [0.372, 0.044, 257.287], "slate-900" => [0.208, 0.042, 265.755],
+    "slate-700" => [0.372, 0.044, 257.287], "slate-800" => [0.279, 0.041, 260.031], "slate-900" => [0.208, 0.042, 265.755],
     "slate-950" => [0.129, 0.042, 264.695]
   }.freeze
 
@@ -46,6 +46,22 @@ class TestCodeBlockContrast < Minitest::Test
   def contrast(one, two)
     darker, lighter = [luminance(*one), luminance(*two)].minmax
     (lighter + 0.05) / (darker + 0.05)
+  end
+
+  # The title, the Copy button and the two messages.
+  def header_colors
+    classes = template.sub(/^ +STYLES = \{.*?\}\.freeze/m, "") + css[/^  \.btn-secondary \{.*?\}/m]
+    classes.scan(/(?<![\w:-])text-([a-z-]+)/).flatten.uniq - %w[xs sm]
+  end
+
+  def test_every_color_above_the_code_is_at_least_seven_to_one
+    assert_includes template[/^ +BASE = .*/], "bg-surface-raised"
+    assert_operator header_colors.size, :>=, 2, "the colors were not found in the template"
+    [":root", ".dark"].product(header_colors).each do |theme, token|
+      ratio = contrast(oklch(token, theme), oklch("surface-raised", theme))
+
+      assert_operator ratio, :>=, AAA, "#{token} in #{theme} is #{ratio.round(2)}:1"
+    end
   end
 
   def test_every_color_is_at_least_seven_to_one
