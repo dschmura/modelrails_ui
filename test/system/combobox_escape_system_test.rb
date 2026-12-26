@@ -60,6 +60,24 @@ class ComboboxEscapeSystemTest < BrowserTestCase
     assert_no_selector "[role=listbox]"
   end
 
+  def test_typing_after_a_choice_opens_the_list_and_escape_puts_the_choice_back
+    visit_scenario("combobox_escape/dialog")
+    find("#outer", visible: :all).execute_script("this.showModal()")
+    input.execute_script("this.focus()")
+    press :Down
+    press :Enter
+
+    assert_no_selector "[role=listbox]"
+    input.send_keys("Mex")
+
+    assert_selector "[data-combobox-target=panel]"
+    press :Escape
+
+    assert_no_selector "[data-combobox-target=panel]"
+    assert_equal "Canada", input.value
+    assert_selector "#outer"
+  end
+
   private
 
   def assert_it_closes_the_list_and_then_what_is_around_it
