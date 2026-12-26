@@ -1,0 +1,58 @@
+# Markdown
+
+Text that people typed, shown as paragraphs. Use it for comments, descriptions and notes
+from anyone, also from people you don't know.
+
+## Installation
+
+```bash
+bin/rails g modelrails_ui:add markdown
+```
+
+Creates `app/components/ui/markdown_component.rb`.
+
+## Usage
+
+```erb
+<%= ui :markdown, text: @comment.body %>
+```
+
+A blank line starts a new paragraph, and a single line break stays a line break. Text that
+is `nil` or blank renders nothing.
+
+Everything in the text is escaped, also when the string is marked `html_safe`.
+
+## Limit the length when you save
+
+The component shows whatever you give it. Your app decides how much a person may store:
+
+```ruby
+validates :body, length: { maximum: 20_000 }
+```
+
+## API
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `text` | String | required | What the person typed |
+| `**html_attrs` | Hash | — | Forwarded to the outer `<div>` |
+
+## When to use
+
+- People type more than one line and you show it to others: a comment, a description, a
+  note.
+
+## When not to use
+
+- Your own team writes the text with HTML in it. This component shows the tags as text.
+  Use Rails' `sanitize`, or a view.
+- People write in an editor with buttons for bold and lists. That is Action Text: it
+  stores HTML and shows it itself.
+- It is one line, such as a name or a title. Print it as it is.
+- It is all code. Use `code_block`.
+
+## Accessibility contract
+
+- **Guarantees:** real paragraphs, at least 7:1 on a page, a card or a sunken surface, and
+  the right reading direction for the text's own language (`dir="auto"`).
+- **You supply:** a heading or a label near it that says what the text is.
