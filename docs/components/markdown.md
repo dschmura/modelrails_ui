@@ -104,6 +104,20 @@ a form around the text doesn't send it.
 A wide table scrolls sideways in its own region, so the page doesn't. A header cell without
 words becomes a plain cell.
 
+### Text that is not shown
+
+When nothing would be left to read, people see the text as it was typed. That covers a text that
+is only a line (`---`), an empty task, an image without a description, or backticks that never
+close.
+
+In a longer text, these are not shown:
+
+- `[Dana]: hello` on a line of its own. Markdown reads it as the address of a link named "Dana".
+- A cell too many in a row of a table.
+- An empty heading or an empty code block, and a link to your own site without text. Words
+  after the backticks of an empty code block stay.
+- What stands after the backticks of a block that has code, except a language from the list above.
+
 ### Quotes and lists inside each other
 
 Four levels are indented. Deeper ones stay quotes and lists for a screen reader, but take no more

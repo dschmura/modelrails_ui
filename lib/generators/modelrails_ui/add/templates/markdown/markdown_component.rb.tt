@@ -9,7 +9,7 @@ module UI
 
     # Typed HTML is escaped, so it shows as text.
     COMMONMARK = {
-      render: { unsafe: false, escape: true, hardbreaks: true, github_pre_lang: true, escaped_char_spans: false },
+      render: { unsafe: false, escape: true, hardbreaks: true, github_pre_lang: true, full_info_string: true, escaped_char_spans: false },
       extension: {
         strikethrough: true, table: true, autolink: true, tasklist: true, header_ids: nil, shortcodes: false, tagfilter: false
       }
@@ -82,7 +82,7 @@ module UI
     def render? = @text.present?
 
     def call
-      content_tag(:div, formatted || as_typed(@text), **merge_html_attrs({ class: cn(BASE, @extra_class), dir: "auto" }, @html_attrs))
+      content_tag(:div, readable(formatted) || as_typed(@text), **merge_html_attrs({ class: cn(BASE, @extra_class), dir: "auto" }, @html_attrs))
     end
 
     private
@@ -97,6 +97,8 @@ module UI
     def formatted
       parsed&.then { |page| safe_join(page.children.map { |node| node.text? ? as_typed(node.text) : rebuilt(node) }) }
     end
+
+    def readable(html) = (html unless html.nil? || nothing_to_read?(html))
 
     # nil without CommonMarker 1.1 or newer, and for a text over the limits.
     def parsed
@@ -172,10 +174,16 @@ module UI
 
     def code_block(node)
       code = node.text.chomp
-      return if code.empty?
+      return words_after_fence(node) if code.blank?
 
       @colored = @colored.to_i + code.size
       render(UI::CodeBlockComponent.new(code: code, language: (language_of(node) if @colored <= COLORED_CODE)))
+    end
+
+    # Somebody who writes on the line of the backticks and never closes them has typed words, not code.
+    def words_after_fence(node)
+      words = [ node["lang"], node["data-meta"] ].compact.join(" ")
+      as_typed("```#{words}") if words.present?
     end
 
     # CommonMarker writes the language on the pre, or on the code inside it.
