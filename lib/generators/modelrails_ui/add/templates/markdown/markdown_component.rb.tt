@@ -74,6 +74,8 @@ module UI
 
       name = node.name
       return link(node) if name == "a"
+      # Never loaded: a remote image tells its owner who reads the page and when.
+      return node["alt"].to_s if name == "img"
       return rebuilt_children(node) unless ELEMENTS.key?(name)
       return tag.public_send(name, class: ELEMENTS[name]) if name.in?(%w[br hr])
 
