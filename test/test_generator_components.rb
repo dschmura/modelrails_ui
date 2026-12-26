@@ -654,6 +654,13 @@ class TestGeneratorComponents < Minitest::Test
     assert_includes components_rb, "cdn.jsdelivr.net/npm/quill"
   end
 
+  def test_adding_code_block_or_markdown_names_the_gem_that_improves_it
+    notes = ModelrailsUi::Generators::Components::SETUP_NOTES
+
+    assert_includes notes["code_block"].to_s, "bundle add rouge"
+    assert_includes notes["markdown"].to_s, "bundle add commonmarker"
+  end
+
   def test_map_area_renders_img_and_map_elements
     source = File.read(File.join(TEMPLATE_ROOT, "map_area", "map_area_component.rb.tt"))
 
