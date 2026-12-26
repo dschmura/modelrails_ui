@@ -43,6 +43,7 @@ module ModelrailsUi
         "context_menu" => {source: "dropdown_menu/menu_controller.js", name: "menu"},
         "menubar" => {source: "dropdown_menu/menu_controller.js", name: "menu"},
         "gallery" => {source: "dialog/modal_controller.js", name: "modal"},
+        "code_block" => {source: "copy/copy_controller.js", name: "copy"},
         "sensitive_input" => {source: "copy/copy_controller.js", name: "copy"}
       }.freeze
 
@@ -169,7 +170,7 @@ module ModelrailsUi
       # in a bare app installs a file that NameErrors on the first field.
       DEPENDENCIES = {
         "form_builder" => %w[form_field input textarea file_input select label error_summary sensitive_input],
-        "code_block" => %w[scroll_area],
+        "code_block" => %w[button scroll_area],
         "copy" => %w[button input],
         "autocomplete" => %w[input label],
         "date_picker" => %w[calendar],

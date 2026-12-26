@@ -6,8 +6,8 @@ module UI
   # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
   class CodeBlockComponent < ApplicationComponent
     BASE = "rounded-lg border border-border bg-surface-raised text-sm"
-    HEADER = "border-b border-border px-4 py-2"
-    TITLE = "min-w-0 break-words font-medium text-text-heading"
+    HEADER = "flex flex-wrap items-center justify-end gap-x-4 gap-y-1 border-b border-border px-4 py-2"
+    TITLE = "min-w-0 grow break-words font-medium text-text-heading"
     # The focus outline is drawn inside, where the block's rounded edge can't cut it off.
     SCROLL = "bg-surface-sunken focus-visible:-outline-offset-2 first:rounded-t-[inherit] last:rounded-b-[inherit]"
     CODE = "min-w-full w-max px-4 py-3 font-mono text-text-heading"
@@ -35,13 +35,20 @@ module UI
       nil
     end
 
+    # The icons `copy` uses, because the same controller swaps them.
+    CLIPBOARD = "M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z " \
+                "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
+    CHECK = "M20 6 9 17l-5-5"
+
     # language: such as "ruby"; shown above the code when there is no title
-    def initialize(code:, language: nil, title: nil, **html_attrs)
+    # copyable: adds a button that copies the code
+    def initialize(code:, language: nil, title: nil, copyable: true, **html_attrs)
       raise ArgumentError, "UI::CodeBlockComponent code: can't be nil. Pass \"\" to show an empty block." if code.nil?
 
       @code = plain_utf8(code)
       @language = language.to_s.strip.presence
       @title = title.presence
+      @copyable = copyable && @code.present?
       @html_attrs = html_attrs.symbolize_keys
       @extra_class = @html_attrs.delete(:class)
     end
@@ -62,9 +69,12 @@ module UI
     end
 
     def header
-      return unless caption
+      return unless caption || @copyable
 
-      content_tag(:div, content_tag(:div, caption, class: TITLE, data: { slot: "code-block-title" }), class: HEADER)
+      title = content_tag(:div, caption, class: TITLE, data: { slot: "code-block-title" }) if caption
+      content_tag(:div, class: HEADER, data: (copy_wiring if @copyable)) do
+        safe_join([ title, *(copy_parts if @copyable) ].compact)
+      end
     end
 
     def caption = @title || @language
@@ -99,6 +109,49 @@ module UI
       text = words.map(&:last).join
       style = words.first.first
       style ? content_tag(:span, text, class: style) : text
+    end
+
+    def copy_wiring
+      { controller: "copy", state: "idle",
+        copy_copied_value: I18n.t("modelrails_ui.copy.copied", label: copied_name, default: "Copied %{label} to the clipboard"),
+        copy_failed_value: I18n.t("modelrails_ui.code_block.copy_failed", label: copied_name,
+          default: "Couldn't copy %{label}. Select it, then use your browser or device copy command.") }
+    end
+
+    def copied_name = @title || I18n.t("modelrails_ui.code_block.noun", default: "code")
+
+    def copy_parts = [ copy_source, copy_messages, copy_button ]
+
+    # Not a text field, which would change the line breaks. HTML turns a bare carriage return
+    # into a line feed, so that one is written as an entity.
+    def copy_source
+      value = safe_join(@code.split("\r", -1), "&#13;".html_safe)
+      tag.input(type: "hidden", value: value, autocomplete: "off", data: { copy_target: "source" })
+    end
+
+    # Here and empty from the start, because a screen reader announces only what changes in them.
+    def copy_messages
+      content_tag(:div, class: "text-xs") do
+        safe_join([
+          content_tag(:p, nil, role: "status", class: "text-text-body", data: { copy_target: "status" }),
+          content_tag(:p, nil, role: "alert", class: "text-danger", data: { copy_target: "error" })
+        ])
+      end
+    end
+
+    def copy_button
+      action = I18n.t("modelrails_ui.copy.action", default: "Copy")
+      label = I18n.t("modelrails_ui.copy.button_label", action: action, label: copied_name, default: "%{action} %{label}")
+      render(UI::ButtonComponent.new(variant: :outline, tone: :neutral, class: "gap-2", "aria-label": label, data: { action: "copy#copy" })) do
+        safe_join([ icon(CLIPBOARD, target: "copyIcon"), icon(CHECK, target: "successIcon", hidden: true), content_tag(:span, action) ])
+      end
+    end
+
+    def icon(path, target:, hidden: false)
+      content_tag(:svg, tag.path(d: path),
+        xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "none",
+        stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round",
+        "aria-hidden": "true", focusable: "false", hidden: hidden, class: "size-4 shrink-0", data: { copy_target: target })
     end
   end
 end
