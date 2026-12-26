@@ -62,6 +62,13 @@ class MarkdownDirectionSystemTest < BrowserTestCase
     end
   end
 
+  def test_each_paragraph_and_heading_reads_in_its_own_direction
+    each_order do |one, two|
+      assert_equal [one, one, two, one], directions("p:not([data-copy-target])")
+      assert_equal [one], directions("h2")
+    end
+  end
+
   def test_each_cell_and_list_item_reads_in_its_own_direction
     each_order do |one, two|
       assert_equal [one, two, two, one], directions("th, td")

@@ -47,10 +47,10 @@ class MarkdownRenderTest < ViewComponent::TestCase
     assert_selector "p", exact_text: "café \uFFFD"
   end
 
-  def test_the_text_sets_its_own_reading_direction
-    render_text("مرحبا")
+  def test_each_paragraph_sets_its_own_reading_direction
+    render_text("Hello\n\nمرحبا")
 
-    assert_selector "div[dir='auto'] > p"
+    assert_selector "div:not([dir]) > p[dir='auto']", count: 2
   end
 
   def test_attributes_go_to_the_outer_element

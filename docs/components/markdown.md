@@ -187,7 +187,8 @@ example with `cache comment do`.
 ## Accessibility contract
 
 - **Guarantees:** real paragraphs, at least 7:1 on a page, a card or a sunken surface, and
-  each list item and cell in the reading direction of its own words. A list, a quote and a table start on the side of their first letter.
+  each paragraph, heading, list item and cell in the reading direction of its own words. A
+  list, a quote and a table start on the side of their first letter.
 - **Guarantees:** heading levels that never skip one.
 - **Guarantees:** a table sits in a region that a keyboard can reach and scroll, with a name
   (`modelrails_ui.markdown.table`). Its header cells are real headers.
