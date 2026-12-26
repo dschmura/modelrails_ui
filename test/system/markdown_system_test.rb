@@ -42,6 +42,9 @@ BrowserHarness.scenario("markdown/hostile") { MarkdownPages.page(MarkdownPages::
 BrowserHarness.scenario("markdown/hostile_plain") do
   MarkdownPages.without_gem("commonmarker", :Commonmarker, UI::MarkdownComponent) { MarkdownPages.page(MarkdownPages::HOSTILE) }
 end
+# Addresses that look as if they leave the site.
+MarkdownPages::LOCAL = %w[/.//example.com ..//example.com ./\\example.com ?//example.com #//example.com /a//example.com /／example.com].freeze
+BrowserHarness.scenario("markdown/local") { MarkdownPages.page(MarkdownPages::LOCAL.map { |address| "[x](#{address})" }.join(" ")) }
 BrowserHarness.scenario("markdown/full") { MarkdownPages.page(MarkdownPages::FULL) }
 
 class MarkdownSystemTest < BrowserTestCase
@@ -68,6 +71,12 @@ class MarkdownSystemTest < BrowserTestCase
     visit_scenario("markdown/hostile")
 
     assert_equal [["out", "https:", false], ["in", "http:", true], ["mail", "mailto:", false]], page.evaluate_script(LINKS)
+  end
+
+  def test_an_address_of_our_site_with_two_slashes_stays_on_it
+    visit_scenario("markdown/local")
+
+    assert_equal [["x", "http:", true]] * MarkdownPages::LOCAL.size, page.evaluate_script(LINKS)
   end
 
   def test_a_keyboard_reaches_the_link_the_table_and_the_code

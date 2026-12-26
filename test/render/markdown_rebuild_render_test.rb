@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "render_test_helper"
+load_component "scroll_area", "scroll_area_component.rb.tt"
 load_component "markdown", "markdown_component.rb.tt"
 
 # CommonMarker is replaced by one that lets everything through, so only our own rebuild is left.
@@ -62,11 +63,11 @@ class MarkdownRebuildRenderTest < ViewComponent::TestCase
   end
 
   def test_the_first_number_of_a_list_is_a_number
-    starts = ["7", "0", "-3", "1\" onclick=\"x", "9999999999", "abc", ""].map do |start|
+    starts = ["7", "0", "-3", "1\" onclick=\"x", "9999999999", "abc", "", "7\nx", "x\n7", "\u0667"].map do |start|
       render_html("<ol start='#{start}'><li>x</li></ol>").at_css("ol")["start"]
     end
 
-    assert_equal ["7", "0", nil, nil, nil, nil, nil], starts
+    assert_equal ["7", "0"] + [nil] * 8, starts
   end
 
   # Raw characters that CommonMarker would have encoded.
@@ -77,6 +78,38 @@ class MarkdownRebuildRenderTest < ViewComponent::TestCase
 
     assert_empty page.css("a").map { |link| link["href"] }
     assert_equal "text" * refused.size, page.text
+  end
+
+  # Each one turns harmless text into an element in a parser that reads it twice or half.
+  def test_tricks_with_the_parser_leave_nothing_that_acts
+    tricks = [
+      "<svg><style><img src=x onerror=a></style></svg>", "<svg><a xlink:href='javascript:a' href='javascript:a'>x</a></svg>",
+      "<math><mtext><table><mglyph><style><!--</style><img title='--&gt;&lt;img src=x onerror=a&gt;'></table></mtext></math>",
+      "<form><math><mtext></form><form><mglyph><style></math><img src=x onerror=a>", "<template><script>a</script><img src=x></template>",
+      "<noscript><p title='</noscript><img src=x onerror=a>'></noscript>", "<svg><![CDATA[<img src=x onerror=a>]]></svg>",
+      "<table><a href='javascript:a'>x<tr><td><img src=x>", "<a href='/a'><a href='javascript:a'>x</a></a>",
+      "<iframe><img src=x onerror=a></iframe>", "<xmp><img src=x onerror=a></xmp>", "<?php <img src=x> ?>", "<plaintext><img src=x onerror=a>"
+    ]
+    tricks.each do |html|
+      page = render_html(html)
+
+      assert_empty page.css("*").map(&:name).uniq - ELEMENTS - %w[table tbody tr td], html
+      assert_empty page.css("*").flat_map(&:keys).uniq - ATTRIBUTES - %w[tabindex role aria-label], html
+      assert_empty page.css("a").map { |link| link["href"] } - ["/a"], html
+    end
+  end
+
+  # The rebuild makes up for it, so only the options can show that this first layer is gone.
+  def test_commonmarker_is_asked_not_to_let_html_through
+    require "commonmarker"
+    original = Commonmarker.method(:to_html)
+    asked = nil
+    silence_redefinition { Commonmarker.define_singleton_method(:to_html) { |*, options:, **| (asked = options) && "" } }
+    render_inline(UI::MarkdownComponent.new(text: "any"))
+
+    assert_equal({unsafe: false, escape: true}, asked[:render].slice(:unsafe, :escape))
+  ensure
+    silence_redefinition { Commonmarker.define_singleton_method(:to_html, original) }
   end
 
   # Nokogiri refuses the tree, so the text is shown as it was typed.
