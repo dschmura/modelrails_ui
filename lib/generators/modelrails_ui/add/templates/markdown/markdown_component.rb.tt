@@ -62,6 +62,9 @@ module UI
       "typescript" => %w[typescript ts], "xml" => %w[xml], "yaml" => %w[yaml yml]
     }.flat_map { |name, spellings| spellings.map { |spelling| [ spelling, name ] } }.to_h.freeze
 
+    # What shows nothing: spaces, control characters, the blank Braille and Hangul letters, and what fonts ignore.
+    BLANK = /[[:space:][:cntrl:]\p{Default_Ignorable_Code_Point}\u2800\uFFF9-\uFFFB]/
+
     # For the whole text, because coloring twice the code can take four times as long.
     COLORED_CODE = 5_000
 
@@ -267,7 +270,7 @@ module UI
       header ? content_tag(:th, text, scope: "col", dir: "auto", class: classes) : content_tag(:td, text, dir: "auto", class: classes)
     end
 
-    def nothing_to_read?(html) = html.to_str.gsub(/<[^>]*>|[[:space:]\p{C}]/, "").empty?
+    def nothing_to_read?(html) = html.to_str.gsub(/<[^>]*>/, "").match?(/\A#{BLANK}*\z/o)
 
     def first_number(list) = list["start"]&.match(/\A\d{1,9}\z/)&.to_s
 
