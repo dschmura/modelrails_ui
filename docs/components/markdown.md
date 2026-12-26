@@ -42,6 +42,7 @@ is `nil` or blank renders nothing.
 | `[text](https://example.com)`, `https://example.com` | A link |
 | `![A cat](cat.png)` | The words "A cat". Images don't load |
 | Three backticks around code, or four spaces before it | A [code block](code_block.md) with a copy button |
+| Columns between `\|`, with a line of dashes under the first row | A table |
 | `---` | A line across |
 | `<b>`, `<script>` or any other HTML | The same characters, as text |
 
@@ -92,6 +93,11 @@ Colors need the Rouge gem, see [code block](code_block.md). The first 5,000 char
 in a text can have them. Blocks after that show without colors and without the name of their
 language, because long code can take a second or more to color.
 
+### Tables
+
+A wide table scrolls sideways in its own region, so the page doesn't. A header cell without
+words becomes a plain cell.
+
 ### Images don't load
 
 An image shows its description as text, also when it is on your own site. The owner of a
@@ -134,5 +140,7 @@ validates :body, length: { maximum: 20_000 }
 - **Guarantees:** real paragraphs, at least 7:1 on a page, a card or a sunken surface, and
   the right reading direction for the text's own language (`dir="auto"`).
 - **Guarantees:** heading levels that never skip one.
+- **Guarantees:** a table sits in a region that a keyboard can reach and scroll, with a name
+  (`modelrails_ui.markdown.table`). Its header cells are real headers.
 - **You supply:** a heading or a label near it that says what the text is, and the `level:`
   that fits below it.
