@@ -118,8 +118,9 @@ ledger is human judgment (Tier + Notes) only.
 | toast_trigger | hardened | Button that shows a toast already in the page (2026-12-25): a `button` with the ids of a `<template>` and a region; blank ids and a button with no name raise. The toast stays through a page refresh. In development, a missing template or region is logged. 0a + browser lane; app 0b lands with adoption. |
 | deferred | hardened | Part of a page that loads later (2026-12-25): a Turbo Frame with a skeleton or your own placeholder; without JavaScript, a link to the address. Loading is said once; any failed or frameless answer shows a message and "Try again", which asks the first address; what loaded survives a refresh. 0a + browser lane; app 0b lands with adoption. |
 | code_block | hardened | Code to read, scroll and copy (2026-12-26): always escaped; a named group that is always a Tab stop, with `focus-ring`; left to right on any page; `nil` raises. 0a; app 0b lands with adoption. |
+| markdown | hardened | Text from strangers (2026-12-26): escaped, also when marked `html_safe`; paragraphs and line breaks stay; `dir="auto"`; blank text renders nothing. 0a; app 0b lands with adoption. |
 
-**Hardening program COMPLETE** — all 103 components are `proven` (0a + app 0b/AAA), `hardened` (gem 0a; `wysiwyg`/`toaster` are superseded in this host and adopt no app 0b), or `gem-0a-proven / app-0b-pending` (form_draft, form_builder, error_summary). No `experimental` components remain. (103 counts the `menubar_menu` sub-component row; the generator catalog itself is 102.)
+**Hardening program COMPLETE** — all 104 components are `proven` (0a + app 0b/AAA), `hardened` (gem 0a; `wysiwyg`/`toaster` are superseded in this host and adopt no app 0b), or `gem-0a-proven / app-0b-pending` (form_draft, form_builder, error_summary). No `experimental` components remain. (104 counts the `menubar_menu` sub-component row; the generator catalog itself is 103.)
 
 **Sibling templates to copy:** `alert` is the canonical Wave 1 reference. Copy its render test
 (`test/render/alert_render_test.rb`), template-backed preview, and — for 0b — its preview-host

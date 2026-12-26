@@ -1,0 +1,37 @@
+# frozen_string_literal: true
+
+module UI
+  # Text that people typed, also people you don't know, shown safely.
+  # Usage, options and the accessibility contract: docs/components/markdown.md in the
+  # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
+  class MarkdownComponent < ApplicationComponent
+    BASE = "space-y-4 break-words text-text-body"
+
+    def initialize(text:, **html_attrs)
+      @text = plain_utf8(text).gsub(/\r\n?/, "\n")
+      @html_attrs = html_attrs.symbolize_keys
+      @extra_class = @html_attrs.delete(:class)
+    end
+
+    def render? = @text.present?
+
+    def call
+      content_tag(:div, as_typed(@text), **merge_html_attrs({ class: cn(BASE, @extra_class), dir: "auto" }, @html_attrs))
+    end
+
+    private
+
+    # A new String, because one marked html_safe would not be escaped.
+    def plain_utf8(text)
+      plain = String.new(text.to_s)
+      plain.force_encoding(Encoding::UTF_8) if plain.encoding == Encoding::BINARY
+      plain.encode(Encoding::UTF_8, invalid: :replace, undef: :replace).scrub
+    end
+
+    # Escaped paragraphs with their line breaks.
+    def as_typed(text)
+      paragraphs = text.lines(chomp: true).slice_when { |one, two| one.blank? != two.blank? }
+      safe_join(paragraphs.reject { |lines| lines.first.blank? }.map { |lines| content_tag(:p, safe_join(lines, tag.br)) })
+    end
+  end
+end
