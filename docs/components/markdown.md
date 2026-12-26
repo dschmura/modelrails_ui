@@ -112,11 +112,24 @@ to that. There is no option to turn images on.
 
 ## Limit the length when you save
 
-The component shows whatever you give it. Your app decides how much a person may store:
+Your app decides how much a person may store. A shorter text also keeps the page small:
 
 ```ruby
 validates :body, length: { maximum: 20_000 }
 ```
+
+The component has limits of its own, so a text made to be slow can't stop the page. Over a
+limit, people see the whole text as it was typed:
+
+| Limit | Value |
+|---|---|
+| Characters | 100,000 |
+| Quotes and lists inside each other | about 50 lists or 100 quotes deep |
+| Code blocks and tables together | 200 |
+| Table cells | 5,000 |
+
+A page with many long texts still does the work for each of them. Cache what you show, for
+example with `cache comment do`.
 
 ## API
 

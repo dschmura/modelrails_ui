@@ -57,7 +57,13 @@ module UI
     # For the whole text, because coloring twice the code can take four times as long.
     COLORED_CODE = 5_000
 
+    # A text over one of these shows as it was typed. The docs name them.
+    MAX_LENGTH = 100_000
     MAX_DEPTH = 100
+    MAX_BLOCKS = 200
+    MAX_CELLS = 5_000
+    # Longest row times lines: a short text can ask for a table of millions of cells.
+    MAX_ASKED_CELLS = 100_000
 
     # level: the heading level the top heading of the text gets
     def initialize(text:, level: 2, **html_attrs)
@@ -88,15 +94,24 @@ module UI
       parsed&.then { |page| safe_join(page.children.map { |node| node.text? ? as_typed(node.text) : rebuilt(node) }) }
     end
 
-    # nil without CommonMarker 1.1 or newer, and when the text is nested too deep to read.
+    # nil without CommonMarker 1.1 or newer, and for a text over the limits.
     def parsed
+      return if @text.size > MAX_LENGTH || asked_cells > MAX_ASKED_CELLS
+
       require "commonmarker"
       html = ::Commonmarker.to_html(@text, options: COMMONMARK, plugins: { syntax_highlighter: nil })
       page = Nokogiri::HTML5.fragment(html, max_tree_depth: MAX_DEPTH)
+      return if page.css("pre, table").size > MAX_BLOCKS || page.css("td, th").size > MAX_CELLS
+
       page.xpath(".//*[local-name()='script' or local-name()='style'] | .//comment()").remove
       page
     rescue LoadError, StandardError
       nil
+    end
+
+    def asked_cells
+      lines = @text.lines
+      lines.map { |line| line.count("|") + 1 }.max * lines.size
     end
 
     # The safety rule: a new element from our own list, never the parsed one or its attributes.
