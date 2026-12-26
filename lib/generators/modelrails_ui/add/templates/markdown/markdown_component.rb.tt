@@ -7,6 +7,27 @@ module UI
   class MarkdownComponent < ApplicationComponent
     BASE = "space-y-4 break-words text-text-body"
 
+    # Typed HTML is escaped, so it shows as text.
+    COMMONMARK = {
+      render: { unsafe: false, escape: true, hardbreaks: true, github_pre_lang: true, escaped_char_spans: false },
+      extension: {
+        strikethrough: true, table: false, autolink: true, tasklist: false, header_ids: nil, shortcodes: false, tagfilter: false
+      }
+    }.freeze
+
+    # Every element that can come out, with its classes. The others leave only their text.
+    ELEMENTS = {
+      "p" => nil, "br" => nil, "em" => nil, "li" => nil, "del" => nil,
+      "strong" => "font-semibold text-text-heading",
+      "ul" => "list-disc space-y-1 ps-6",
+      "ol" => "list-decimal space-y-1 ps-6",
+      "blockquote" => "space-y-4 border-s-4 border-border-strong ps-4",
+      "code" => "rounded bg-surface-sunken px-1 font-mono text-text-heading",
+      "hr" => "border-border-strong"
+    }.freeze
+
+    MAX_DEPTH = 100
+
     def initialize(text:, **html_attrs)
       @text = plain_utf8(text).gsub(/\r\n?/, "\n")
       @html_attrs = html_attrs.symbolize_keys
@@ -16,7 +37,7 @@ module UI
     def render? = @text.present?
 
     def call
-      content_tag(:div, as_typed(@text), **merge_html_attrs({ class: cn(BASE, @extra_class), dir: "auto" }, @html_attrs))
+      content_tag(:div, formatted || as_typed(@text), **merge_html_attrs({ class: cn(BASE, @extra_class), dir: "auto" }, @html_attrs))
     end
 
     private
@@ -27,6 +48,36 @@ module UI
       plain.force_encoding(Encoding::UTF_8) if plain.encoding == Encoding::BINARY
       plain.encode(Encoding::UTF_8, invalid: :replace, undef: :replace).scrub
     end
+
+    def formatted
+      parsed&.then { |page| safe_join(page.children.map { |node| node.text? ? as_typed(node.text) : rebuilt(node) }) }
+    end
+
+    # nil without CommonMarker 1.1 or newer, and when the text is nested too deep to read.
+    def parsed
+      require "commonmarker"
+      html = ::Commonmarker.to_html(@text, options: COMMONMARK, plugins: { syntax_highlighter: nil })
+      page = Nokogiri::HTML5.fragment(html, max_tree_depth: MAX_DEPTH)
+      page.xpath(".//*[local-name()='script' or local-name()='style'] | .//comment()").remove
+      page
+    rescue LoadError, StandardError
+      nil
+    end
+
+    # The safety rule: a new element from our own list, never the parsed one or its attributes.
+    def rebuilt(node)
+      return node.text unless node.element?
+
+      name = node.name
+      return rebuilt_children(node) unless ELEMENTS.key?(name)
+      return tag.public_send(name, class: ELEMENTS[name]) if name.in?(%w[br hr])
+
+      content_tag(name, rebuilt_children(node), class: ELEMENTS[name], start: (first_number(node) if name == "ol"))
+    end
+
+    def rebuilt_children(node) = safe_join(node.children.map { |child| rebuilt(child) })
+
+    def first_number(list) = list["start"]&.match(/\A\d{1,9}\z/)&.to_s
 
     # Escaped paragraphs with their line breaks.
     def as_typed(text)

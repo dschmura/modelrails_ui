@@ -1,7 +1,7 @@
 # Markdown
 
-Text that people typed, shown as paragraphs. Use it for comments, descriptions and notes
-from anyone, also from people you don't know.
+Text that people typed, shown with its paragraphs, lists and emphasis. Use it for comments,
+descriptions and notes from anyone, also from people you don't know.
 
 ## Installation
 
@@ -10,6 +10,15 @@ bin/rails g modelrails_ui:add markdown
 ```
 
 Creates `app/components/ui/markdown_component.rb`.
+
+To show formatting, add [CommonMarker](https://github.com/gjtorikian/commonmarker) to your app:
+
+```ruby
+gem "commonmarker"
+```
+
+Versions 1.1 and newer, 2 and 3 work. Without the gem, or with an older one, people see the
+text as it was typed, with its paragraphs and line breaks. No error is raised.
 
 ## Usage
 
@@ -20,7 +29,27 @@ Creates `app/components/ui/markdown_component.rb`.
 A blank line starts a new paragraph, and a single line break stays a line break. Text that
 is `nil` or blank renders nothing.
 
-Everything in the text is escaped, also when the string is marked `html_safe`.
+## What comes out
+
+| Typed | Shown |
+|---|---|
+| `*soft*`, `**strong**`, `~~gone~~` | Emphasis, strong text, struck text |
+| `- one`, `1. one` | Lists, also inside each other |
+| `> text` | A quote |
+| `` `code` `` | Code in a sentence |
+| `---` | A line across |
+| `<b>`, `<script>` or any other HTML | The same characters, as text |
+
+## How it stays safe
+
+CommonMarker's output is not trusted. The component reads it and builds new elements from its
+own short list:
+
+- An element that is not on the list goes and its text stays. `script` and `style` go with
+  their text.
+- No attribute is copied. Nobody can set an `id`, a `class`, a `style`, an `onclick` or a
+  `data-controller` by typing it. Classes come from the component.
+- A string marked `html_safe` gets the same treatment.
 
 ## Limit the length when you save
 
