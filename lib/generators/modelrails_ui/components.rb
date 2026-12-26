@@ -143,6 +143,17 @@ module ModelrailsUi
             ui :wysiwyg, name: "body"
             ui :wysiwyg, name: "body", adapter: :quill, placeholder: "Write something..."
         TEXT
+        "code_block" => <<~TEXT,
+          Optional: the Rouge gem gives the code colors. Without it the code is plain.
+
+            bundle add rouge
+        TEXT
+        "markdown" => <<~TEXT,
+          Optional: the CommonMarker gem (1.1 or newer) shows headings, lists, links, tables and
+          code. Without it, people see the text as it was typed.
+
+            bundle add commonmarker
+        TEXT
         "form_builder" => <<~TEXT
           Wire it up as your app's default form builder:
 
