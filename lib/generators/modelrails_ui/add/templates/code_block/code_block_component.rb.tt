@@ -12,6 +12,29 @@ module UI
     SCROLL = "bg-surface-sunken focus-visible:-outline-offset-2 first:rounded-t-[inherit] last:rounded-b-[inherit]"
     CODE = "min-w-full w-max px-4 py-3 font-mono text-text-heading"
 
+    # Rouge's kinds of word, the exact ones first. Bold and italic help where colors are taken away.
+    STYLES = {
+      "Comment" => "italic text-text-muted",
+      "Keyword" => "font-semibold text-interactive-hover",
+      "Operator.Word" => "font-semibold text-interactive-hover",
+      "Name.Tag" => "font-semibold text-interactive-hover",
+      "Literal.String" => "text-success",
+      "Literal" => "text-accent-hover",
+      "Generic.Inserted" => "text-success",
+      "Generic.Deleted" => "text-danger"
+    }.freeze
+
+    # Some of Rouge's languages take four times as long for twice the code.
+    HIGHLIGHT_LIMIT = 20_000
+
+    # The lexer for a language, or nil without the Rouge gem or for a language it doesn't know.
+    def self.lexer(language)
+      require "rouge"
+      ::Rouge::Lexer.find(language.downcase)
+    rescue LoadError
+      nil
+    end
+
     # language: such as "ruby"; shown above the code when there is no title
     def initialize(code:, language: nil, title: nil, **html_attrs)
       raise ArgumentError, "UI::CodeBlockComponent code: can't be nil. Pass \"\" to show an empty block." if code.nil?
@@ -51,7 +74,31 @@ module UI
       render(UI::ScrollAreaComponent.new(
         orientation: :horizontal, max_h: nil, class: SCROLL, role: "group", dir: "ltr",
         aria_label: caption || I18n.t("modelrails_ui.code_block.label", default: "Code")
-      )) { content_tag(:pre, content_tag(:code, @code), class: CODE) }
+      )) { content_tag(:pre, content_tag(:code, highlighted), class: CODE) }
+    end
+
+    # Our own spans, because Rouge's formatter can be told not to escape. Rouge's text is used only
+    # when it is the same as ours, and a lexer that fails must not break the page.
+    def highlighted
+      lexer = self.class.lexer(@language) if @language && @code.size <= HIGHLIGHT_LIMIT
+      return @code unless lexer
+
+      words = lexer.new.lex(@code).map { |token, text| [ style_for(token.qualname), text ] }
+      return @code unless words.map(&:last).join == @code
+
+      safe_join(words.chunk_while { |one, two| one.first == two.first }.map { |group| styled(group) })
+    rescue StandardError
+      @code
+    end
+
+    def style_for(name)
+      STYLES.find { |kind, _style| name == kind || name.start_with?("#{kind}.") }&.last
+    end
+
+    def styled(words)
+      text = words.map(&:last).join
+      style = words.first.first
+      style ? content_tag(:span, text, class: style) : text
     end
   end
 end
