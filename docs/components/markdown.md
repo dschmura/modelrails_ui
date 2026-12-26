@@ -37,6 +37,7 @@ is `nil` or blank renders nothing.
 | `# Heading` | A heading, see below |
 | `*soft*`, `**strong**`, `~~gone~~` | Emphasis, strong text, struck text |
 | `- one`, `1. one` | Lists, also inside each other |
+| `- [ ] one`, `- [x] two` | A list of tasks, each with an empty or a checked box |
 | `> text` | A quote |
 | `` `code` `` | Code in a sentence |
 | `[text](https://example.com)`, `https://example.com` | A link |
@@ -93,6 +94,11 @@ Colors need the Rouge gem, see [code block](code_block.md). The first 5,000 char
 in a text can have them. Blocks after that show without colors and without the name of their
 language, because long code can take a second or more to color.
 
+### Tasks
+
+The box in front of a task is a picture that says "Done" or "Not done". Nobody can check it, and
+a form around the text doesn't send it.
+
 ### Tables
 
 A wide table scrolls sideways in its own region, so the page doesn't. A header cell without
@@ -142,5 +148,7 @@ validates :body, length: { maximum: 20_000 }
 - **Guarantees:** heading levels that never skip one.
 - **Guarantees:** a table sits in a region that a keyboard can reach and scroll, with a name
   (`modelrails_ui.markdown.table`). Its header cells are real headers.
+- **Guarantees:** each task box has a name (`modelrails_ui.markdown.done` and
+  `modelrails_ui.markdown.not_done`).
 - **You supply:** a heading or a label near it that says what the text is, and the `level:`
   that fits below it.
