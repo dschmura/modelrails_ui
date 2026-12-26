@@ -110,6 +110,16 @@ An image shows its description as text, also when it is on your own site. The ow
 remote image can see who reads the page and when, and people who read a comment did not agree
 to that. There is no option to turn images on.
 
+## `markdown`, Action Text or `sanitize`
+
+| | Who writes the text | What you store | What comes out |
+|---|---|---|---|
+| `markdown` | Anyone, in a plain text field | The characters they typed | Our own list of elements. HTML shows as text |
+| Action Text | People in an editor with buttons (see [`wysiwyg`](wysiwyg.md)) | HTML from the editor | That HTML after Rails cleans it, with uploaded files |
+| Rails' `sanitize`, or a helper of your own around it | Your team, or a program | HTML | The same HTML without the unsafe parts |
+
+Don't pass the output of one to another. HTML given to `markdown` shows its tags.
+
 ## Limit the length when you save
 
 Your app decides how much a person may store. A shorter text also keeps the page small:
