@@ -145,7 +145,8 @@ Don't pass the output of one to another. HTML given to `markdown` shows its tags
 
 ## Limit the length when you save
 
-Your app decides how much a person may store. A shorter text also keeps the page small:
+Your app decides how much a person may store. A shorter text also keeps the page small: 20,000
+characters can become 1 MB of HTML when every line is a task, and 100,000 can become 5 MB.
 
 ```ruby
 validates :body, length: { maximum: 20_000 }
@@ -157,9 +158,20 @@ limit, people see the whole text as it was typed:
 | Limit | Value |
 |---|---|
 | Characters | 100,000 |
-| Quotes and lists inside each other | about 50 lists or 100 quotes deep |
+| Quotes inside each other | 99 |
 | Code blocks and tables together | 200 |
 | Table cells | 5,000 |
+| Lines, times the most `\|` in one line plus one | 100,000 |
+
+The last one is about tables too: a short text can ask for millions of cells. It counts every
+line, so 1,500 lines with 70 `|` in one of them are over it.
+
+Lists are different. CommonMarker reads 50 inside each other and shows the markers of deeper ones
+as text.
+
+Each code block has two Tab stops, the code and its button, and each table has one. A text with
+200 code blocks has 400 before the rest of the page. If people use a keyboard on a page with many
+texts, link past them or allow shorter texts.
 
 A page with many long texts still does the work for each of them. Cache what you show, for
 example with `cache comment do`.
