@@ -16,6 +16,7 @@ end
 
 BrowserHarness.scenario("code_block/copy", controllers: %w[copy]) { CodeBlockCopy.block }
 BrowserHarness.scenario("code_block/copy_titled", controllers: %w[copy]) { CodeBlockCopy.block(title: "index.html") }
+BrowserHarness.scenario("code_block/two", controllers: %w[copy]) { CodeBlockCopy.block(code: "one") + CodeBlockCopy.block(code: "two") }
 BrowserHarness.scenario("code_block/no_button", controllers: %w[copy]) do
   CodeBlockCopy.block(copyable: false) + CodeBlockCopy.block(code: "")
 end
@@ -48,6 +49,14 @@ class CodeBlockCopySystemTest < BrowserTestCase
     find("button[aria-label='Copy index.html']").click
 
     assert_selector "[role=status]", exact_text: "Copied index.html to the clipboard"
+  end
+
+  def test_two_blocks_on_a_page_copy_their_own_code
+    open_with_clipboard("resolve()", "code_block/two")
+    all("button").each(&:click)
+
+    assert_selector "[role=status]", exact_text: "Copied code to the clipboard", count: 2
+    assert_equal %w[one two], page.evaluate_script("window.__copied")
   end
 
   def test_a_failed_copy_says_what_to_do

@@ -27,6 +27,29 @@ class CodeBlockRenderTest < ViewComponent::TestCase
     end
   end
 
+  # The block cuts off what is drawn outside it.
+  def test_the_focus_outline_is_drawn_inside_the_block
+    render_inline(UI::CodeBlockComponent.new(code: "a"))
+
+    assert_includes page.find("[tabindex='0']")[:class].split, "focus-visible:-outline-offset-2"
+    assert_no_selector ".outline-none, .focus-visible\\:outline-none"
+  end
+
+  def test_the_copy_keeps_a_carriage_return_at_the_end
+    ["a\r", "a\r\r", "a\r\nb\r"].each do |code|
+      render_inline(UI::CodeBlockComponent.new(code: code))
+
+      assert_equal code, page.find("input", visible: :all).native["value"]
+    end
+  end
+
+  # Firefox would put the old code back into the field after a reload.
+  def test_the_browser_does_not_fill_in_the_copy
+    render_inline(UI::CodeBlockComponent.new(code: "a"))
+
+    assert_selector "input[autocomplete='off']", visible: :all
+  end
+
   def test_no_encoding_raises
     shown = Encoding.list.map { |encoding| render_inline(UI::CodeBlockComponent.new(code: "a b".b.force_encoding(encoding))).css("pre").size }
 
