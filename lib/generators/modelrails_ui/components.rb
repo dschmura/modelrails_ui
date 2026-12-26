@@ -171,6 +171,7 @@ module ModelrailsUi
       DEPENDENCIES = {
         "form_builder" => %w[form_field input textarea file_input select label error_summary sensitive_input],
         "code_block" => %w[button scroll_area],
+        "markdown" => %w[code_block],
         "copy" => %w[button input],
         "autocomplete" => %w[input label],
         "date_picker" => %w[calendar],

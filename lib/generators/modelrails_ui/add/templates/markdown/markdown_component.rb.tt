@@ -35,6 +35,19 @@ module UI
     LINK = "rounded-sm text-interactive-hover underline underline-offset-4 focus-ring"
     SCHEMES = %w[http https mailto].freeze
 
+    # The languages an author can name. Only the name on the left reaches the page.
+    LANGUAGES = {
+      "bash" => %w[bash sh shell zsh], "c" => %w[c], "cpp" => %w[cpp c++], "csharp" => %w[csharp cs c#], "css" => %w[css],
+      "diff" => %w[diff patch], "dockerfile" => %w[dockerfile docker], "erb" => %w[erb], "go" => %w[go golang],
+      "html" => %w[html], "java" => %w[java], "javascript" => %w[javascript js], "json" => %w[json], "jsx" => %w[jsx],
+      "kotlin" => %w[kotlin kt], "php" => %w[php], "python" => %w[python py], "ruby" => %w[ruby rb], "rust" => %w[rust rs],
+      "scss" => %w[scss], "sql" => %w[sql], "swift" => %w[swift], "toml" => %w[toml], "tsx" => %w[tsx],
+      "typescript" => %w[typescript ts], "xml" => %w[xml], "yaml" => %w[yaml yml]
+    }.flat_map { |name, spellings| spellings.map { |spelling| [ spelling, name ] } }.to_h.freeze
+
+    # For the whole text, because coloring twice the code can take four times as long.
+    COLORED_CODE = 5_000
+
     MAX_DEPTH = 100
 
     # level: the heading level the top heading of the text gets
@@ -83,6 +96,7 @@ module UI
 
       name = node.name
       return link(node) if name == "a"
+      return code_block(node) if name == "pre"
       return heading(node) if name.match?(/\Ah[1-6]\z/)
       # Never loaded: a remote image tells its owner who reads the page and when.
       return node["alt"].to_s if name == "img"
@@ -121,6 +135,20 @@ module UI
       depth = @open_headings.size - 1
       size = HEADING_SIZES[depth] || HEADING_SIZES.last
       content_tag(:"h#{[ @level + depth, 6 ].min}", text, class: "font-semibold text-text-heading #{size}")
+    end
+
+    def code_block(node)
+      code = node.text.chomp
+      return if code.empty?
+
+      @colored = @colored.to_i + code.size
+      render(UI::CodeBlockComponent.new(code: code, language: (language_of(node) if @colored <= COLORED_CODE)))
+    end
+
+    # CommonMarker writes the language on the pre, or on the code inside it.
+    def language_of(node)
+      typed = node["lang"] || node.at_css("code[class]").to_h["class"].to_s[/\Alanguage-(.+)/, 1]
+      LANGUAGES[typed.to_s[/\A[^\s,{]+/]&.downcase]
     end
 
     def nothing_to_read?(html) = html.to_str.gsub(/<[^>]*>|[[:space:]\p{C}]/, "").empty?

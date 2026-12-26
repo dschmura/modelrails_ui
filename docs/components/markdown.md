@@ -9,7 +9,8 @@ descriptions and notes from anyone, also from people you don't know.
 bin/rails g modelrails_ui:add markdown
 ```
 
-Creates `app/components/ui/markdown_component.rb`.
+Creates `app/components/ui/markdown_component.rb`, and adds `code_block`, which shows the code
+that people type.
 
 To show formatting, add [CommonMarker](https://github.com/gjtorikian/commonmarker) to your app:
 
@@ -40,6 +41,7 @@ is `nil` or blank renders nothing.
 | `` `code` `` | Code in a sentence |
 | `[text](https://example.com)`, `https://example.com` | A link |
 | `![A cat](cat.png)` | The words "A cat". Images don't load |
+| Three backticks around code, or four spaces before it | A [code block](code_block.md) with a copy button |
 | `---` | A line across |
 | `<b>`, `<script>` or any other HTML | The same characters, as text |
 
@@ -79,6 +81,17 @@ another one. People can type `https://` in front.
 Links to `http` and `https` get `rel="nofollow ugc noopener"`, so search engines know that a
 visitor wrote them. A link without text shows its address.
 
+### Code
+
+A code block takes the language after the backticks when it is one of these: bash, c, cpp,
+csharp, css, diff, dockerfile, erb, go, html, java, javascript, json, jsx, kotlin, php, python,
+ruby, rust, scss, sql, swift, toml, tsx, typescript, xml and yaml. Short names such as `rb`,
+`js` and `sh` work. Any other word is left out, so nobody can write a name for the block.
+
+Colors need the Rouge gem, see [code block](code_block.md). The first 5,000 characters of code
+in a text can have them. Blocks after that show without colors and without the name of their
+language, because long code can take a second or more to color.
+
 ### Images don't load
 
 An image shows its description as text, also when it is on your own site. The owner of a
@@ -114,7 +127,7 @@ validates :body, length: { maximum: 20_000 }
   stores HTML and shows it itself.
 - The text needs its images. Use Action Text with uploads, so the files are your own.
 - It is one line, such as a name or a title. Print it as it is.
-- It is all code. Use `code_block`.
+- It is all code. Use [`code_block`](code_block.md).
 
 ## Accessibility contract
 
