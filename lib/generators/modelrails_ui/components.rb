@@ -15,17 +15,28 @@ module ModelrailsUi
         "alert_dialog" => "dialog",
         "bubble" => "chat_bubble",
         "clipboard_text" => "copy",
+        "code" => "code_block",
         "command_dialog" => "command",
         "empty" => "empty_state",
         "field" => "form_field",
         "field_separator" => "separator",
+        "formatted_text" => "markdown",
+        "highlight" => "code_block",
         "item" => "list_group",
+        "md" => "markdown",
         "modal" => "dialog",
         "native_select" => "select",
         "number_field" => "number_input",
+        "pre" => "code_block",
+        "prose" => "markdown",
+        "rich_text" => "markdown",
         "search_field" => "search_input",
         "slider" => "range",
-        "tag" => "badge"
+        "snippet" => "code_block",
+        "syntax_highlight" => "code_block",
+        "syntax_highlighter" => "code_block",
+        "tag" => "badge",
+        "typography" => "markdown"
       }.freeze
 
       # Names we leave to another library, mapped to what to use.
