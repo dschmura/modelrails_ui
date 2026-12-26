@@ -17,12 +17,16 @@ module UI
 
     # Every element that can come out, with its classes. The others leave only their text.
     ELEMENTS = {
-      "p" => nil, "br" => nil, "em" => nil, "li" => nil, "del" => nil,
+      "p" => nil, "br" => nil, "em" => nil, "del" => nil,
+      # Each item reads in its own direction, while its bullet stays with the others.
+      "li" => "[unicode-bidi:plaintext]",
       "strong" => "font-semibold text-text-heading",
       "code" => "rounded bg-surface-sunken px-1 font-mono text-text-heading",
       "hr" => "border-border-strong",
       "thead" => nil, "tbody" => nil, "tr" => nil
     }.freeze
+
+    RTL = /[\p{Hebrew}\p{Arabic}\p{Syriac}\p{Thaana}\p{Nko}\p{Samaritan}\p{Mandaic}\p{Adlam}\p{Hanifi_Rohingya}]/
 
     LEVELS = [ 1, 2, 3, 4, 5, 6 ].freeze
 
@@ -194,23 +198,29 @@ module UI
 
     def quote(node)
       text, indented = nested(node)
-      content_tag(:blockquote, text, class: cn("space-y-4", (QUOTE_INDENT if indented)))
+      content_tag(:blockquote, text, dir: direction(node), class: cn("space-y-4", (QUOTE_INDENT if indented)))
     end
 
     def list(node)
       items, indented = nested(node)
-      return task_list(node.name, items, indented) if node.at_xpath("./li/input[@type='checkbox']")
+      return task_list(node, items, indented) if node.at_xpath("./li/input[@type='checkbox']")
 
       numbered = node.name == "ol"
       first = first_number(node) if numbered
       last = (first || 1).to_i + node.element_children.size - 1
       room = NUMBER_INDENTS[numbered ? last.to_s.size : 1] if indented
-      content_tag(node.name, items, start: first, class: "#{numbered ? "list-decimal" : "list-disc"} space-y-1 #{room || MARKER_INSIDE}")
+      content_tag(node.name, items, start: first, dir: direction(node), class: "#{numbered ? "list-decimal" : "list-disc"} space-y-1 #{room || MARKER_INSIDE}")
     end
 
     # role: Safari drops the list role from a list without markers.
-    def task_list(name, items, indented)
-      content_tag(name, items, role: "list", class: cn("list-none space-y-1 [&>li>svg+p]:inline", (TASK_INDENT if indented)))
+    def task_list(node, items, indented)
+      content_tag(node.name, items, dir: direction(node), role: "list", class: cn("list-none space-y-1 [&>li>svg+p]:inline", (TASK_INDENT if indented)))
+    end
+
+    # From the first letter. dir="auto" on a list or a quote would skip the blocks inside that have their own.
+    def direction(node)
+      letter = node.text[/\p{L}/]
+      letter && (letter.match?(RTL) ? "rtl" : "ltr")
     end
 
     # What is in it, and whether there is room to indent it.
@@ -237,7 +247,7 @@ module UI
     def table(node)
       name = I18n.t("modelrails_ui.markdown.table", default: "Table")
       render(UI::ScrollAreaComponent.new(orientation: :horizontal, max_h: nil, role: "group", aria_label: name)) do
-        content_tag(:table, rebuilt_children(node), class: "min-w-full border-collapse text-sm")
+        content_tag(:table, rebuilt_children(node), dir: direction(node), class: "min-w-full border-collapse text-sm")
       end
     end
 
@@ -246,7 +256,7 @@ module UI
       text = rebuilt_children(node)
       header = node.name == "th" && !nothing_to_read?(text)
       classes = "#{header ? HEADER_CELL : CELL} #{ALIGNMENTS.fetch(node["align"], "text-start")}"
-      header ? content_tag(:th, text, scope: "col", class: classes) : content_tag(:td, text, class: classes)
+      header ? content_tag(:th, text, scope: "col", dir: "auto", class: classes) : content_tag(:td, text, dir: "auto", class: classes)
     end
 
     def nothing_to_read?(html) = html.to_str.gsub(/<[^>]*>|[[:space:]\p{C}]/, "").empty?

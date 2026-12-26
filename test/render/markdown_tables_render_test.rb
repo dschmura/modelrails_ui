@@ -47,7 +47,7 @@ class MarkdownTablesRenderTest < ViewComponent::TestCase
     Kernel.silence_warnings { Commonmarker.define_singleton_method(:to_html) { |*, **| html } }
     render_text("any")
 
-    assert_equal %w[class], page.find("td").native.keys
+    assert_equal %w[class dir], page.find("td").native.keys.sort
   ensure
     Kernel.silence_warnings { Commonmarker.define_singleton_method(:to_html, original) }
   end
