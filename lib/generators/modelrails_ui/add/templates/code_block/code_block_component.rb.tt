@@ -1,0 +1,57 @@
+# frozen_string_literal: true
+
+module UI
+  # Some code, shown as it was written, that people can read, scroll and copy.
+  # Usage, options and the accessibility contract: docs/components/code_block.md in the
+  # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
+  class CodeBlockComponent < ApplicationComponent
+    BASE = "rounded-lg border border-border bg-surface-raised text-sm"
+    HEADER = "border-b border-border px-4 py-2"
+    TITLE = "min-w-0 break-words font-medium text-text-heading"
+    # The focus outline is drawn inside, where the block's rounded edge can't cut it off.
+    SCROLL = "bg-surface-sunken focus-visible:-outline-offset-2 first:rounded-t-[inherit] last:rounded-b-[inherit]"
+    CODE = "min-w-full w-max px-4 py-3 font-mono text-text-heading"
+
+    # language: such as "ruby"; shown above the code when there is no title
+    def initialize(code:, language: nil, title: nil, **html_attrs)
+      raise ArgumentError, "UI::CodeBlockComponent code: can't be nil. Pass \"\" to show an empty block." if code.nil?
+
+      @code = plain_utf8(code)
+      @language = language.to_s.strip.presence
+      @title = title.presence
+      @html_attrs = html_attrs.symbolize_keys
+      @extra_class = @html_attrs.delete(:class)
+    end
+
+    def call
+      content_tag(:div, **merge_html_attrs({ class: cn(BASE, @extra_class) }, @html_attrs)) do
+        safe_join([ header, scroll_region ].compact)
+      end
+    end
+
+    private
+
+    # A new String, because one marked html_safe would not be escaped.
+    def plain_utf8(code)
+      text = String.new(code.to_s)
+      text.force_encoding(Encoding::UTF_8) if text.encoding == Encoding::BINARY
+      text.encode(Encoding::UTF_8, invalid: :replace, undef: :replace).scrub
+    end
+
+    def header
+      return unless caption
+
+      content_tag(:div, content_tag(:div, caption, class: TITLE, data: { slot: "code-block-title" }), class: HEADER)
+    end
+
+    def caption = @title || @language
+
+    # A group, because a page with ten examples would have ten landmarks named "ruby".
+    def scroll_region
+      render(UI::ScrollAreaComponent.new(
+        orientation: :horizontal, max_h: nil, class: SCROLL, role: "group", dir: "ltr",
+        aria_label: caption || I18n.t("modelrails_ui.code_block.label", default: "Code")
+      )) { content_tag(:pre, content_tag(:code, @code), class: CODE) }
+    end
+  end
+end

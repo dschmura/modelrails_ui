@@ -169,6 +169,7 @@ module ModelrailsUi
       # in a bare app installs a file that NameErrors on the first field.
       DEPENDENCIES = {
         "form_builder" => %w[form_field input textarea file_input select label error_summary sensitive_input],
+        "code_block" => %w[scroll_area],
         "copy" => %w[button input],
         "autocomplete" => %w[input label],
         "date_picker" => %w[calendar],
