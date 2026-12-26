@@ -99,7 +99,7 @@ module UI
     end
 
     def formatted
-      parsed&.then { |page| safe_join(page.children.map { |node| node.text? ? as_typed(node.text) : rebuilt(node) }) }
+      parsed&.then { |page| rebuilt_children(page) }
     end
 
     def readable(html) = (html unless html.nil? || nothing_to_read?(html))
@@ -126,7 +126,7 @@ module UI
 
     # The safety rule: a new element from our own list, never the parsed one or its attributes.
     def rebuilt(node)
-      return node.text unless node.element?
+      return typed_html?(node) ? as_typed(node.text) : node.text unless node.element?
 
       name = node.name
       return link(node) if name == "a"
@@ -143,6 +143,12 @@ module UI
       return tag.public_send(name, class: ELEMENTS[name]) if name.in?(%w[br hr])
 
       content_tag(name, rebuilt_children(node), class: ELEMENTS[name], dir: ("auto" if name == "p"))
+    end
+
+    # Escaped HTML stands bare where a paragraph would be, with its line breaks as they were typed.
+    def typed_html?(node)
+      parent = node.parent.name
+      parent.in?(%w[#document-fragment blockquote]) || (parent == "li" && node.text.strip.include?("\n"))
     end
 
     def rebuilt_children(node) = safe_join(node.children.map { |child| rebuilt(child) })

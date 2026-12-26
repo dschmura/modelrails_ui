@@ -39,6 +39,19 @@ class MarkdownFormattingRenderTest < ViewComponent::TestCase
     assert_equal "&lt;div class=\"x\"&gt;<br>one<br>&lt;/div&gt;", page.all("p").last.native.inner_html
   end
 
+  def test_html_somebody_typed_in_a_quote_or_a_list_keeps_its_lines
+    render_text("> <div>\n> one\n> </div>\n\n- a\n- <div>\n  one\n  two")
+
+    assert_equal ["&lt;div&gt;<br>one<br>&lt;/div&gt;"], page.all("blockquote > p").map { |quote| quote.native.inner_html }
+    assert_equal ["&lt;div&gt;<br>one<br>two"], page.all("li > p").map { |line| line.native.inner_html }
+  end
+
+  def test_a_line_break_in_a_list_is_not_doubled
+    render_text("- a\n  b\n  *c*")
+
+    assert_equal "a<br>\nb<br>\n<em>c</em>", page.find("li").native.inner_html
+  end
+
   def test_an_emoji_code_stays_as_typed
     assert_equal %(<p dir="auto">:smile:</p>), html(":smile:")
   end
