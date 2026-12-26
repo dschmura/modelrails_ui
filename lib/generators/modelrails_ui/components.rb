@@ -15,17 +15,28 @@ module ModelrailsUi
         "alert_dialog" => "dialog",
         "bubble" => "chat_bubble",
         "clipboard_text" => "copy",
+        "code" => "code_block",
         "command_dialog" => "command",
         "empty" => "empty_state",
         "field" => "form_field",
         "field_separator" => "separator",
+        "formatted_text" => "markdown",
+        "highlight" => "code_block",
         "item" => "list_group",
+        "md" => "markdown",
         "modal" => "dialog",
         "native_select" => "select",
         "number_field" => "number_input",
+        "pre" => "code_block",
+        "prose" => "markdown",
+        "rich_text" => "markdown",
         "search_field" => "search_input",
         "slider" => "range",
-        "tag" => "badge"
+        "snippet" => "code_block",
+        "syntax_highlight" => "code_block",
+        "syntax_highlighter" => "code_block",
+        "tag" => "badge",
+        "typography" => "markdown"
       }.freeze
 
       # Names we leave to another library, mapped to what to use.
@@ -43,6 +54,7 @@ module ModelrailsUi
         "context_menu" => {source: "dropdown_menu/menu_controller.js", name: "menu"},
         "menubar" => {source: "dropdown_menu/menu_controller.js", name: "menu"},
         "gallery" => {source: "dialog/modal_controller.js", name: "modal"},
+        "code_block" => {source: "copy/copy_controller.js", name: "copy"},
         "sensitive_input" => {source: "copy/copy_controller.js", name: "copy"}
       }.freeze
 
@@ -131,6 +143,17 @@ module ModelrailsUi
             ui :wysiwyg, name: "body"
             ui :wysiwyg, name: "body", adapter: :quill, placeholder: "Write something..."
         TEXT
+        "code_block" => <<~TEXT,
+          Optional: the Rouge gem gives the code colors. Without it the code is plain.
+
+            bundle add rouge
+        TEXT
+        "markdown" => <<~TEXT,
+          Optional: the CommonMarker gem (1.1 or newer) shows headings, lists, links, tables and
+          code. Without it, people see the text as it was typed.
+
+            bundle add commonmarker
+        TEXT
         "form_builder" => <<~TEXT
           Wire it up as your app's default form builder:
 
@@ -169,6 +192,8 @@ module ModelrailsUi
       # in a bare app installs a file that NameErrors on the first field.
       DEPENDENCIES = {
         "form_builder" => %w[form_field input textarea file_input select label error_summary sensitive_input],
+        "code_block" => %w[button scroll_area],
+        "markdown" => %w[code_block scroll_area],
         "copy" => %w[button input],
         "autocomplete" => %w[input label],
         "date_picker" => %w[calendar],

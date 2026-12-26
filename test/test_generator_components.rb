@@ -28,7 +28,8 @@ class TestGeneratorComponents < Minitest::Test
   # rather than as part of a planned roster.
   LATER = %w[
     empty_state chip_group fieldset field_group input_group link metadata_list stat meter sparkline
-    sensitive_input tag_group autocomplete toolbar tree deferred toast_trigger
+    sensitive_input tag_group autocomplete toolbar tree deferred toast_trigger code_block
+    markdown
   ].freeze
 
   # Partial-only generator utilities — NOT a phase roster of ViewComponent-backed
@@ -651,6 +652,13 @@ class TestGeneratorComponents < Minitest::Test
     assert_includes components_rb, '"wysiwyg"'
     assert_includes components_rb, "actiontext"
     assert_includes components_rb, "cdn.jsdelivr.net/npm/quill"
+  end
+
+  def test_adding_code_block_or_markdown_names_the_gem_that_improves_it
+    notes = ModelrailsUi::Generators::Components::SETUP_NOTES
+
+    assert_includes notes["code_block"].to_s, "bundle add rouge"
+    assert_includes notes["markdown"].to_s, "bundle add commonmarker"
   end
 
   def test_map_area_renders_img_and_map_elements

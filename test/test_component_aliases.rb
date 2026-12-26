@@ -27,6 +27,14 @@ class TestComponentAliases < Minitest::Test
     assert_equal "dialog", Components.suggest("modal")
   end
 
+  def test_suggests_code_block_and_markdown_for_their_other_names
+    code = %w[code highlight pre snippet syntax_highlight syntax_highlighter]
+    text = %w[formatted_text md prose rich_text typography]
+
+    assert_equal ["code_block"], code.map { |name| Components.suggest(name) }.uniq
+    assert_equal ["markdown"], text.map { |name| Components.suggest(name) }.uniq
+  end
+
   def test_suggests_the_closest_name_for_a_typo
     assert_equal "button", Components.suggest("buton")
   end

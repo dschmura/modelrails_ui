@@ -56,6 +56,7 @@ class TestLookbookLogicalPaths < Minitest::Test
     "rating" => "Data Display", "chart" => "Data Display",
     "metadata_list" => "Data Display", "stat" => "Data Display", "sparkline" => "Data Display",
     "tree" => "Data Display",
+    "code_block" => "Data Display", "markdown" => "Data Display",
     "image" => "Media", "picture" => "Media", "figure" => "Media", "gallery" => "Media",
     "audio" => "Media", "video" => "Media", "embed" => "Media", "iframe" => "Media",
     "carousel" => "Media", "qr_code" => "Media", "device_mockup" => "Media",
