@@ -11,7 +11,7 @@ module UI
     COMMONMARK = {
       render: { unsafe: false, escape: true, hardbreaks: true, github_pre_lang: true, escaped_char_spans: false },
       extension: {
-        strikethrough: true, table: false, autolink: true, tasklist: false, header_ids: nil, shortcodes: false, tagfilter: false
+        strikethrough: true, table: true, autolink: true, tasklist: false, header_ids: nil, shortcodes: false, tagfilter: false
       }
     }.freeze
 
@@ -23,13 +23,18 @@ module UI
       "ol" => "list-decimal space-y-1 ps-6",
       "blockquote" => "space-y-4 border-s-4 border-border-strong ps-4",
       "code" => "rounded bg-surface-sunken px-1 font-mono text-text-heading",
-      "hr" => "border-border-strong"
+      "hr" => "border-border-strong",
+      "thead" => nil, "tbody" => nil, "tr" => nil
     }.freeze
 
     LEVELS = [ 1, 2, 3, 4, 5, 6 ].freeze
 
     # From the top heading of the text to the deeper ones.
     HEADING_SIZES = %w[text-xl text-lg text-base].freeze
+
+    CELL = "border-b border-border px-3 py-2 align-top"
+    HEADER_CELL = "border-b border-border-strong px-3 py-2 align-bottom font-semibold text-text-heading"
+    ALIGNMENTS = { "left" => "text-start", "center" => "text-center", "right" => "text-end" }.freeze
 
     # text-interactive is under 7:1 on a sunken surface.
     LINK = "rounded-sm text-interactive-hover underline underline-offset-4 focus-ring"
@@ -97,6 +102,8 @@ module UI
       name = node.name
       return link(node) if name == "a"
       return code_block(node) if name == "pre"
+      return table(node) if name == "table"
+      return cell(node) if name.in?(%w[th td])
       return heading(node) if name.match?(/\Ah[1-6]\z/)
       # Never loaded: a remote image tells its owner who reads the page and when.
       return node["alt"].to_s if name == "img"
@@ -149,6 +156,22 @@ module UI
     def language_of(node)
       typed = node["lang"] || node.at_css("code[class]").to_h["class"].to_s[/\Alanguage-(.+)/, 1]
       LANGUAGES[typed.to_s[/\A[^\s,{]+/]&.downcase]
+    end
+
+    # A group, because a text with ten tables would have ten landmarks with the same name.
+    def table(node)
+      name = I18n.t("modelrails_ui.markdown.table", default: "Table")
+      render(UI::ScrollAreaComponent.new(orientation: :horizontal, max_h: nil, role: "group", aria_label: name)) do
+        content_tag(:table, rebuilt_children(node), class: "min-w-full border-collapse text-sm")
+      end
+    end
+
+    # A header without words is a plain cell, or a screen reader finds a header with no name.
+    def cell(node)
+      text = rebuilt_children(node)
+      header = node.name == "th" && !nothing_to_read?(text)
+      classes = "#{header ? HEADER_CELL : CELL} #{ALIGNMENTS.fetch(node["align"], "text-start")}"
+      header ? content_tag(:th, text, scope: "col", class: classes) : content_tag(:td, text, class: classes)
     end
 
     def nothing_to_read?(html) = html.to_str.gsub(/<[^>]*>|[[:space:]\p{C}]/, "").empty?
