@@ -104,6 +104,12 @@ a form around the text doesn't send it.
 A wide table scrolls sideways in its own region, so the page doesn't. A header cell without
 words becomes a plain cell.
 
+### Quotes and lists inside each other
+
+Four levels are indented. Deeper ones stay quotes and lists for a screen reader, but take no more
+room, so nobody can make the page scroll sideways on a phone. A list number of three digits or
+more stands inside the text, where it can't be cut.
+
 ### Images don't load
 
 An image shows its description as text, also when it is on your own site. The owner of a
