@@ -6,7 +6,7 @@ load_component "markdown", "markdown_component.rb.tt"
 # CommonMarker is replaced by one that lets everything through, so only our own rebuild is left.
 class MarkdownRebuildRenderTest < ViewComponent::TestCase
   ELEMENTS = %w[div p br em strong del blockquote ul ol li hr code a h2].freeze
-  ATTRIBUTES = %w[class dir start href rel].freeze
+  ATTRIBUTES = %w[class dir start href rel data-turbo-prefetch].freeze
 
   def render_html(html)
     require "commonmarker"
@@ -20,7 +20,7 @@ class MarkdownRebuildRenderTest < ViewComponent::TestCase
   def silence_redefinition(&) = Kernel.silence_warnings(&)
 
   def test_only_listed_elements_and_attributes_come_out
-    bad = 'id="a" name="b" class="c" style="d" target="e" data-controller="f" data-turbo-method="g" ' \
+    bad = 'id="a" name="b" class="c" style="d" target="e" data-controller="f" data-turbo-method="g" data-turbo-prefetch="true" ' \
       'aria-label="h" role="alert" onclick="i" hidden is="j" slot="k" nonce="l" contenteditable tabindex="1" ' \
       'href="/ok" ping="//example.com" download formaction="/x" src="/x" srcset="/x" action="/x" xlink:href="/x"'
     tags = %w[a p h1 br em strong del blockquote ul ol li hr code div span b form input button textarea select iframe object
@@ -29,7 +29,10 @@ class MarkdownRebuildRenderTest < ViewComponent::TestCase
 
     assert_empty page.css("*").map(&:name).uniq - ELEMENTS
     assert_empty page.css("*").flat_map(&:keys).uniq - ATTRIBUTES
-    assert_empty page.css("*").flat_map { |element| element["class"].to_s.split } & %w[c]
+    classes = page.css("*").flat_map { |element| element["class"].to_s.split }
+    prefetch = page.css("[data-turbo-prefetch]").map { |element| element["data-turbo-prefetch"] }
+
+    assert_equal [["false"], []], [prefetch, classes & %w[c]]
   end
 
   def test_the_text_of_an_element_that_is_not_listed_stays

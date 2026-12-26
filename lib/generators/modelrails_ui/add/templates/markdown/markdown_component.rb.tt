@@ -165,7 +165,9 @@ module UI
 
       outside = address[/\A[^\/?#]*:/]
       text = outside ? address : (return) if nothing_to_read?(text)
-      content_tag(:a, text, href: address, class: LINK, rel: ("nofollow ugc noopener" if outside&.match?(/\Ahttps?:/i)))
+      # A pointer that rests on a stranger's link must not make Turbo ask our site for it.
+      content_tag(:a, text, href: address, class: LINK, data: { turbo_prefetch: "false" },
+        rel: ("nofollow ugc noopener" if outside&.match?(/\Ahttps?:/i)))
     end
 
     # A browser reads \ as /, and //host leaves the site while it looks like a path of ours.
