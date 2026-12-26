@@ -10,6 +10,13 @@ class CodeBlockRenderTest < ViewComponent::TestCase
 
   def region = page.find("[tabindex='0']")
 
+  def test_no_encoding_raises
+    shown = Encoding.list.map { |encoding| render_inline(UI::CodeBlockComponent.new(code: "a b".b.force_encoding(encoding))).css("pre").size }
+
+    assert_equal [1], shown.uniq
+    assert_equal "a b", render_inline(UI::CodeBlockComponent.new(code: "a b".dup.force_encoding("UTF-7"))).at_css("code").text
+  end
+
   def test_shows_the_code_as_it_was_written
     render_code("def a\n\n  \tputs 1\nend\n")
 

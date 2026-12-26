@@ -66,6 +66,8 @@ module UI
       text = String.new(code.to_s)
       text.force_encoding(Encoding::UTF_8) if text.encoding == Encoding::BINARY
       text.encode(Encoding::UTF_8, invalid: :replace, undef: :replace).scrub
+    rescue Encoding::ConverterNotFoundError
+      text.force_encoding(Encoding::UTF_8).scrub
     end
 
     def header
