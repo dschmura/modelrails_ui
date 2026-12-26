@@ -68,6 +68,8 @@ fits, and a script that finds out would leave people without the Tab stop until 
 
 Code reads from left to right, also on a right-to-left page.
 
+When the page refreshes itself with a morph, the code stays scrolled to where it was.
+
 ## API
 
 | Option | Type | Default | Description |

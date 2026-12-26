@@ -8,7 +8,7 @@ module ClassStyles
     "p-1" => "padding: 0.25rem", "mt-1" => "margin-top: 0.25rem", "mb-1" => "margin-bottom: 0.25rem",
     "h-11" => "height: 2.75rem", "min-h-input" => "min-height: 2.75rem",
     "overflow-hidden" => "overflow: hidden", "overflow-x-hidden" => "overflow-x: hidden",
-    "overflow-y-auto" => "overflow-y: auto", "translate-y-[-50%]" => "translate: -50% -50%"
+    "overflow-y-auto" => "overflow-y: auto", "overflow-x-auto" => "overflow-x: auto", "translate-y-[-50%]" => "translate: -50% -50%"
   }.freeze
   SUPPORTS = "supports-[position-area:bottom]:"
   SIZES = {"max-h" => "max-height", "min-w" => "min-width", "top" => "top", "left" => "left"}.freeze
