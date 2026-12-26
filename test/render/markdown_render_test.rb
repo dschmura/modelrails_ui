@@ -47,6 +47,15 @@ class MarkdownRenderTest < ViewComponent::TestCase
     assert_selector "p", exact_text: "café \uFFFD"
   end
 
+  # Ruby can read some of these encodings but not change them into UTF-8, such as UTF-7 from an old email.
+  def test_no_encoding_raises
+    shown = Encoding.list.map { |encoding| render_text("a b".b.force_encoding(encoding)).css("p").size }
+
+    assert_operator Encoding.list.size, :>, 90
+    assert_equal [1], shown.uniq
+    assert_equal "a b", render_text("a b".dup.force_encoding("UTF-7")).text
+  end
+
   def test_each_paragraph_sets_its_own_reading_direction
     render_text("Hello\n\nمرحبا")
 

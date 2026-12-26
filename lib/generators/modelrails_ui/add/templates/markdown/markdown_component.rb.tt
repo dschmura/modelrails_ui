@@ -96,6 +96,8 @@ module UI
       plain = String.new(text.to_s)
       plain.force_encoding(Encoding::UTF_8) if plain.encoding == Encoding::BINARY
       plain.encode(Encoding::UTF_8, invalid: :replace, undef: :replace).scrub
+    rescue Encoding::ConverterNotFoundError
+      plain.force_encoding(Encoding::UTF_8).scrub
     end
 
     def formatted
