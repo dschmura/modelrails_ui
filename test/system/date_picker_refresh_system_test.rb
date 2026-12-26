@@ -9,7 +9,7 @@ BrowserHarness.refreshing_scenario("refresh/date_picker", controllers: %w[date-p
   view = ActionController::Base.new.view_context
   state = {day: 5, name: "due_on", format: :iso}.merge(BrowserHarness.server_state.to_h)
   sleep state[:slow] if state[:slow]
-  picker = UI::DatePickerComponent.new(id: "dp", name: state[:name], label: "Due date", format: state[:format],
+  picker = UI::DatePickerComponent.new(id: state.fetch(:id, "dp"), name: state[:name], label: "Due date", format: state[:format],
     max: state[:max] && Date.current.change(day: state[:max]),
     value: state[:time] || (state[:day] && Date.current.change(day: state[:day]))).render_in(view)
   view.tag.form(view.safe_join([picker, view.tag.button("Save")]), action: "/save/#{state[:path]}", method: "post")
@@ -27,9 +27,11 @@ class DatePickerRefreshSystemTest < BrowserTestCase
 
   def day(number) = Date.current.change(day: number).iso8601
 
+  def text_field = find("[data-date-picker-target=input]")
+
   def type(text)
-    find("#dp-input").set(text)
-    find("#dp-input").send_keys(:enter)
+    text_field.set(text)
+    text_field.send_keys(:enter)
   end
 
   def pressed_days
@@ -260,6 +262,19 @@ class DatePickerRefreshSystemTest < BrowserTestCase
       assert_equal [day(20), [day(20)]], [find("#dp-input").value, pressed_days]
       assert_equal day(20), field if name
     end
+  end
+
+  # Without an id, one is generated on every render, so a refresh replaces the text field.
+  def test_a_refused_date_stays_in_a_picker_without_an_id
+    BrowserHarness.server_state = {id: nil, path: "refresh/date_picker#{guarded}"}
+    visit_scenario("refresh/date_picker#{guarded}")
+    type(day(20))
+    save_slowly(day: 20, refuse: true) { nil }
+
+    assert_equal [day(20), day(20), [day(20)]], [text_field.value, field, pressed_days]
+    refresh_page(id: nil, day: 7)
+
+    assert_equal [day(20), day(20), [day(20)]], [text_field.value, field, pressed_days]
   end
 
   def test_a_date_put_back_during_a_refused_save_stays_put_back
