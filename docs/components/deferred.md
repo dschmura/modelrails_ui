@@ -64,6 +64,11 @@ covers a lost connection, an error page, and any page without the frame in it, s
 your sign-in page after a redirect. "Try again" asks for the first address again, as
 often as it takes. What had loaded before stays on the page.
 
+It also covers an app that says "not found" or "not allowed" by redirecting back to the
+page someone was on. That page brings back only the placeholder. The part knows it by a
+comment inside, `<!--deferred-placeholder-->`, so don't strip comments from your HTML. A
+different deferred part inside the answer loads as usual.
+
 If the answer has `<meta name="turbo-visit-control" content="reload">`, as some sign-in
 pages do, Turbo opens it in place of the whole page instead. Leave that tag out if people
 could lose what they typed elsewhere on the page.
@@ -71,21 +76,24 @@ could lose what they typed elsewhere on the page.
 If an answer had begun to arrive before the component's script started, it gets ten seconds
 more. Then the message shows, and an answer that still comes takes its place.
 
-A form is different. If its answer is an error page, an empty error or a sign-in page, or
-never comes, the part says "We can't tell if that worked. Anything you typed is still
-here." What was typed stays, and there is no "Try again", because that would load the part
-again and empty the form. People press your own button again. A form with only a button,
-such as "Delete", says the same, and the part keeps updating. An error you send as a Turbo
-Stream speaks for itself. A form in another frame inside the part is that frame's
-business, and Turbo writes "Content missing" there.
+A form is different. If its answer is an error page, an empty error, a sign-in page or
+the page the part is on, or never comes, the part says "We can't tell if that worked.
+Anything you typed is still here." What was typed stays, and there is no "Try again",
+because that would load the part again and empty the form. People press your own button
+again. A form with only a button, such as "Delete", says the same, and the part keeps
+updating. So after a save that worked, redirect to the part's own address, not to the
+page around it. To go back to the whole page, give the form `data-turbo-frame="_top"`.
+An error you send as a Turbo Stream speaks for itself. A form in another frame inside
+the part is that frame's business, and Turbo writes "Content missing" there.
 
 ### When the page refreshes itself
 
 What has loaded stays on the page, and the frame asks its address for anything new. It
 doesn't ask once someone has followed a link inside it, or once the address has led to
-another page with the part in it. After a redirect to a page without the part, such as your
-sign-in page, the next refresh asks again. A part that hasn't loaded yet isn't asked for
-again, so a refresh never holds it up. If it had failed, it waits for "Try again".
+another page with the part's content in it. After a redirect to a page without it, such
+as your sign-in page, the next refresh asks again. A part that hasn't loaded yet isn't
+asked for again, so a refresh never holds it up. If it had failed, it waits for "Try
+again".
 
 What someone typed or picked stays. From the first key, the part shows nothing new, even
 if the server gives it another `src:`, until one of these happens:
