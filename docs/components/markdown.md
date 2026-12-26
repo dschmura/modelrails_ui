@@ -38,6 +38,7 @@ is `nil` or blank renders nothing.
 | `> text` | A quote |
 | `` `code` `` | Code in a sentence |
 | `[text](https://example.com)`, `https://example.com` | A link |
+| `![A cat](cat.png)` | The words "A cat". Images don't load |
 | `---` | A line across |
 | `<b>`, `<script>` or any other HTML | The same characters, as text |
 
@@ -63,6 +64,12 @@ another one. People can type `https://` in front.
 
 Links to `http` and `https` get `rel="nofollow ugc noopener"`, so search engines know that a
 visitor wrote them. A link without text shows its address.
+
+### Images don't load
+
+An image shows its description as text, also when it is on your own site. The owner of a
+remote image can see who reads the page and when, and people who read a comment did not agree
+to that. There is no option to turn images on.
 
 ## Limit the length when you save
 
@@ -90,6 +97,7 @@ validates :body, length: { maximum: 20_000 }
   Use Rails' `sanitize`, or a view.
 - People write in an editor with buttons for bold and lists. That is Action Text: it
   stores HTML and shows it itself.
+- The text needs its images. Use Action Text with uploads, so the files are your own.
 - It is one line, such as a name or a title. Print it as it is.
 - It is all code. Use `code_block`.
 

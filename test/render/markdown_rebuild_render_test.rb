@@ -51,6 +51,13 @@ class MarkdownRebuildRenderTest < ViewComponent::TestCase
     assert_includes page.text, "<img src=x onerror=alert(1)>"
   end
 
+  def test_the_description_of_an_image_is_text
+    page = render_html(%(<p><img src="/x" alt="&lt;img src=x onerror=alert(1)&gt;"><picture><source srcset="/x"><image alt="b"></picture></p>))
+
+    assert_empty page.css("img, source, picture")
+    assert_equal "<img src=x onerror=alert(1)>b", page.at_css("p").text
+  end
+
   def test_the_first_number_of_a_list_is_a_number
     starts = ["7", "0", "-3", "1\" onclick=\"x", "9999999999", "abc", ""].map do |start|
       render_html("<ol start='#{start}'><li>x</li></ol>").at_css("ol")["start"]
