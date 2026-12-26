@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-26
+
+Two new components, `code_block` and `markdown`, and a fix for `error_summary`. Nothing breaks.
+
+If you have `error_summary`, take the new copy:
+
+```bash
+rails g modelrails_ui:add error_summary
+```
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit.
+
+### Added
+
+- `code_block`: code that people can read, scroll with the keyboard and copy exactly as it was written. Add the `rouge` gem for colors; without it the code is plain.
+- `markdown`: text that people typed, such as a comment or a description, also from people you don't know. HTML shows as text, images never load, and a link can't run a script. Add the `commonmarker` gem (1.1 or newer) for headings, lists, links, tables and code; without it people see the text as they typed it. A very long text also shows as typed, so limit the length when you save. The limits are in `docs/components/markdown.md`.
+- Neither gem is a dependency of ours. `add` tells you about them. Put them outside your `development` group, or production goes without.
+- `add` knows more names: `code`, `highlight`, `pre`, `snippet`, `syntax_highlight` and `syntax_highlighter` add `code_block`; `formatted_text`, `md`, `prose`, `rich_text` and `typography` add `markdown`.
+- `modelrails_ui.en.yml` has new strings for `code_block` and `markdown`. An app with its own copy of the file shows the English defaults until it adds them.
+
+### Fixed
+
+- `error_summary`: following an error moves the focus to its field and keeps what people typed. With Turbo 8.0.23 it loaded the page again, so the form came back empty and without its errors. Your own links to a place on the same page, such as "Skip to content", can have the same problem: give them `data-turbo="false"`.
+
 ## [0.28.1] - 2026-12-26
 
 Three fixes. Take the new copies:
