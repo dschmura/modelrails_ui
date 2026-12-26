@@ -40,6 +40,10 @@ select it without depending on the role placement.
 Each error additionally renders as a real link to `#<field_id>`, so the
 summary doubles as a working task list: activate an item, land on the field.
 
+Those links have `data-turbo="false"`. Turbo 8.0.23 loads the page again for a link to a place on
+the same page, and the errors and everything typed would be gone. Other links in your app, such as
+"Skip to content", need the same.
+
 ## Usage
 
 ```erb

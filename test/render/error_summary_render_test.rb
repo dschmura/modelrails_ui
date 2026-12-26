@@ -121,6 +121,14 @@ class ErrorSummaryRenderTest < ViewComponent::TestCase
     assert_includes link[:class], "focus-ring"
   end
 
+  # Turbo would load the page again for a link to a place on it.
+  def test_a_link_to_a_field_is_left_to_the_browser_and_one_to_a_page_is_not
+    render_inline(UI::ErrorSummaryComponent.new(items: [{message: "Email is invalid", href: "#user_email"}, {message: "Plan has ended", href: "/plan"}]))
+
+    assert_equal "false", page.find("a[href='#user_email']", visible: :all)["data-turbo"]
+    assert_nil page.find("a[href='/plan']", visible: :all)["data-turbo"]
+  end
+
   # The marker is why this component is the one documented exemption from the
   # role="list" sweep, so it is pinned here rather than left implicit.
   def test_the_list_keeps_its_marker

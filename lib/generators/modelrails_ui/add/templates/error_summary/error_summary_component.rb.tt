@@ -65,13 +65,16 @@ module UI
           # so it is a target in its own right: bare, it renders 17px tall and
           # fails target-size at AA (24px) as well as the AAA 44px floor. The host
           # app measured this with a live audit — the gem's CI cannot.
-          content_tag(:a, item[:message], href: item[:href],
+          content_tag(:a, item[:message], href: item[:href], data: turbo_data(item[:href]),
             class: "inline-flex min-h-input items-center underline focus-ring")
         else
           item[:message]
         end
       end
     end
+
+    # Turbo loads the page again for a link to a place on it, and what people typed is lost.
+    def turbo_data(href) = ({ turbo: "false" } if href.to_s.start_with?("#"))
 
     # Self-contained: arbitrary hosts have no `icon` helper.
     def icon
