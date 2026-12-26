@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.1] - 2026-12-26
+
+Three fixes. Take the new copies:
+
+```bash
+rails g modelrails_ui:add combobox date_picker deferred
+```
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit.
+
+### Fixed
+
+- `deferred`: a part that the server sends back to the page it is on now says it couldn't load, with "Try again". Many apps do that for "not found" or "not allowed". It used to show its placeholder for ever, or put it over what had loaded. Take the component and its controller together, and don't strip HTML comments: the part knows its placeholder by one.
+- `deferred`: a form in the part that leads back to the page now says "We can't tell if that worked", also after a save that did. Redirect to the part's own address after a save.
+- `date_picker`: a date typed in a picker without an `id:` stays in the text field after a refused save, when the page refreshes itself. The field showed the old date and the form sent the new one.
+- `combobox`: Tab closes the list and goes to the next field, also when the list scrolls. It used to stop on the list.
+
 ## [0.28.0] - 2026-12-25
 
 Seven new components, 44px menu items, and one name for each option.
