@@ -23,7 +23,7 @@ Give it a title when the name of the file says more than the language:
 <%= ui :code_block, code: @example.source, language: "ruby", title: "config/routes.rb" %>
 ```
 
-The code is always escaped, also when the string is marked `html_safe`.
+The code, the title and the language are always escaped, also when a string is marked `html_safe`.
 
 ## Colors
 
