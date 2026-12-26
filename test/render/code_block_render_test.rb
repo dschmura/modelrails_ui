@@ -10,6 +10,23 @@ class CodeBlockRenderTest < ViewComponent::TestCase
 
   def region = page.find("[tabindex='0']")
 
+  def test_a_title_and_a_language_marked_html_safe_are_escaped
+    [:title, :language].each do |option|
+      render_inline(UI::CodeBlockComponent.new(:code => "a", option => "<b onclick='x'>hi</b>".html_safe))
+
+      assert_no_selector "b"
+      assert_selector "[data-slot='code-block-title']", exact_text: "<b onclick='x'>hi</b>"
+    end
+  end
+
+  def test_a_title_in_a_broken_or_old_encoding_does_not_raise
+    ["a\xFF".b, "a".dup.force_encoding("UTF-7")].each do |title|
+      render_inline(UI::CodeBlockComponent.new(code: "a", title: title, language: title))
+
+      assert_selector "[data-slot='code-block-title']", text: "a"
+    end
+  end
+
   def test_no_encoding_raises
     shown = Encoding.list.map { |encoding| render_inline(UI::CodeBlockComponent.new(code: "a b".b.force_encoding(encoding))).css("pre").size }
 

@@ -46,8 +46,8 @@ module UI
       raise ArgumentError, "UI::CodeBlockComponent code: can't be nil. Pass \"\" to show an empty block." if code.nil?
 
       @code = plain_utf8(code)
-      @language = language.to_s.strip.presence
-      @title = title.presence
+      @language = plain_utf8(language).strip.presence
+      @title = plain_utf8(title).presence
       @copyable = copyable && @code.present?
       @html_attrs = html_attrs.symbolize_keys
       @extra_class = @html_attrs.delete(:class)
@@ -62,8 +62,8 @@ module UI
     private
 
     # A new String, because one marked html_safe would not be escaped.
-    def plain_utf8(code)
-      text = String.new(code.to_s)
+    def plain_utf8(value)
+      text = String.new(value.to_s)
       text.force_encoding(Encoding::UTF_8) if text.encoding == Encoding::BINARY
       text.encode(Encoding::UTF_8, invalid: :replace, undef: :replace).scrub
     rescue Encoding::ConverterNotFoundError
