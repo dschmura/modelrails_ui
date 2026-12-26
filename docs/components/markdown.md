@@ -33,6 +33,7 @@ is `nil` or blank renders nothing.
 
 | Typed | Shown |
 |---|---|
+| `# Heading` | A heading, see below |
 | `*soft*`, `**strong**`, `~~gone~~` | Emphasis, strong text, struck text |
 | `- one`, `1. one` | Lists, also inside each other |
 | `> text` | A quote |
@@ -41,6 +42,19 @@ is `nil` or blank renders nothing.
 | `![A cat](cat.png)` | The words "A cat". Images don't load |
 | `---` | A line across |
 | `<b>`, `<script>` or any other HTML | The same characters, as text |
+
+### Headings
+
+Your page has headings of its own, so pass the level that comes next:
+
+```erb
+<h2>Comment by Dana</h2>
+<%= ui :markdown, text: @comment.body, level: 3 %>
+```
+
+The top heading of the text gets that level and the others follow it. Nothing goes below
+`h6`. When somebody types `#` and then `###`, the second one still comes directly below the
+first.
 
 ## How it stays safe
 
@@ -84,6 +98,7 @@ validates :body, length: { maximum: 20_000 }
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `text` | String | required | What the person typed |
+| `level` | Integer | `2` | The level the top heading of the text gets, `1` to `6` |
 | `**html_attrs` | Hash | — | Forwarded to the outer `<div>` |
 
 ## When to use
@@ -105,4 +120,6 @@ validates :body, length: { maximum: 20_000 }
 
 - **Guarantees:** real paragraphs, at least 7:1 on a page, a card or a sunken surface, and
   the right reading direction for the text's own language (`dir="auto"`).
-- **You supply:** a heading or a label near it that says what the text is.
+- **Guarantees:** heading levels that never skip one.
+- **You supply:** a heading or a label near it that says what the text is, and the `level:`
+  that fits below it.
