@@ -29,6 +29,13 @@ class MarkdownLinksRenderTest < ViewComponent::TestCase
     assert_selector "a[href='HTTP://example.com'][rel='nofollow ugc noopener']", exact_text: "b"
   end
 
+  # Without slashes, or with one, a browser may still leave the site.
+  def test_every_spelling_of_an_outside_link_has_the_rel
+    render_text(["http:example.com", "https:/example.com", "HtTpS://example.com", "http://a@example.com"].map { |address| "[x](#{address})" }.join(" "))
+
+    assert_selector "a[rel='nofollow ugc noopener']", count: 4
+  end
+
   def test_mail_and_same_site_links_have_no_rel
     addresses = ["mailto:dana@example.com", "/posts/1", "posts?page=2#top", "#notes", "/a:b", "./x"]
     render_text(addresses.map { |address| "[x](#{address})" }.join(" "))
