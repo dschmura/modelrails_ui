@@ -24,6 +24,27 @@ Give it a title when the name of the file says more than the language:
 
 The code is always escaped, also when the string is marked `html_safe`.
 
+## Colors
+
+Add the Rouge gem, and code with a `language:` gets colors:
+
+```ruby
+# Gemfile
+gem "rouge"
+```
+
+Without Rouge the code is plain, and the rest of the block is the same. It is plain too
+when Rouge doesn't know the language, and when the code is longer than 20,000 characters.
+Some languages take very long to color, so choose the `language:` yourself when the code
+comes from a stranger. `markdown` does that for you.
+
+If Rouge is only in your `development` group, or another gem there brings it, the colors
+are missing in production.
+
+There are few colors on purpose, and each is at least 7:1 on the block in light and dark.
+Keywords are bold and comments are italic, so they differ in forced colors too. In a
+`diff`, the plus and minus signs stay.
+
 ## Long lines
 
 A long line doesn't wrap. The block scrolls sideways, by touch, with a mouse, or with the
@@ -39,7 +60,7 @@ Code reads from left to right, also on a right-to-left page.
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `code` | String | required | The code. `nil` raises `ArgumentError`. An empty string shows an empty block |
-| `language` | String, Symbol | `nil` | Such as `"ruby"`. It is shown above the code when there is no title |
+| `language` | String, Symbol | `nil` | Such as `"ruby"` or `"rb"`. It is shown above the code when there is no title |
 | `title` | String | `nil` | Shown above the code instead of the language |
 | `**html_attrs` | Hash | — | Forwarded to the outer `<div>` |
 
