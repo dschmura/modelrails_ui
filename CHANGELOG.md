@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.2] - 2026-12-27
+
+`form_draft` keeps an earlier draft until the person decides what to do with it. Nothing breaks. Take the new copy:
+
+```bash
+rails g modelrails_ui:add form_draft
+```
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit. There is nothing to change in your forms.
+
 ### Changed
 
 - `form_draft`: a draft on offer stays until the person picks Recover or Discard, even if they start typing first. Typing used to replace it while the notice still offered it, so Recover gave back the new words. Until they pick, what they type is not backed up. Discard then starts backing it up, and a form the server refuses goes on offering the draft.
