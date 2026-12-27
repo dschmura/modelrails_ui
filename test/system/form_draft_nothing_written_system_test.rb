@@ -123,10 +123,10 @@ class FormDraftNothingWrittenSystemTest < BrowserTestCase
   def test_an_editor_with_only_a_file_a_picture_or_a_line_is_written
     ["<action-text-attachment sgid='x'></action-text-attachment>", "<p><img src='data:,'></p>", "<hr>"].each do |html|
       visit_scenario("form_draft/marked_editor")
-      page.execute_script("localStorage.clear()")
       editor_holds(html)
 
       wait_until_stored
+      page.execute_script("localStorage.clear()")
     end
   end
 end

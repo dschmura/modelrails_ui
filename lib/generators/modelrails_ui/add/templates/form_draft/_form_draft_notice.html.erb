@@ -12,8 +12,11 @@
 
   On a form that starts empty and has choices to make, such as a role, mark every
   field people write in with data-form-draft-content. A draft is then kept only while
-  one of them has something in it, and a choice never replaces a draft on offer.
-  Words in a field without the mark are not kept on their own.
+  one of them has something in it. Words in a field without the mark are not kept on
+  their own.
+
+  A draft on offer stays until the person picks Recover or Discard. Until then, what
+  they type is not backed up.
 
   `revealed:` exists for previews/render-tests only; production callers use
   the default.
