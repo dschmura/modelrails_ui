@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `form_draft`: a draft on offer stays until the person picks Recover or Discard, even if they start typing first. Typing used to replace it while the notice still offered it, so Recover gave back the new words. Until they pick, what they type is not backed up. Discard then starts backing it up, and a form the server refuses goes on offering the draft.
+
+### Fixed
+
+- `form_draft`: when a page refreshes itself and the app keeps the form as it is, the notice no longer appears to offer the words the form already shows.
+
 ## [0.29.1] - 2026-12-26
 
 A fix for `form_draft`. Take the new copy:
