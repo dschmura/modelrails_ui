@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.1] - 2026-12-26
+
+A fix for `form_draft`. Take the new copy:
+
+```bash
+rails g modelrails_ui:add form_draft
+```
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit.
+
+Then mark the fields people write in, on each form that starts empty and has choices to make, such as a role:
+
+```erb
+<%= form.text_area :note, data: { form_draft_content: "" } %>
+```
+
+Mark all of them, because words in a field without the mark are not kept on their own. A form without marks works as before, and still has the problems below.
+
+### Fixed
+
+- `form_draft`: a form with nothing written keeps no draft. Making a choice on an empty form was enough to offer a draft with nothing in it.
+- `form_draft`: making a choice while a draft is on offer leaves the draft alone. It used to store the empty form over what people had written. Typing still replaces the draft.
+
 ## [0.29.0] - 2026-12-26
 
 Two new components, `code_block` and `markdown`, and a fix for `error_summary`. Nothing breaks.
