@@ -80,7 +80,7 @@ class ChartRenderTest < ViewComponent::TestCase
     render_basic
 
     assert_selector "[data-slot='chart-legend'][role='group'][aria-label='Quarterly revenue'][hidden] + div canvas", visible: :all
-    assert_selector "[data-slot='chart-legend'] button.focus-ring[class~='min-h-11']", count: 2, visible: :all
+    assert_selector "[data-slot='chart-legend'] button.focus-ring[class~='min-h-input']", count: 2, visible: :all
   end
 
   # Centred by a caller, a drawing that did not ask for the width would shrink. In a fixed

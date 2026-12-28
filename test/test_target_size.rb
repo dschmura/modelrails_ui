@@ -157,6 +157,16 @@ class TestTargetSize < Minitest::Test
       "PANEL_LINK is flex-col, so justify-center is what centres a single-line link"
   end
 
+  def test_mega_menu_links_meet_target_size
+    assert_includes constant_value(template("mega_menu/mega_menu_component.rb.tt"), "ITEM_CLS"), "min-h-11"
+  end
+
+  # The token, so an app that changes --form-input-height moves these with its other controls.
+  def test_chart_legend_and_embed_link_follow_the_control_height
+    assert_includes constant_value(template("chart/chart_component.rb.tt"), "ENTRY_CLS"), "min-h-input"
+    assert_includes constant_value(template("embed/embed_component.rb.tt"), "LINK_CLS"), "min-h-input"
+  end
+
   private
 
   # The full right-hand side of a constant assignment, following Ruby's `\`
