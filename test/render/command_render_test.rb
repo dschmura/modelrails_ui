@@ -105,7 +105,7 @@ class CommandRenderTest < ViewComponent::TestCase
     row = page.find("input[role='combobox']").find(:xpath, "..")
 
     %w[outline outline-2 -outline-offset-2 outline-interactive-focus].each do |name|
-      assert_includes row[:class].split, "has-[:focus-visible]:#{name}"
+      assert_includes row[:class].split, "focus-within:#{name}"
     end
   end
 
