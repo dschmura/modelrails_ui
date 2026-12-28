@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.3] - 2026-12-28
+
+Two fixes for `gallery`. Nothing breaks. Take the new copy:
+
+```bash
+rails g modelrails_ui:add gallery
+```
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit.
+
+### Fixed
+
+- `gallery`: the window with the enlarged picture has a name for screen readers, "Enlarged image". Translate it as `ui.gallery.lightbox`, or pass `label:` when you render `LightboxComponent` yourself.
+- `gallery`: the lightbox's close, previous and next icons show in dark mode. They were black on a dark surface.
+
 ## [0.29.2] - 2026-12-27
 
 `form_draft` keeps an earlier draft until the person decides what to do with it. Nothing breaks. Take the new copy:
