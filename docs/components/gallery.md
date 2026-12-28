@@ -130,8 +130,9 @@ grid):
 </div>
 ```
 
-`count` controls whether nav renders (`count > 1`); `label` sets an optional
-`aria-label` on the `<dialog>`.
+`count` controls whether nav renders (`count > 1`). `label` is the dialog's name for
+screen readers. Without one it is "Enlarged image", which an app can translate as
+`ui.gallery.lightbox`.
 
 ## `gallery:navigated` event
 
@@ -177,7 +178,7 @@ are left, the lightbox closes.
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `count` | Integer | — | Total image count; nav/counter render only when `count > 1` |
-| `label` | String | `nil` | Optional `aria-label` on the `<dialog>` |
+| `label` | String | `"Enlarged image"` | The dialog's name for screen readers |
 | `caption` | Boolean | `false` | Give a single image a caption bar; with more than one it is always there |
 
 ## When to use

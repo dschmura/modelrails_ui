@@ -22,4 +22,12 @@ class GalleryNameSystemTest < BrowserTestCase
       accessible_names("button")
     assert_axe_settled("label-content-name-mismatch")
   end
+
+  def test_the_open_picture_window_has_a_name
+    visit_scenario("gallery/names")
+    find("button[aria-label='Enlarge Forest canopy']").click
+
+    assert_selector "dialog:modal"
+    assert_equal ["Enlarged image"], accessible_names("dialog")
+  end
 end

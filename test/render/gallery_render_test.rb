@@ -39,6 +39,16 @@ class GalleryRenderTest < ViewComponent::TestCase
     assert_selector "dialog button[data-action~='click->modal#close'][aria-label].focus-ring", visible: :all
   end
 
+  def test_lightbox_is_named_and_a_consumer_can_name_it_differently
+    gallery
+
+    assert_selector "dialog[aria-label='Enlarged image']", visible: :all
+
+    render_inline(UI::GalleryComponent::LightboxComponent.new(count: 3, label: "Product photos"))
+
+    assert_selector "dialog[aria-label='Product photos']", visible: :all
+  end
+
   def test_lightbox_panel_reserves_minimum_height_so_close_and_nav_never_overlap
     gallery
 
