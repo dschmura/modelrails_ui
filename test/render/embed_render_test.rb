@@ -24,6 +24,13 @@ class EmbedRenderTest < ViewComponent::TestCase
     refute_empty page.find("iframe", visible: :all)[:title]
   end
 
+  # The token, so an app that changes --form-input-height moves this with its other controls.
+  def test_link_to_a_post_follows_the_control_height
+    render_inline(UI::EmbedComponent.new(url: "https://x.com/rails/status/1234567890"))
+
+    assert_selector "a[class~='min-h-input']"
+  end
+
   def test_unsupported_url_renders_a_danger_message
     render_inline(UI::EmbedComponent.new(url: "https://example.com/nope"))
 
