@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.4] - 2026-12-29
+
+Fixes for eight components, and a clearer promise about constants. Nothing breaks. Take the new copies of the ones you have:
+
+```bash
+rails g modelrails_ui:add carousel chart command deferred dialog embed mega_menu scroll_area
+```
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit. In `alert`, `badge`, `button` and `toggle` only comments changed.
+
+### Added
+
+- `dialog`: the shared `_modal` partial takes `role: :alertdialog`.
+
+### Changed
+
+- `chart` and `embed`: the legend's buttons and the link to a post follow `--form-input-height`, like your other controls. The default height is the same.
+- `command`: the search row draws its outline with `focus-within`. It looks the same.
+- `chart`: the setup advice is now `bin/importmap pin chart.js`. A strict Content Security Policy blocks the CDN address it named before.
+- The [versioning promise](docs/versioning.md#constants-you-can-use) covers the constants our pages show, such as `UI::TableComponent::TH`. Renaming or removing one is a breaking change.
+
+### Fixed
+
+- `carousel`: moving focus to a control near the edge no longer slides the row out of line.
+- `deferred`: a section no longer stays blank when the app answers with the page itself before the controller has started. It shows its message and "Try again".
+- `mega_menu`: links are at least 44px tall. One with only a title was shorter.
+- `scroll_area`: a visually hidden label inside it no longer makes the page scroll sideways.
+
 ## [0.29.3] - 2026-12-28
 
 Two fixes for `gallery`. Nothing breaks. Take the new copy:
