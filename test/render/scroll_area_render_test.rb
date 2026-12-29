@@ -11,6 +11,13 @@ class ScrollAreaRenderTest < ViewComponent::TestCase
     assert_selector "div[tabindex='0'][role='region'][aria-label='Release notes']"
   end
 
+  # Without it an absolutely placed child, such as an sr-only label, escapes the clip and widens the page.
+  def test_holds_absolutely_placed_children
+    render_inline(UI::ScrollAreaComponent.new(aria_label: "Log")) { "content" }
+
+    assert_selector "div.relative[role='region']"
+  end
+
   # A focusable region needs a visible focus indicator: the focus-ring utility.
   def test_focusable_region_has_focus_ring
     render_inline(UI::ScrollAreaComponent.new(aria_label: "Log")) { "content" }
