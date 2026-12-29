@@ -40,7 +40,7 @@ module UI
     DARK_WRAPPER_CLS = "overflow-hidden rounded-md bg-black"
 
     # X's script replaces this link with the post. The margin keeps the outline clear of the wrapper's clip.
-    LINK_CLS = "m-2 inline-flex min-h-11 items-center rounded-sm text-interactive underline underline-offset-4 " \
+    LINK_CLS = "m-2 inline-flex min-h-input items-center rounded-sm text-interactive underline underline-offset-4 " \
                "hover:text-interactive-hover focus-ring"
 
     def self.detect_provider(url)

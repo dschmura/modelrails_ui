@@ -157,6 +157,10 @@ class TestTargetSize < Minitest::Test
       "PANEL_LINK is flex-col, so justify-center is what centres a single-line link"
   end
 
+  def test_mega_menu_links_meet_target_size
+    assert_includes constant_value(template("mega_menu/mega_menu_component.rb.tt"), "ITEM_CLS"), "min-h-11"
+  end
+
   private
 
   # The full right-hand side of a constant assignment, following Ruby's `\`

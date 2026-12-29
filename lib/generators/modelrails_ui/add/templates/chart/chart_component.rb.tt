@@ -13,7 +13,7 @@ module UI
     CANVAS_CLS = "relative min-h-3/5 w-full min-w-0 flex-1"
 
     LEGEND_CLS = "flex flex-wrap justify-center gap-x-2 overflow-y-auto"
-    ENTRY_CLS  = "group inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-text-body " \
+    ENTRY_CLS  = "group inline-flex min-h-input items-center gap-2 rounded-md px-2 text-sm text-text-body " \
                  "hover:bg-surface-sunken focus-ring focus-visible:-outline-offset-2"
     # In high contrast mode the swatch keeps the colour the drawing has.
     SWATCH_CLS = "size-3 shrink-0 rounded-xs border border-border-strong forced-color-adjust-none " \

@@ -4,8 +4,8 @@ module UI
   # # Chart
   #
   # A data-visualization wrapper: a `<canvas>` wired to `chart_controller.js` (a
-  # thin Chart.js adapter). Chart.js is NOT bundled — pin it in your importmap
-  # (`pin "chart.js", to: "https://cdn.jsdelivr.net/npm/chart.js@4/+esm"`) before use.
+  # thin Chart.js adapter). Chart.js is NOT bundled — add it to your importmap
+  # (`bin/importmap pin chart.js`) before use.
   #
   # ## Use when
   # - You're plotting a small set of series (bar/line/pie/…) and can summarize the

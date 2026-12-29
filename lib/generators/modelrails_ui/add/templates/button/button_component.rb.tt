@@ -2,7 +2,7 @@
 
 module UI
   class ButtonComponent < ApplicationComponent
-    # Reproduces the host app's .btn-* button system (app/assets/tailwind/application.css @layer components).
+    # Applies the app's .btn-* classes (app/assets/tailwind/application.css @layer components).
     # Usage, options and the accessibility contract: docs/components/button.md in the
     # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
 

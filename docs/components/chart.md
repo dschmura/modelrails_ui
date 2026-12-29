@@ -6,12 +6,13 @@ Requires `chart_controller.js` (copied automatically by the generator) and the C
 
 ## Setup
 
-Add Chart.js to your importmap before using this component:
+Download Chart.js and add it to your importmap before using this component:
 
-```ruby
-# config/importmap.rb
-pin "chart.js", to: "https://cdn.jsdelivr.net/npm/chart.js@4/+esm"
+```bash
+bin/importmap pin chart.js
 ```
+
+This saves the library in `vendor/javascript`, so it works under a Content Security Policy that blocks CDNs.
 
 ## Installation
 
