@@ -18,6 +18,14 @@ class CarouselRenderTest < ViewComponent::TestCase
     assert_selector "div[role='group'][aria-roledescription='carousel'][aria-label]"
   end
 
+  # overflow-hidden is still a scroll container, so focus near the edge could slide the row out of line.
+  def test_root_clips_without_becoming_a_scroll_container
+    carousel
+
+    assert_selector "div[aria-roledescription='carousel'].overflow-clip"
+    assert_no_selector "div[aria-roledescription='carousel'].overflow-hidden"
+  end
+
   def test_each_slide_is_a_labelled_slide_group
     carousel
 

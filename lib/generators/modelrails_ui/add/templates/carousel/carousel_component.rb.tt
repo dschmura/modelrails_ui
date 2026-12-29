@@ -51,7 +51,8 @@ module UI
 
     def call
       content_tag(:div,
-        class: cn("relative overflow-hidden", @extra_class),
+        # overflow-hidden would still scroll: focus near the edge could slide the row out of line.
+        class: cn("relative overflow-clip", @extra_class),
         role: "group",
         "aria-roledescription": "carousel",
         "aria-label": @label || t("ui.carousel.label", default: "Carousel"),
