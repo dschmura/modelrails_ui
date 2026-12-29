@@ -14,8 +14,8 @@ module UI
               "overflow-hidden rounded-lg border border-border bg-surface-overlay shadow-lg"
     # The outline is on the row, and inside it because DIALOG clips what is outside.
     SEARCH  = "flex w-full items-center gap-2 rounded-t-[inherit] border-b border-border px-3 " \
-              "has-[:focus-visible]:outline has-[:focus-visible]:outline-2 " \
-              "has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-interactive-focus"
+              "focus-within:outline focus-within:outline-2 " \
+              "focus-within:-outline-offset-2 focus-within:outline-interactive-focus"
     INPUT   = "min-h-input flex-1 bg-transparent text-sm text-text-body outline-none placeholder:text-text-muted"
     # Leaves room in a short window for the search row and a gap above and below.
     LIST    = "max-h-[min(300px,100dvh-6rem)] scroll-py-1 overflow-x-hidden overflow-y-auto p-1"
