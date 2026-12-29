@@ -155,6 +155,15 @@ class DialogRenderTest < ViewComponent::TestCase
     assert_selector "[data-slot='footer']", text: "F"
   end
 
+  def test_the_shared_modal_opens_as_an_alert_dialog_when_asked
+    assert shared_modal(role: :alertdialog).has_css?("dialog[role=alertdialog]", visible: :all)
+    assert shared_modal(role: :alertdialog, trigger: "Delete").has_css?("dialog[role=alertdialog]", visible: :all)
+  end
+
+  def test_the_shared_modal_is_a_plain_dialog_by_default
+    assert shared_modal.has_css?("dialog[role=dialog]", visible: :all)
+  end
+
   private
 
   def with_translations(hash)
@@ -162,5 +171,11 @@ class DialogRenderTest < ViewComponent::TestCase
     yield
   ensure
     I18n.backend.reload!
+  end
+
+  def shared_modal(**locals)
+    view = ActionController::Base.new.view_context
+    view.lookup_context.prepend_view_paths([File.expand_path("../../lib/generators/modelrails_ui/add/templates", __dir__)])
+    Capybara.string(view.render(partial: "dialog/modal", locals: {title: "Delete it?", id: "gone", **locals}))
   end
 end
