@@ -609,6 +609,22 @@ class TestGeneratorComponents < Minitest::Test
     assert_includes components_rb, "importmap"
   end
 
+  # A CDN address fails under a strict Content Security Policy.
+  def test_chart_advice_downloads_chart_js
+    root = File.expand_path("..", __dir__)
+    advice = {
+      "setup note" => ModelrailsUi::Generators::Components::SETUP_NOTES.fetch("chart"),
+      "controller" => File.read("#{root}/lib/generators/modelrails_ui/add/templates/chart/chart_controller.js"),
+      "docs" => File.read("#{root}/docs/components/chart.md"),
+      "preview" => File.read("#{root}/lib/generators/modelrails_ui/lookbook/templates/previews/ui/chart_component_preview.rb")
+    }
+
+    advice.each do |place, text|
+      assert_includes text, "bin/importmap pin chart.js", place
+      refute_includes text, "cdn.jsdelivr.net", place
+    end
+  end
+
   def test_wysiwyg_supports_trix_and_quill_adapters
     source = File.read(File.join(TEMPLATE_ROOT, "wysiwyg", "wysiwyg_component.rb.tt"))
 
