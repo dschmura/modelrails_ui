@@ -97,6 +97,14 @@ class TestAppUpdate < Minitest::Test
     assert_predicate status, :success?
   end
 
+  def test_does_not_list_a_file_that_already_has_what_is_new
+    self.class.add_at_top("#{@app}/#{component("alert")}", "# New in the gem")
+
+    out, = update
+
+    refute_includes out, component("alert")
+  end
+
   def test_says_so_when_the_app_is_up_to_date
     out, status = update("--from", "v0.10.0")
 
@@ -141,6 +149,60 @@ class TestAppUpdate < Minitest::Test
     assert_stops "there is no app at"
   end
 
+  def test_write_takes_the_new_versions_and_keeps_what_the_app_changed
+    commit_app
+
+    out, status = update("--write")
+
+    assert_equal ["# New in the gem"], added_to("badge")
+    assert_equal ["# New in the gem", "# Ours"], added_to("alert")
+    assert_equal "// New in the gem\n", File.read("#{@app}/app/javascript/controllers/card_controller.js")
+    assert_path_exists "#{@app}/app/javascript/controllers/tabs_controller.js"
+    assert_equal ["# Ours"], added_to("banner")
+    assert_includes out, "5 files changed. Settle the clashes, then raise the version in the app's Gemfile."
+    assert_equal 1, status.exitstatus
+  end
+
+  def test_write_marks_a_clash_the_way_git_does
+    commit_app
+
+    update("--write")
+
+    assert_operator File.read("#{@app}/#{component("button")}"), :end_with?, <<~TEXT
+      <<<<<<< yours
+      # Ours
+      =======
+      # New in the gem
+      >>>>>>> modelrails_ui 0.10.0
+    TEXT
+  end
+
+  def test_write_leaves_the_apps_own_file_alone
+    write("app/javascript/controllers/card_controller.js", "// Ours\n")
+    commit_app
+
+    update("--write")
+
+    assert_equal ["# New in the gem"], added_to("badge")
+    assert_equal "// Ours\n", File.read("#{@app}/app/javascript/controllers/card_controller.js")
+  end
+
+  def test_write_stops_when_the_app_has_uncommitted_changes
+    commit_app
+    write("notes.txt", "Not committed")
+    before = files
+
+    assert_stops "the app has uncommitted changes", "--write"
+    assert_equal before, files
+  end
+
+  def test_write_stops_when_the_app_is_not_in_git
+    before = files
+
+    assert_stops "the app isn't in a git repository", "--write"
+    assert_equal before, files
+  end
+
   private
 
   def component(name) = "app/components/ui/#{name}_component.rb"
@@ -151,6 +213,14 @@ class TestAppUpdate < Minitest::Test
     FileUtils.mkdir_p(File.dirname("#{@app}/#{path}"))
     File.write("#{@app}/#{path}", text)
   end
+
+  def commit_app
+    self.class.git(@app, "init", "-q")
+    self.class.git(@app, "add", ".")
+    self.class.git(@app, "-c", "user.name=T", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "App")
+  end
+
+  def added_to(name) = File.read("#{@app}/#{component(name)}").scan(/^# (?:New in the gem|Ours)$/)
 
   def files = Dir.glob("#{@app}/**/*").select { |path| File.file?(path) }.to_h { |path| [path, File.read(path)] }
 

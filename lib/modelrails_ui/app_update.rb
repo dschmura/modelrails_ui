@@ -36,7 +36,24 @@ module ModelrailsUi
       end
     end
 
+    # Writes the changes that have content, and answers them.
+    def write
+      raise Error, "the app has uncommitted changes. Commit or stash them first" unless uncommitted.empty?
+
+      changes.select(&:content).each do |change|
+        file = "#{@app}/#{change.path}"
+        FileUtils.mkdir_p(File.dirname(file))
+        File.binwrite(file, change.content)
+      end
+    end
+
     private
+
+    def uncommitted
+      run("git", "-C", @app, "status", "--porcelain")
+    rescue Error
+      raise Error, "the app isn't in a git repository, so there would be no way back"
+    end
 
     def change(path, old, new, dir)
       ours = read("#{@app}/#{path}")
@@ -56,6 +73,8 @@ module ModelrailsUi
       merged, status = Open3.capture2(NO_GIT, "git", "merge-file", "-p", *names.keys.flat_map { |name| ["-L", name] }, *sides, binmode: true)
       # The status is the number of clashes, or more than 127 when git couldn't do it.
       raise Error, "git couldn't combine #{path}" if status.exitstatus > 127
+
+      return if merged == ours
 
       Change.new(path, status.success? ? :merged : :clash, merged)
     end

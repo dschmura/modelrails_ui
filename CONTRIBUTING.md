@@ -92,4 +92,13 @@ Once your pull request is merged, the component ships in the next tagged release
 2. Runs `bin/rails g modelrails_ui:add <name>`.
 3. Commits the copied files. They belong to the app from then on.
 
+To bring a release into an app that already has components, run this from a copy of this repository:
+
+```bash
+bin/update-app ../my_app            # shows what would change
+bin/update-app ../my_app --write    # changes the files, and marks what clashes with the app's own changes
+```
+
+A fork of `modelrails_base` gets its components by syncing, so don't run it there.
+
 Changing a component that already ships? [docs/versioning.md](docs/versioning.md) says what counts as breaking. Say so in the changelog line, with what an app has to do.
