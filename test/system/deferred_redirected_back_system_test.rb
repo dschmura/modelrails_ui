@@ -29,6 +29,11 @@ BrowserHarness.refreshing_scenario("sent_back_full", controllers: %w[deferred]) 
     .render_in(ActionController::Base.new.view_context) { "Counting" }
 end
 
+BrowserHarness.refreshing_scenario("sent_back_full_early", controllers: %w[deferred]) do
+  UI::DeferredComponent.new(id: "note", src: "#{BrowserHarness.server_state[:host]}/sent_back/#{BrowserHarness.server_state[:part]}")
+    .render_in(ActionController::Base.new.view_context) { "Counting" }.sub('data-controller="deferred"', "").html_safe
+end
+
 # Refuses by going back to the page it was asked from, as many apps do. server_state is :refused, or
 # a word that shows which answer this is.
 SENDS_BACK = lambda do |env|
@@ -38,6 +43,7 @@ SENDS_BACK = lambda do |env|
   SENT_BACK_ASKED << name
   html = {"content-type" => "text/html"}
   return [404, html, [BrowserHarness.page(BrowserHarness::SCENARIOS["sent_back_full"])]] if name == "whole_page"
+  return [200, html, ['<turbo-frame id="note"></turbo-frame>']] if name == "empty"
   return [303, {"location" => env["HTTP_REFERER"]}, []] if BrowserHarness.server_state == :refused || name == "gone"
   return [200, html, ['<turbo-frame id="inner">Inside</turbo-frame>']] if name == "inner"
 
@@ -213,7 +219,19 @@ class DeferredPlaceholderAnswerSystemTest < BrowserTestCase
     BrowserHarness.server_state = :refused
     visit_scenario("sent_back_early")
     find("turbo-frame[complete]", text: "Counting")
+    start_the_script
+  end
+
+  def start_the_script
     page.execute_script("document.querySelector('[data-deferred-target=frame]').parentElement.dataset.controller = 'deferred'")
+  end
+
+  def empty_before_the_script(part)
+    BrowserHarness.server_state = {host: page.server.base_url, part: part}
+    visit_scenario("sent_back_full_early")
+
+    assert_selector "turbo-frame[complete]", exact_text: "", visible: :all
+    start_the_script
   end
 
   def test_an_answer_that_came_before_the_script_shows_the_message_too
@@ -243,5 +261,21 @@ class DeferredPlaceholderAnswerSystemTest < BrowserTestCase
 
     assert_selector "[role=alert]", text: "couldn't load"
     assert_button "Try again"
+  end
+
+  def test_an_answer_that_is_the_page_itself_shows_the_message_before_the_script_too
+    empty_before_the_script("whole_page")
+
+    assert_selector "[role=alert]", text: "couldn't load"
+    assert_button "Try again"
+  end
+
+  def test_a_part_with_nothing_in_it_is_not_a_failure_before_the_script
+    empty_before_the_script("empty")
+
+    assert_selector "turbo-frame[complete][refresh=morph]", visible: :all
+
+    assert_selector "[role=alert]", exact_text: "", visible: :all
+    assert_no_button "Try again"
   end
 end
