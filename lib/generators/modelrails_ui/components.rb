@@ -112,10 +112,9 @@ module ModelrailsUi
       # Post-install instructions for components that require external dependencies.
       SETUP_NOTES = {
         "chart" => <<~TEXT,
-          Chart requires Chart.js. Add it to your importmap:
+          Chart requires Chart.js. Download it and add it to your importmap:
 
-            # config/importmap.rb
-            pin "chart.js", to: "https://cdn.jsdelivr.net/npm/chart.js@4/+esm"
+            bin/importmap pin chart.js
 
           Then use the component:
 
