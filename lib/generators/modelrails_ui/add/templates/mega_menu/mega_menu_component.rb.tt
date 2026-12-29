@@ -22,7 +22,7 @@ module UI
 
     COLUMN_HEADING = "mb-2 text-sm font-medium text-text-muted"
 
-    ITEM_CLS = "focus-ring group flex items-start gap-3 rounded-sm p-2 text-sm transition-colors " \
+    ITEM_CLS = "focus-ring group flex min-h-11 items-start gap-3 rounded-sm p-2 text-sm transition-colors " \
                "hover:bg-surface-sunken hover:text-text-heading"
 
     ITEM_TITLE = "font-medium leading-none"
