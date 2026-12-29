@@ -14,7 +14,21 @@ So a breaking change here is one that can break your app once you take the new c
 | Removing or renaming a translation key | 0.19.0 replaced `form_draft.restored` with four keys |
 | Removing or renaming a color token | Renaming `--color-surface` would be one |
 | Removing or renaming a Stimulus controller, target, value or event | Renaming the `copy:copied` event would be one |
+| Removing or renaming a constant from the list below | Renaming `TH` in `table` would be one |
 | Raising the lowest supported Ruby, Rails or ViewComponent | 0.26.0 dropped Ruby 3.2 |
+
+### Constants you can use
+
+Some components give you a constant with the classes for a part you write yourself, such as a table's header cell. These names are part of the promise:
+
+- `UI::TableComponent::TH`
+- `UI::CommandComponent::GROUP_WRAPPER`
+- `UI::CommandComponent::GROUP`
+- `UI::CommandComponent::ITEM`
+- `UI::CommandComponent::SHORTCUT`
+- `UI::CommandComponent::SEPARATOR`
+
+The classes inside them can change in any release, like the rest of a component's classes.
 
 ## What doesn't
 
@@ -29,7 +43,7 @@ An accessibility fix may change how a component looks. In 0.22.0 the links in `n
 These can change in any release, including a patch:
 
 - private methods
-- constants, such as `COMBOS` in `button`
+- every other constant, such as `COMBOS` in `button`
 - the Tailwind classes inside a component
 
 If your app overrides or edits any of these, check the diff when you update.
