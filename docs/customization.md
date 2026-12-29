@@ -268,7 +268,7 @@ deliberate about *where* a change lives:
 | Editing the generated file directly (Level 2) | — | **No** |
 
 A subclass keeps your code, but the class under it still changes. Private methods,
-constants and Tailwind classes can change in any release
+most constants and Tailwind classes can change in any release
 ([what the promise leaves out](versioning.md#what-the-promise-leaves-out)), so
 if your subclass uses or overrides one, check the diff when you update.
 
