@@ -28,9 +28,9 @@ Creates `app/components/ui/badge_component.rb`.
 
 Badge is a **two-axis** component: `variant:` (shape) × `tone:` (signal). Only
 the 10 `(variant, tone)` cells below ship — pairings outside this table are
-unproven and not guaranteed legible. 9 of the 10 are AAA-proven; `soft`/`neutral`
-is marked below — its AAA proof lands with the consuming app's 0b axe row (this
-gem's CI disables `color-contrast`; see [Testing](../testing.md)).
+unproven and not guaranteed legible. All 10 meet AAA contrast in both themes. That
+is tested in `modelrails_base`, since this gem's own tests can't measure contrast
+(see [Testing](../testing.md)).
 
 | Variant | Tone | Class recipe |
 |---------|------|--------------|
@@ -40,17 +40,12 @@ gem's CI disables `color-contrast`; see [Testing](../testing.md)).
 | `soft` | `success` | `bg-success-surface text-success border-success-border [a&]:hover:bg-success-hover` |
 | `soft` | `warning` | `bg-warning-surface text-warning border-warning-border [a&]:hover:bg-warning-hover` |
 | `soft` | `danger` | `bg-danger-surface text-danger border-danger-border [a&]:hover:bg-danger-hover` |
-| `soft` | `neutral` † | `bg-surface text-text-muted border-border [a&]:hover:bg-surface-sunken [a&]:hover:text-text-heading` |
+| `soft` | `neutral` | `bg-surface text-text-muted border-border [a&]:hover:bg-surface-sunken [a&]:hover:text-text-heading` |
 | `outline` | `neutral` | `border-border text-text-heading [a&]:hover:bg-surface-sunken [a&]:hover:text-text-heading` |
 | `ghost` | `neutral` | `[a&]:hover:bg-surface-sunken [a&]:hover:text-text-heading` |
 | `link` | `primary` | `text-interactive underline-offset-4 [a&]:hover:underline` |
 
-† `soft`/`neutral` AAA proof is downstream, not yet CI-verified in this gem — see above.
-
-Only the 10 cells in `COMBOS` ship — 9 are AAA-proven; the 10th, `[:soft, :neutral]`
-(a muted chip for draft-style pills, no colored border/text), whose AAA proof lands
-with the consuming app's 0b axe row (gem CI disables `color-contrast`; see
-`docs/testing.md`).
+`soft`/`neutral` is a muted chip for draft-style pills, with no colored border or text.
 
 ```erb
 <%= ui :badge, "Active",  variant: :solid, tone: :primary %>
@@ -133,8 +128,7 @@ end
 
 ## Accessibility contract
 
-- **Guarantees:** AAA-contrast text on 9 of the 10 shipped cells' surfaces
-  (`soft`/`neutral` pending the consuming app's 0b axe row), including the
+- **Guarantees:** AAA-contrast text on all 10 shipped cells' surfaces, including the
   adaptive signal treatments (`danger`/`success`/`info`/`warning`) which stay
   legible in dark mode.
 - **You supply:** if the badge conveys status that isn't already in the
