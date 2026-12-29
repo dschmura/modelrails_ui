@@ -29,8 +29,8 @@ Creates `app/components/ui/badge_component.rb`.
 Badge is a **two-axis** component: `variant:` (shape) × `tone:` (signal). Only
 the 10 `(variant, tone)` cells below ship — pairings outside this table are
 unproven and not guaranteed legible. All 10 meet AAA contrast in both themes. That
-is tested in `modelrails_base`, since this gem's own tests can't measure contrast
-(see [Testing](../testing.md)).
+is tested in `modelrails_base`, since this gem's axe checks leave contrast out (see
+[Testing](../testing.md)).
 
 | Variant | Tone | Class recipe |
 |---------|------|--------------|
