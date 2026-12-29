@@ -43,7 +43,8 @@ module UI
                     "[&_svg:not([class*='text-'])]:text-text-muted"
     # Place inside an ITEM as the last child to show a keyboard shortcut on the right.
     SHORTCUT      = "ml-auto text-xs tracking-widest text-text-muted"
-    # Horizontal rule between groups (use a plain <hr> tag).
+    # Rule between groups: write <hr role="presentation">, since a listbox can't hold a separator.
+    # The controller sets that role on any <hr> without it.
     SEPARATOR     = "-mx-1 h-px bg-border"
 
     def initialize(size: :md, **html_attrs)
