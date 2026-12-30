@@ -94,6 +94,21 @@ class TestTargetSize < Minitest::Test
     assert_includes template("mega_menu/mega_menu_component.rb.tt"), "h-11"
   end
 
+  # An app that changes --form-input-height moves every control. A mega_menu link is not a control.
+  def test_control_heights_use_the_named_setting
+    fixed = Dir["#{TEMPLATES}/**/*.tt"].select { |path| File.read(path).match?(/\bmin-h-11\b/) }
+
+    assert_equal ["mega_menu_component.rb.tt"], fixed.map { |path| File.basename(path) }
+  end
+
+  def test_links_in_the_table_examples_are_44px_high
+    examples = Dir[File.expand_path("../lib/generators/modelrails_ui/lookbook/templates/previews/ui/table_component_preview/*.erb", __dir__)]
+    links = examples.flat_map { |path| File.read(path).scan(/<a [^>]*>/) }
+
+    refute_empty links
+    assert_empty(links.reject { |link| link.include?("min-h-input") })
+  end
+
   def test_input_otp_cells_are_44px_wide
     src = template("input_otp/input_otp_component.rb.tt")
 
