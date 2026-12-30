@@ -20,7 +20,7 @@ module UI
 
     # Toolbar toggle button: AAA target size, semantic tokens, offset focus-ring
     # (never focus:ring-*), and an active surface keyed off aria-pressed.
-    TOOLBAR_BTN_CLS = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md " \
+    TOOLBAR_BTN_CLS = "inline-flex min-h-input min-w-11 items-center justify-center rounded-md " \
                       "text-text-body hover:bg-surface-sunken hover:text-text-heading " \
                       "aria-pressed:bg-surface-sunken aria-pressed:text-text-heading " \
                       "focus-ring motion-safe:transition"
