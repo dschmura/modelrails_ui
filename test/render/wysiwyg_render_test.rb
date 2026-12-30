@@ -1,14 +1,8 @@
 # frozen_string_literal: true
 
 require "render_test_helper"
-load_component "wysiwyg", "wysiwyg_component.rb.tt"
+%w[button input label toolbar wysiwyg].each { |name| load_component name, "#{name}_component.rb.tt" }
 
-# STRUCTURE-only render specs. Wysiwyg is a rich-text editor adapter (Trix/Quill).
-# It is SUPERSEDED by Lexxy in the host app, so it gets gem-side hardening + a 0a
-# render test only — no app adoption and no app 0b. Here we assert the
-# accessibility contract: a labelled editor region, named + focus-ringed toolbar
-# toggle buttons, semantic AAA tokens, fail-loud on a bad adapter, and html_attrs
-# passthrough. A real browser would prove AAA contrast; this is the scaffolding.
 class WysiwygRenderTest < ViewComponent::TestCase
   # --- Trix (default adapter) ---
 
@@ -67,6 +61,21 @@ class WysiwygRenderTest < ViewComponent::TestCase
     assert_selector "button.focus-ring[type='button'][aria-pressed='false']", minimum: 6, visible: :all
   end
 
+  # Someone using voice control says what they see.
+  def test_the_words_on_a_button_are_in_its_name
+    render_inline(UI::WysiwygComponent.new(name: "body"))
+    buttons = page.all("button[data-trix-attribute]", visible: :all)
+
+    assert_equal 6, buttons.size
+    buttons.each { |button| assert_includes button["aria-label"], button.text(:all).strip }
+  end
+
+  def test_toolbar_buttons_are_44px
+    render_inline(UI::WysiwygComponent.new(name: "body"))
+
+    assert_selector "button.min-h-11.min-w-11[data-trix-attribute]", count: 6, visible: :all
+  end
+
   def test_toolbar_can_be_suppressed
     render_inline(UI::WysiwygComponent.new(name: "body", toolbar: false))
 
@@ -76,14 +85,40 @@ class WysiwygRenderTest < ViewComponent::TestCase
     assert_selector "trix-editor[aria-label='Rich text editor']", visible: :all
   end
 
-  # --- Quill adapter ---
+  # --- Lexxy ---
 
-  def test_quill_adapter_renders_a_labelled_editor_wired_to_the_controller
-    render_inline(UI::WysiwygComponent.new(name: "body", adapter: :quill))
+  def test_lexxy_gets_the_field_and_no_uploads
+    render_inline(UI::WysiwygComponent.new(name: "post[body]", adapter: :lexxy, value: "<p>Hi</p>", placeholder: "Your story"))
 
-    assert_selector "div[data-controller='wysiwyg'][data-wysiwyg-adapter-value='quill']", visible: :all
-    assert_selector "div[data-wysiwyg-target='editor'][role='textbox'][aria-multiline='true'][aria-label='Rich text editor'].focus-ring", visible: :all
-    assert_selector "input[type='hidden'][name='body'][data-wysiwyg-target='input']", visible: :all
+    assert_selector "lexxy-editor#post_body[name='post[body]'][value='<p>Hi</p>'][placeholder='Your story'][attachments='false']", visible: :all
+    assert_selector "lexxy-editor[aria-label='Rich text editor']", visible: :all
+    assert_no_selector "input, trix-toolbar, [data-controller~='wysiwyg']", visible: :all
+  end
+
+  def test_lexxy_takes_a_form_fields_wiring
+    render_inline(UI::WysiwygComponent.new(name: "body", adapter: :lexxy, id: "story", describedby: "story-error", invalid: true, required: true))
+
+    assert_selector "lexxy-editor#story[aria-describedby='story-error'][aria-invalid='true'][required]:not([aria-label])", visible: :all
+  end
+
+  def test_lexxy_without_a_toolbar
+    render_inline(UI::WysiwygComponent.new(name: "body", adapter: :lexxy, toolbar: false))
+
+    assert_selector "lexxy-editor[toolbar='false']", visible: :all
+  end
+
+  # --- What went with Quill says so ---
+
+  def test_quill_raises_and_names_the_editor_to_use
+    error = assert_raises(ArgumentError) { UI::WysiwygComponent.new(name: "body", adapter: :quill) }
+
+    assert_includes error.message, "Quill support was removed in 0.30. Use adapter: :lexxy or :trix"
+  end
+
+  def test_height_raises_because_only_quill_used_it
+    error = assert_raises(ArgumentError) { UI::WysiwygComponent.new(name: "body", height: 400) }
+
+    assert_includes error.message, "height: went with Quill"
   end
 
   # --- AAA semantic tokens (the design-token guarantee), not raw Tailwind ---
@@ -127,9 +162,25 @@ class WysiwygRenderTest < ViewComponent::TestCase
   # --- html_attrs passthrough onto the root, matching the sibling components ---
 
   def test_passes_through_html_attrs_onto_the_root
-    render_inline(UI::WysiwygComponent.new(name: "body", id: "post-body", data: {testid: "wysiwyg"}))
+    render_inline(UI::WysiwygComponent.new(name: "body", title: "Story", data: {testid: "wysiwyg", controller: "story"}))
 
-    assert_selector "div#post-body[data-testid='wysiwyg']"
+    assert_selector "div[title='Story'][data-testid='wysiwyg'][data-controller='wysiwyg story']"
+  end
+
+  # As every other field does, so a <label for> finds it.
+  def test_the_id_goes_to_the_editor
+    render_inline(UI::WysiwygComponent.new(name: "post[body]", id: "story"))
+
+    assert_selector "trix-editor#story", visible: :all
+    render_inline(UI::WysiwygComponent.new(name: "post[body]"))
+
+    assert_selector "trix-editor#post_body", visible: :all
+  end
+
+  def test_an_invalid_field_shows_it
+    render_inline(UI::WysiwygComponent.new(name: "body", invalid: true))
+
+    assert_selector "div.border-2.border-danger trix-editor[aria-invalid='true']", visible: :all
   end
 
   # A caller-supplied class merges onto the root without clobbering the wrapper tokens.

@@ -24,6 +24,9 @@ class TestShippedStylesheetCompleteness < Minitest::Test
   # this vocabulary MUST be shipped, because Tailwind will not generate it.
   CUSTOM_PREFIXES = %w[focus-ring btn- page-container prose- lexxy-].freeze
 
+  # The editor and its text, which Lexxy's own stylesheet styles.
+  LEXXYS_OWN = %w[lexxy-editor lexxy-content].freeze
+
   def referenced_custom_names
     Dir.glob("#{TEMPLATES}/**/*").select { |f| File.file?(f) && f.match?(/\.(tt|erb|js)\z/) }
       .flat_map { |f| File.read(f).scan(/[\s"'`]([a-z][a-z0-9-]*)[\s"'`]/).flatten }
@@ -32,7 +35,7 @@ class TestShippedStylesheetCompleteness < Minitest::Test
   end
 
   def test_every_custom_class_a_template_uses_is_shipped
-    missing = (referenced_custom_names - defined_names).sort
+    missing = (referenced_custom_names - defined_names - LEXXYS_OWN).sort
 
     assert_empty missing, <<~MSG
       These custom classes are emitted by component templates but never defined in

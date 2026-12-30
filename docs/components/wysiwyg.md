@@ -1,115 +1,99 @@
 # WYSIWYG
 
-Rich-text editor wrapper. Defaults to **Trix** (bundled with Rails via ActionText). Switch to **Quill** by passing `adapter: :quill`.
-
-Superseded in the reference app (modelrails_base) by Lexxy (Lexical-based rich text) — this app composes Lexxy directly and does not adopt this gem component; see COMPONENT_STATUS.md.
-
-This app composes Lexxy directly, so it does NOT adopt this component — much like
-pagination defers to Pagy and toasts to `shared/_toasts`. The gem template is kept
-correct + button-tier accessible for OTHER consumers that still use Trix/Quill; it
-is hardened gem-side only (no app adoption / no app 0b).
+A rich-text field that sends HTML with its form. It works with two editors: **Trix**,
+which comes with Rails' Action Text, and **Lexxy**, from the `lexxy` gem.
 
 ## Setup
 
-### Trix (default)
+The component doesn't load the editor, so set that up first.
+
+Trix:
 
 ```bash
 bundle add actiontext
 rails action_text:install
 ```
 
-### Quill
+Lexxy:
 
-```ruby
-# config/importmap.rb
-pin "quill", to: "https://cdn.jsdelivr.net/npm/quill@2/+esm"
+```bash
+bundle add lexxy
 ```
 
-```css
-/* your CSS entry point */
-@import url("https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css");
-```
+Then follow the [Lexxy README](https://github.com/basecamp/lexxy) to load its script and
+stylesheet.
 
 ## Usage
 
 ```erb
-<%# Trix — default, no extra setup beyond ActionText %>
-<%= ui :wysiwyg, name: "body" %>
-
-<%# Trix with initial value %>
+<%# Trix, the default %>
 <%= ui :wysiwyg, name: "body", value: @post.body %>
 
-<%# Quill with placeholder and custom height %>
-<%= ui :wysiwyg, name: "body", adapter: :quill,
-      placeholder: "Write something...",
-      height: 400 %>
+<%# Lexxy %>
+<%= ui :wysiwyg, name: "body", value: @post.body, adapter: :lexxy %>
 
-<%# Quill without toolbar %>
-<%= ui :wysiwyg, name: "notes", adapter: :quill, toolbar: false %>
-```
-
-The original header's usage examples, verbatim:
-
-```
-Usage:
-  ui :wysiwyg, name: "body"                            # Trix (default)
-  ui :wysiwyg, name: "body", adapter: :quill
-  ui :wysiwyg, name: "body", adapter: :quill,
-    placeholder: "Write something...", height: 400
+<%# In a form field, which gives it a label, a hint and an error %>
+<%= ui :form_field, id: "post_body", label: "Your story", error: @post.errors[:body].first do |f| %>
+  <%= ui :wysiwyg, name: "post[body]", value: @post.body, **f.input_attrs %>
+<% end %>
 ```
 
 ## Parameters
 
-| Parameter     | Type    | Default  | Description                                              |
-|---------------|---------|----------|----------------------------------------------------------|
-| `name`        | String  | required | Form field name for the hidden input                     |
-| `adapter`     | Symbol  | `:trix`  | Editor to use — `:trix` or `:quill`                      |
-| `value`       | String  | `nil`    | Initial HTML content                                     |
-| `placeholder` | String  | `nil`    | Placeholder text shown in the empty editor               |
-| `toolbar`     | Boolean | `true`   | Show the editor toolbar (Quill only)                     |
-| `height`      | Integer | `200`    | Editor content area height in px (Quill only)            |
-| `label`       | String  | `nil`    | Accessible name for the editor region (default: i18n "Rich text editor") |
-| `class`       | String  | `nil`    | Extra classes on the wrapper `<div>`                     |
+| Parameter     | Type    | Default          | Description                                                        |
+|---------------|---------|------------------|--------------------------------------------------------------------|
+| `name`        | String  | required         | The form field's name                                              |
+| `adapter`     | Symbol  | `:trix`          | `:trix` or `:lexxy`                                                |
+| `value`       | String  | `nil`            | The HTML to start with                                             |
+| `placeholder` | String  | `nil`            | Text shown while the editor is empty                               |
+| `toolbar`     | Boolean | `true`           | Show the formatting toolbar                                        |
+| `label`       | String  | "Rich text editor" | The editor's name for screen readers, when no `<label>` gives it one |
+| `id`          | String  | from `name`      | The editor's id. Pass it with a `<label for>`; the label then names the editor |
+| `describedby` | String  | `nil`            | The ids of its hint and error                                      |
+| `invalid`     | Boolean | `false`          | Shows the field as wrong, and says so to screen readers            |
+| `required`    | Boolean | `false`          | The form can't be sent while it is empty                           |
+| `class`       | String  | `nil`            | Extra classes on the wrapper `<div>`                               |
 
-The original header's option list, verbatim:
+Two fields with the same `name` on one page need an `id` each.
 
-- `name:`        form field name (required)
-- `adapter:`     :trix (default) | :quill
-- `value:`       initial HTML content
-- `placeholder:` placeholder text
-- `toolbar:`     show editor toolbar (default: true)
-- `height:`      editor content area height in px (default: 200; Quill only)
-- `label:`       accessible name for the editor region (default: i18n "Rich text editor")
+## No files
 
-## How it works
+The field sends HTML and nothing else, so it refuses files that are dropped or pasted in.
+When people need to add files, use Rails' own `rich_text_area`, which uploads them.
 
-**Trix** renders `<input type="hidden">` + `<trix-editor input="…">`. The custom element is self-initializing — no Stimulus controller needed.
+## Styling
 
-**Quill** renders a `<div data-controller="wysiwyg">` with an editor target and a hidden input. `wysiwyg_controller.js` dynamically imports Quill and syncs the editor HTML back to the hidden input on every change, so the value is submitted with the form normally.
-
-A saved `value:` is converted to Quill's own markup as it loads, so a plain `<ul>` list from another editor works. Once someone types, the field holds Quill's markup, where every list is an `<ol>` and each item says its kind in `data-list`.
-
-Tab and Shift+Tab leave the Quill editor. They don't type a tab, indent a list or code, or move between table cells. The toolbar has buttons to indent and outdent a list; with `toolbar: false` there is no way to do it.
-
-## Styling Trix
-
-Override toolbar and content styles in your own CSS:
-
-```css
-trix-toolbar { /* toolbar customisation */ }
-.trix-content { /* editor content area */ }
-```
-
-## Form integration
-
-Both adapters submit a plain HTML string via the hidden input. For ActionText's `rich_text_area`, use Rails' own helper instead — this component is for cases where you need a standalone `name:`-based field without the ActionText storage layer.
+Trix's text is in `.trix-content` and Lexxy's is in `.lexxy-content`. Lexxy also draws its
+own toolbar and border, from its own stylesheet.
 
 ## When to use
 
-- The user writes formatted text, and your app uses Trix or Quill.
+- People write text with bold, links or lists in it, and your app uses Trix or Lexxy.
 
 ## When not to use
 
-- Plain text is enough — use `textarea`.
-- Your app already composes another editor. The reference app uses Lexxy and
-  does not adopt this component.
+- Plain text is enough: use `textarea`.
+- People add files: use `rich_text_area`.
+
+## Accessibility contract
+
+With Trix, the component guarantees:
+
+- The toolbar is one Tab stop. The arrow keys move between its buttons, and Enter or Space
+  presses one. Focus then goes back to the text.
+- Each button has a translated name, says whether it is on, and is at least 44px.
+- The link button opens a labelled box for the address. A wrong address gets a message, and
+  Escape closes the box.
+- What someone has typed stays when the page refreshes itself.
+
+With Lexxy, the toolbar and its keys are Lexxy's own.
+
+You supply a name: a `<label>` with `id:`, or `label:`.
+
+## Old options
+
+Quill support was removed in 0.30, and `height:` with it, because only Quill used it.
+`adapter: :quill` and `height:` raise `ArgumentError`. Quill writes every list as an `<ol>`,
+with the kind in `data-list`, so check saved bullet lists before you switch.
+
+`id:` now goes on the editor. Before 0.30 it went on the wrapper `<div>`.

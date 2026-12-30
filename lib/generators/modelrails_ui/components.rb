@@ -123,24 +123,19 @@ module ModelrailsUi
               datasets: [{ label: "Revenue", data: [100, 200, 150] }]
         TEXT
         "wysiwyg" => <<~TEXT,
-          WYSIWYG defaults to Trix (adapter: :trix). To use Trix, install ActionText:
+          The field needs an editor in your app. Trix, the default, comes with Action Text:
 
             bundle add actiontext
             rails action_text:install
 
-          To use Quill (adapter: :quill), add it to your importmap:
+          Or Lexxy, for adapter: :lexxy. Its README says how to load its script and stylesheet:
 
-            # config/importmap.rb
-            pin "quill", to: "https://cdn.jsdelivr.net/npm/quill@2/+esm"
-
-          Also add Quill's stylesheet to your CSS entry point:
-
-            @import url("https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css");
+            bundle add lexxy
 
           Usage:
 
             ui :wysiwyg, name: "body"
-            ui :wysiwyg, name: "body", adapter: :quill, placeholder: "Write something..."
+            ui :wysiwyg, name: "body", adapter: :lexxy
         TEXT
         "code_block" => <<~TEXT,
           Optional: the Rouge gem gives the code colors. Without it the code is plain.
@@ -200,7 +195,8 @@ module ModelrailsUi
         "form_field" => %w[label],
         "sensitive_input" => %w[button input label],
         "table" => %w[scroll_area],
-        "toast_trigger" => %w[button]
+        "toast_trigger" => %w[button],
+        "wysiwyg" => %w[toolbar button input label]
       }.freeze
 
       # Transitive dependency expansion, input order first, no duplicates.

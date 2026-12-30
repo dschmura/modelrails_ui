@@ -3,28 +3,21 @@
 module UI
   # # Wysiwyg
   #
-  # A rich-text editor wrapper that picks between **Trix** (default, via ActionText)
-  # and **Quill** (`adapter: :quill`). The Trix path renders an explicit, accessible
-  # toolbar of named toggle buttons; the Quill path renders its own toolbar via the
-  # bundled Stimulus controller.
-  #
-  # > **Note:** SUPERSEDED in this app by **Lexxy** (Lexical-based rich text), the
-  # > way pagination defers to Pagy and toasts to `shared/_toasts`. Kept correct +
-  # > accessible for other consumers; hardened gem-side only (no app adoption).
+  # A rich-text field that sends HTML with its form. It works with **Trix**, which comes
+  # with Action Text, and **Lexxy**. A preview is empty when your app doesn't load its editor.
   #
   # ## Use when
-  # - You need a Trix/Quill rich-text field bound to a form parameter and aren't
-  #   already standardized on a Lexical editor.
+  # - People write text with bold, links or lists in it.
   #
   # ## Don't use when
-  # - This app composes Lexxy directly — reach for that instead.
+  # - Plain text is enough: use `textarea`.
+  # - People add files: use Rails' own `rich_text_area`, which knows where to upload them.
   #
   # ## Accessibility contract
-  # - **Guarantees:** a labelled editor region (`role="textbox"`, i18n `aria-label`,
-  #   override via `label:`), a named `role="toolbar"` with i18n-labelled toggle
-  #   buttons carrying `aria-pressed` + the AAA `focus-ring`, and semantic tokens.
-  # - **You supply:** a form-field `name:`, an optional initial `value:`, and a
-  #   valid `adapter:` (`:trix` | `:quill` — an unknown value raises).
+  # - **Guarantees (Trix):** a toolbar that works with the arrow keys, Enter and Space;
+  #   44px buttons with translated names that say when they are on; a labelled box for a
+  #   link's address. Lexxy's toolbar is its own.
+  # - **You supply:** a name, from a `<label>` with `id:` or from `label:`.
   # @logical_path Forms & Inputs
   class WysiwygComponentPreview < ViewComponent::Preview
     include UIHelper
@@ -41,8 +34,8 @@ module UI
     def without_toolbar
     end
 
-    # The Quill adapter — renders its own toolbar via the bundled controller.
-    def quill
+    # The same field with Lexxy. It needs the `lexxy` gem.
+    def lexxy
     end
   end
 end
