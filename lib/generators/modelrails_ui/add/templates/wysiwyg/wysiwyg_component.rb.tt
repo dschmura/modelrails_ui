@@ -56,11 +56,16 @@ module UI
 
     private
 
+    # Out here so they run after Trix's own listeners, which are on its toolbar.
+    ACTIONS = "trix-attributes-change->wysiwyg#showPressed click->wysiwyg#checkAddress keydown->wysiwyg#checkAddress"
+    private_constant :ACTIONS
+
     # The caller's controller and action run beside ours.
     def wiring
       given = @html_attrs[:data].to_h.symbolize_keys
       { controller: "wysiwyg #{given[:controller]}".strip,
-        action: "trix-attributes-change->wysiwyg#showPressed #{given[:action]}".strip }
+        action: "#{ACTIONS} #{given[:action]}".strip,
+        wysiwyg_address_error_value: I18n.t("modelrails_ui.wysiwyg.address_error", default: "Enter a full address, starting with https://") }
     end
 
     # Fail loud: an unknown adapter is a caller bug, not a silent fallback.
@@ -99,11 +104,10 @@ module UI
 
     # In place of Trix's own, whose buttons can't be reached from the keyboard.
     def trix_toolbar
-      tag.send(:"trix-toolbar", id: @toolbar_id) do
-        render(UI::ToolbarComponent.new(label: I18n.t("modelrails_ui.wysiwyg.toolbar", default: "Formatting"), class: TOOLBAR_CLS)) do
-          safe_join(TOOLBAR_BUTTONS.map { |button| trix_toolbar_button(**button) })
-        end
+      buttons = render(UI::ToolbarComponent.new(label: I18n.t("modelrails_ui.wysiwyg.toolbar", default: "Formatting"), class: TOOLBAR_CLS)) do
+        safe_join(TOOLBAR_BUTTONS.map { |button| trix_toolbar_button(**button) })
       end
+      tag.send(:"trix-toolbar", safe_join([ buttons, link_form ]), id: @toolbar_id)
     end
 
     def trix_toolbar_button(attribute:, key:, default:, glyph:, shortcut: nil)
@@ -113,6 +117,27 @@ module UI
         "aria-pressed": "false",
         "aria-label": I18n.t("modelrails_ui.wysiwyg.#{key}", default: default),
         data: { trix_attribute: attribute, trix_key: shortcut, wysiwyg_target: "button", action: "wysiwyg#press" })
+    end
+
+    # Trix shows, hides and reads this by its data attributes. The box is disabled while it is hidden, so
+    # it isn't sent with the form.
+    def link_form
+      id = "#{@input_id}-address"
+      tag.div(data: { trix_dialog: "href", trix_dialog_attribute: "href" }) do
+        tag.div(class: "space-y-2 border-b border-border p-3") do
+          safe_join([
+            render(UI::LabelComponent.new(I18n.t("modelrails_ui.wysiwyg.address", default: "Link address"), for: id)),
+            render(UI::InputComponent.new(type: "url", id: id, name: "href", required: true, disabled: true, describedby: "#{id}-error",
+              class: "aria-invalid:border-2 aria-invalid:border-danger", data: { trix_input: true, trix_validate_href: true, wysiwyg_target: "address" })),
+            tag.p(id: "#{id}-error", role: "alert", class: "text-sm text-danger", data: { wysiwyg_target: "addressError" }),
+            tag.div(class: "flex flex-wrap gap-2") { safe_join([ link_button("add_link", "Add link", "setAttribute"), link_button("remove_link", "Remove link", "removeAttribute") ]) }
+          ])
+        end
+      end
+    end
+
+    def link_button(key, default, method)
+      render(UI::ButtonComponent.new(variant: :outline, tone: :neutral, data: { trix_method: method })) { I18n.t("modelrails_ui.wysiwyg.#{key}", default: default) }
     end
   end
 end

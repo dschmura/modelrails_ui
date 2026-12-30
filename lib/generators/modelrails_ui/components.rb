@@ -192,7 +192,7 @@ module ModelrailsUi
         "sensitive_input" => %w[button input label],
         "table" => %w[scroll_area],
         "toast_trigger" => %w[button],
-        "wysiwyg" => %w[toolbar]
+        "wysiwyg" => %w[toolbar button input label]
       }.freeze
 
       # Transitive dependency expansion, input order first, no duplicates.
