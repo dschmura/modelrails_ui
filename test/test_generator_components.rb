@@ -625,12 +625,11 @@ class TestGeneratorComponents < Minitest::Test
     end
   end
 
-  def test_wysiwyg_supports_trix_and_quill_adapters
+  def test_wysiwyg_names_its_adapters
     source = File.read(File.join(TEMPLATE_ROOT, "wysiwyg", "wysiwyg_component.rb.tt"))
 
     assert_includes source, "ADAPTERS"
     assert_includes source, "trix"
-    assert_includes source, "quill"
   end
 
   def test_wysiwyg_defaults_to_trix
@@ -644,14 +643,6 @@ class TestGeneratorComponents < Minitest::Test
 
     assert_includes source, "trix-editor"
     assert_includes source, "type: \"hidden\""
-  end
-
-  def test_wysiwyg_quill_wires_stimulus_controller
-    source = File.read(File.join(TEMPLATE_ROOT, "wysiwyg", "wysiwyg_component.rb.tt"))
-
-    assert_includes source, "controller: \"wysiwyg\""
-    assert_includes source, "wysiwyg_target: \"editor\""
-    assert_includes source, "wysiwyg_target: \"input\""
   end
 
   def test_wysiwyg_controller_imports_quill_dynamically

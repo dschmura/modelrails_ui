@@ -2,11 +2,11 @@
 
 module UI
   class WysiwygComponent < ApplicationComponent
-    # Rich-text editor wrapper — picks between Trix and Quill via adapter:.
+    # A rich-text field that sends HTML with its form.
     # Usage, options and the accessibility contract: docs/components/wysiwyg.md in the
     # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
 
-    ADAPTERS = %w[trix quill].freeze
+    ADAPTERS = %w[trix].freeze
 
     # Focus is shown on the editor itself (focus-ring); the wrapper echoes it with
     # an offset outline (never a box-shadow ring — it'd be clipped by overflow).
@@ -38,13 +38,13 @@ module UI
     ].freeze
 
     def initialize(name:, adapter: :trix, value: nil, placeholder: nil,
-                   toolbar: true, height: 200, label: nil, **html_attrs)
+                   toolbar: true, label: nil, **html_attrs)
+      refuse_height if html_attrs.key?(:height)
       @name        = name
       @adapter     = normalize_adapter(adapter)
       @value       = value
       @placeholder = placeholder
       @toolbar     = toolbar
-      @height      = height
       @label       = label
       @extra_class = html_attrs.delete(:class)
       @html_attrs  = html_attrs
@@ -54,7 +54,7 @@ module UI
 
     def call
       content_tag(:div, class: cn(WRAPPER_CLS, @extra_class), **@html_attrs) do
-        @adapter == "quill" ? quill_markup : trix_markup
+        trix_markup
       end
     end
 
@@ -64,9 +64,15 @@ module UI
     def normalize_adapter(adapter)
       value = adapter.to_s
       return value if ADAPTERS.include?(value)
+      raise ArgumentError, "wysiwyg: Quill support was removed in 0.30. Use adapter: :trix." if value == "quill"
 
       raise ArgumentError,
         "Unknown wysiwyg adapter #{adapter.inspect}. Expected one of: #{ADAPTERS.join(', ')}."
+    end
+
+    # As an HTML attribute it would do nothing, and say nothing.
+    def refuse_height
+      raise ArgumentError, "wysiwyg: height: went with Quill in 0.30. The editor grows with its text."
     end
 
     def editor_label
@@ -108,32 +114,6 @@ module UI
         "aria-pressed": "false",
         "aria-label": I18n.t("modelrails_ui.wysiwyg.#{btn[:key]}", default: btn[:default]),
         data: { "trix-attribute": btn[:attribute] })
-    end
-
-    def quill_markup
-      content_tag(:div,
-        data: {
-          controller: "wysiwyg",
-          wysiwyg_adapter_value:      "quill",
-          wysiwyg_placeholder_value:  @placeholder.to_s,
-          wysiwyg_height_value:       @height,
-          wysiwyg_toolbar_value:      @toolbar
-        }) do
-        safe_join([
-          tag.div(
-            data: { wysiwyg_target: "editor" },
-            role: "textbox",
-            "aria-multiline": "true",
-            "aria-label": editor_label,
-            class: "focus-ring",
-            style: "height: #{@height}px"),
-          tag.input(
-            type: "hidden",
-            name: @name,
-            value: @value,
-            data: { wysiwyg_target: "input" })
-        ])
-      end
     end
   end
 end

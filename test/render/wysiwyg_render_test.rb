@@ -3,12 +3,6 @@
 require "render_test_helper"
 load_component "wysiwyg", "wysiwyg_component.rb.tt"
 
-# STRUCTURE-only render specs. Wysiwyg is a rich-text editor adapter (Trix/Quill).
-# It is SUPERSEDED by Lexxy in the host app, so it gets gem-side hardening + a 0a
-# render test only — no app adoption and no app 0b. Here we assert the
-# accessibility contract: a labelled editor region, named + focus-ringed toolbar
-# toggle buttons, semantic AAA tokens, fail-loud on a bad adapter, and html_attrs
-# passthrough. A real browser would prove AAA contrast; this is the scaffolding.
 class WysiwygRenderTest < ViewComponent::TestCase
   # --- Trix (default adapter) ---
 
@@ -76,14 +70,18 @@ class WysiwygRenderTest < ViewComponent::TestCase
     assert_selector "trix-editor[aria-label='Rich text editor']", visible: :all
   end
 
-  # --- Quill adapter ---
+  # --- What went with Quill says so ---
 
-  def test_quill_adapter_renders_a_labelled_editor_wired_to_the_controller
-    render_inline(UI::WysiwygComponent.new(name: "body", adapter: :quill))
+  def test_quill_raises_and_names_the_editor_to_use
+    error = assert_raises(ArgumentError) { UI::WysiwygComponent.new(name: "body", adapter: :quill) }
 
-    assert_selector "div[data-controller='wysiwyg'][data-wysiwyg-adapter-value='quill']", visible: :all
-    assert_selector "div[data-wysiwyg-target='editor'][role='textbox'][aria-multiline='true'][aria-label='Rich text editor'].focus-ring", visible: :all
-    assert_selector "input[type='hidden'][name='body'][data-wysiwyg-target='input']", visible: :all
+    assert_includes error.message, "Quill support was removed in 0.30. Use adapter: :trix"
+  end
+
+  def test_height_raises_because_only_quill_used_it
+    error = assert_raises(ArgumentError) { UI::WysiwygComponent.new(name: "body", height: 400) }
+
+    assert_includes error.message, "height: went with Quill"
   end
 
   # --- AAA semantic tokens (the design-token guarantee), not raw Tailwind ---
