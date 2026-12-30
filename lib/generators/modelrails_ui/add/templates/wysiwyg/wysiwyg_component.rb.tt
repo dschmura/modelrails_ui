@@ -25,7 +25,11 @@ module UI
                       "aria-pressed:bg-surface-sunken aria-pressed:text-text-heading " \
                       "focus-ring motion-safe:transition"
 
-    EDITOR_CLS = "trix-content block min-h-[200px] px-3 py-2 text-sm text-text-body focus-ring"
+    # Trix's own colours can't be read in a dark theme, and its styles come after ours; hence each "!".
+    ADDRESS_CLS = "bg-surface-raised! aria-invalid:border-2 aria-invalid:border-danger"
+    READABLE = "empty:before:text-text-muted! [&_[style*=highlight]]:bg-interactive-subtle!"
+
+    EDITOR_CLS = "trix-content block min-h-[200px] px-3 py-2 text-sm text-text-body focus-ring #{READABLE}"
 
     BULLETS = "M3 5h.01M3 12h.01M3 19h.01M8 5h13M8 12h13M8 19h13"
     NUMBERS = "M11 5h10M11 12h10M11 19h10M4 4h1v5M4 9h2M6.5 20H3.4c0-1 2.6-1.9 2.6-3.5a1.5 1.5 0 0 0-2.6-1"
@@ -164,7 +168,7 @@ module UI
           safe_join([
             render(UI::LabelComponent.new(I18n.t("modelrails_ui.wysiwyg.address", default: "Link address"), for: id)),
             render(UI::InputComponent.new(type: "url", id: id, name: "href", required: true, disabled: true, describedby: "#{id}-error",
-              class: "aria-invalid:border-2 aria-invalid:border-danger", data: { trix_input: true, trix_validate_href: true, wysiwyg_target: "address" })),
+              class: ADDRESS_CLS, data: { trix_input: true, trix_validate_href: true, wysiwyg_target: "address" })),
             tag.p(id: "#{id}-error", role: "alert", class: "text-sm text-danger", data: { wysiwyg_target: "addressError" }),
             tag.div(class: "flex flex-wrap gap-2") { safe_join([ link_button("add_link", "Add link", "setAttribute"), link_button("remove_link", "Remove link", "removeAttribute") ]) }
           ])

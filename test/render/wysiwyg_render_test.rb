@@ -177,6 +177,15 @@ class WysiwygRenderTest < ViewComponent::TestCase
     assert_selector "trix-editor#post_body", visible: :all
   end
 
+  # Trix's own styles come after Tailwind's, so only an important class beats them.
+  def test_text_stays_readable_over_trix_own_colours
+    render_inline(UI::WysiwygComponent.new(name: "body"))
+
+    assert_includes page.find("input[type=url]", visible: :all)[:class].split, "bg-surface-raised!"
+    assert_includes page.find("trix-editor", visible: :all)[:class].split, "empty:before:text-text-muted!"
+    assert_includes page.find("trix-editor", visible: :all)[:class].split, "[&_[style*=highlight]]:bg-interactive-subtle!"
+  end
+
   def test_an_invalid_field_shows_it
     render_inline(UI::WysiwygComponent.new(name: "body", invalid: true))
 
