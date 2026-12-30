@@ -123,15 +123,19 @@ module ModelrailsUi
               datasets: [{ label: "Revenue", data: [100, 200, 150] }]
         TEXT
         "wysiwyg" => <<~TEXT,
-          WYSIWYG defaults to Trix (adapter: :trix). To use Trix, install ActionText:
+          The field needs an editor in your app. Trix, the default, comes with Action Text:
 
             bundle add actiontext
             rails action_text:install
 
+          Or Lexxy, for adapter: :lexxy. Its README says how to load its script and stylesheet:
+
+            bundle add lexxy
+
           Usage:
 
             ui :wysiwyg, name: "body"
-            ui :wysiwyg, name: "body", placeholder: "Write something..."
+            ui :wysiwyg, name: "body", adapter: :lexxy
         TEXT
         "code_block" => <<~TEXT,
           Optional: the Rouge gem gives the code colors. Without it the code is plain.

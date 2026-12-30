@@ -1,73 +1,99 @@
 # WYSIWYG
 
-Rich-text editor wrapper. It uses **Trix**, which comes with Rails' Action Text.
-
-Superseded in the reference app (modelrails_base) by Lexxy (Lexical-based rich text) — this app composes Lexxy directly and does not adopt this gem component; see COMPONENT_STATUS.md.
-
-This app composes Lexxy directly, so it does NOT adopt this component — much like
-pagination defers to Pagy and toasts to `shared/_toasts`. The gem template is kept
-correct + button-tier accessible for OTHER consumers that still use Trix/Quill; it
-is hardened gem-side only (no app adoption / no app 0b).
+A rich-text field that sends HTML with its form. It works with two editors: **Trix**,
+which comes with Rails' Action Text, and **Lexxy**, from the `lexxy` gem.
 
 ## Setup
+
+The component doesn't load the editor, so set that up first.
+
+Trix:
 
 ```bash
 bundle add actiontext
 rails action_text:install
 ```
 
+Lexxy:
+
+```bash
+bundle add lexxy
+```
+
+Then follow the [Lexxy README](https://github.com/basecamp/lexxy) to load its script and
+stylesheet.
+
 ## Usage
 
 ```erb
-<%# Trix — default, no extra setup beyond ActionText %>
-<%= ui :wysiwyg, name: "body" %>
-
-<%# Trix with initial value %>
+<%# Trix, the default %>
 <%= ui :wysiwyg, name: "body", value: @post.body %>
+
+<%# Lexxy %>
+<%= ui :wysiwyg, name: "body", value: @post.body, adapter: :lexxy %>
+
+<%# In a form field, which gives it a label, a hint and an error %>
+<%= ui :form_field, id: "post_body", label: "Your story", error: @post.errors[:body].first do |f| %>
+  <%= ui :wysiwyg, name: "post[body]", value: @post.body, **f.input_attrs %>
+<% end %>
 ```
 
 ## Parameters
 
-| Parameter     | Type    | Default  | Description                                              |
-|---------------|---------|----------|----------------------------------------------------------|
-| `name`        | String  | required | Form field name for the hidden input                     |
-| `adapter`     | Symbol  | `:trix`  | Editor to use                                            |
-| `value`       | String  | `nil`    | Initial HTML content                                     |
-| `placeholder` | String  | `nil`    | Placeholder text shown in the empty editor               |
-| `toolbar`     | Boolean | `true`   | Show the formatting toolbar                              |
-| `label`       | String  | `nil`    | Accessible name for the editor region (default: i18n "Rich text editor") |
-| `class`       | String  | `nil`    | Extra classes on the wrapper `<div>`                     |
+| Parameter     | Type    | Default          | Description                                                        |
+|---------------|---------|------------------|--------------------------------------------------------------------|
+| `name`        | String  | required         | The form field's name                                              |
+| `adapter`     | Symbol  | `:trix`          | `:trix` or `:lexxy`                                                |
+| `value`       | String  | `nil`            | The HTML to start with                                             |
+| `placeholder` | String  | `nil`            | Text shown while the editor is empty                               |
+| `toolbar`     | Boolean | `true`           | Show the formatting toolbar                                        |
+| `label`       | String  | "Rich text editor" | The editor's name for screen readers, when no `<label>` gives it one |
+| `id`          | String  | from `name`      | The editor's id. Pass it with a `<label for>`; the label then names the editor |
+| `describedby` | String  | `nil`            | The ids of its hint and error                                      |
+| `invalid`     | Boolean | `false`          | Shows the field as wrong, and says so to screen readers            |
+| `required`    | Boolean | `false`          | The form can't be sent while it is empty                           |
+| `class`       | String  | `nil`            | Extra classes on the wrapper `<div>`                               |
 
-## How it works
+Two fields with the same `name` on one page need an `id` each.
 
-**Trix** renders `<input type="hidden">` + `<trix-editor input="…">`. The custom element is self-initializing — no Stimulus controller needed.
+## No files
 
-## Styling Trix
+The field sends HTML and nothing else, so it refuses files that are dropped or pasted in.
+When people need to add files, use Rails' own `rich_text_area`, which uploads them.
 
-Override toolbar and content styles in your own CSS:
+## Styling
 
-```css
-trix-toolbar { /* toolbar customisation */ }
-.trix-content { /* editor content area */ }
-```
-
-## Form integration
-
-The field submits a plain HTML string via the hidden input. For ActionText's `rich_text_area`, use Rails' own helper instead — this component is for cases where you need a standalone `name:`-based field without the ActionText storage layer.
+Trix's text is in `.trix-content` and Lexxy's is in `.lexxy-content`. Lexxy also draws its
+own toolbar and border, from its own stylesheet.
 
 ## When to use
 
-- The user writes formatted text, and your app uses Trix.
+- People write text with bold, links or lists in it, and your app uses Trix or Lexxy.
 
 ## When not to use
 
-- Plain text is enough — use `textarea`.
-- Your app already composes another editor. The reference app uses Lexxy and
-  does not adopt this component.
+- Plain text is enough: use `textarea`.
+- People add files: use `rich_text_area`.
+
+## Accessibility contract
+
+With Trix, the component guarantees:
+
+- The toolbar is one Tab stop. The arrow keys move between its buttons, and Enter or Space
+  presses one. Focus then goes back to the text.
+- Each button has a translated name, says whether it is on, and is at least 44px.
+- The link button opens a labelled box for the address. A wrong address gets a message, and
+  Escape closes the box.
+- What someone has typed stays when the page refreshes itself.
+
+With Lexxy, the toolbar and its keys are Lexxy's own.
+
+You supply a name: a `<label>` with `id:`, or `label:`.
 
 ## Old options
 
 Quill support was removed in 0.30, and `height:` with it, because only Quill used it.
-`adapter: :quill` and `height:` raise `ArgumentError`. Text that Quill saved is HTML, so
-it still loads. Quill writes every list as an `<ol>`, with the kind in `data-list`, so
-check saved bullet lists before you switch.
+`adapter: :quill` and `height:` raise `ArgumentError`. Quill writes every list as an `<ol>`,
+with the kind in `data-list`, so check saved bullet lists before you switch.
+
+`id:` now goes on the editor. Before 0.30 it went on the wrapper `<div>`.
