@@ -125,9 +125,25 @@ class WysiwygRenderTest < ViewComponent::TestCase
   # --- html_attrs passthrough onto the root, matching the sibling components ---
 
   def test_passes_through_html_attrs_onto_the_root
-    render_inline(UI::WysiwygComponent.new(name: "body", id: "post-body", data: {testid: "wysiwyg"}))
+    render_inline(UI::WysiwygComponent.new(name: "body", title: "Story", data: {testid: "wysiwyg", controller: "story"}))
 
-    assert_selector "div#post-body[data-testid='wysiwyg']"
+    assert_selector "div[title='Story'][data-testid='wysiwyg'][data-controller='wysiwyg story']"
+  end
+
+  # As every other field does, so a <label for> finds it.
+  def test_the_id_goes_to_the_editor
+    render_inline(UI::WysiwygComponent.new(name: "post[body]", id: "story"))
+
+    assert_selector "trix-editor#story", visible: :all
+    render_inline(UI::WysiwygComponent.new(name: "post[body]"))
+
+    assert_selector "trix-editor#post_body", visible: :all
+  end
+
+  def test_an_invalid_field_shows_it
+    render_inline(UI::WysiwygComponent.new(name: "body", invalid: true))
+
+    assert_selector "div.border-2.border-danger trix-editor[aria-invalid='true']", visible: :all
   end
 
   # A caller-supplied class merges onto the root without clobbering the wrapper tokens.

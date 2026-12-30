@@ -16,6 +16,8 @@ module UI
 
     TOOLBAR_CLS = "gap-0.5 rounded-none border-0 border-b bg-transparent px-1.5 py-1"
 
+    INVALID_CLS = "border-2 border-danger"
+
     # Toolbar toggle button: AAA target size, semantic tokens, offset focus-ring
     # (never focus:ring-*), and an active surface keyed off aria-pressed.
     TOOLBAR_BTN_CLS = "inline-flex size-9 items-center justify-center rounded-md " \
@@ -36,7 +38,7 @@ module UI
     ].freeze
 
     def initialize(name:, adapter: :trix, value: nil, placeholder: nil,
-                   toolbar: true, label: nil, **html_attrs)
+                   toolbar: true, label: nil, id: nil, describedby: nil, invalid: false, required: false, **html_attrs)
       refuse_height if html_attrs.key?(:height)
       @name        = name
       @adapter     = normalize_adapter(adapter)
@@ -46,12 +48,17 @@ module UI
       @label       = label
       @extra_class = html_attrs.delete(:class)
       @html_attrs  = html_attrs
-      @input_id    = "wysiwyg-#{SecureRandom.hex(4)}"
-      @toolbar_id  = "#{@input_id}-toolbar"
+      @labelled    = id.present?
+      @id          = id.presence || name.to_s.gsub(/[^[:alnum:]]+/, "_").gsub(/\A_+|_+\z/, "")
+      @describedby = describedby
+      @invalid     = invalid
+      @required    = required
+      @input_id    = "#{@id}-input"
+      @toolbar_id  = "#{@id}-toolbar"
     end
 
     def call
-      content_tag(:div, trix_markup, **merge_html_attrs({ class: cn(WRAPPER_CLS, @extra_class), data: wiring }, @html_attrs))
+      content_tag(:div, trix_markup, **merge_html_attrs({ class: cn(WRAPPER_CLS, (INVALID_CLS if @invalid), @extra_class), data: wiring }, @html_attrs))
     end
 
     private
@@ -84,8 +91,11 @@ module UI
       raise ArgumentError, "wysiwyg: height: went with Quill in 0.30. The editor grows with its text."
     end
 
+    # An id is there for a <label>, and an aria-label would hide what that says.
     def editor_label
-      @label || I18n.t("modelrails_ui.wysiwyg.label", default: "Rich text editor")
+      return @label if @label || @labelled
+
+      I18n.t("modelrails_ui.wysiwyg.label", default: "Rich text editor")
     end
 
     def trix_markup
@@ -96,9 +106,14 @@ module UI
           input: @input_id,
           toolbar: @toolbar_id,
           placeholder: @placeholder,
+          id: @id,
           role: "textbox",
+          required: @required,
           "aria-multiline": "true",
           "aria-label": editor_label,
+          "aria-describedby": @describedby.presence,
+          "aria-invalid": ("true" if @invalid),
+          "aria-required": ("true" if @required),
           class: EDITOR_CLS)
       ])
     end

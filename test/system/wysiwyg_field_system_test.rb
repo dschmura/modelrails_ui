@@ -7,6 +7,12 @@ BrowserHarness.scenario("wysiwyg/without_toolbar", controllers: %w[toolbar wysiw
   UI::WysiwygComponent.new(name: "body", value: "<div>Hello</div>", toolbar: false).render_in(ActionController::Base.new.view_context)
 end
 
+BrowserHarness.scenario("wysiwyg/in_a_field", controllers: %w[toolbar wysiwyg], libraries: %w[trix]) do
+  view = ActionController::Base.new.view_context
+  field = UI::FormFieldComponent.new(id: "post_body", label: "Your story", hint: "Say where it was.", error: "can't be blank", required: true)
+  view.render(field) { |f| UI::WysiwygComponent.new(name: "post[body]", **f.input_attrs).render_in(view) }
+end
+
 class WysiwygFieldSystemTest < BrowserTestCase
   def open_page(name)
     visit_scenario(name)
@@ -45,5 +51,17 @@ class WysiwygFieldSystemTest < BrowserTestCase
 
     assert_no_selector "figure"
     assert_sent "<div>Hello</div>"
+  end
+
+  def test_the_fields_label_hint_and_error_belong_to_the_editor
+    editor = open_page("wysiwyg/in_a_field")
+
+    assert_equal ["Your story"], accessible_names("textbox")
+    assert_equal "post_body", editor["id"]
+    assert_equal "post_body-error post_body-hint", editor["aria-describedby"]
+    assert_equal %w[true true], [editor["aria-invalid"], editor["aria-required"]]
+    find("label").click
+
+    assert_equal "post_body", page.evaluate_script("document.activeElement.id")
   end
 end
