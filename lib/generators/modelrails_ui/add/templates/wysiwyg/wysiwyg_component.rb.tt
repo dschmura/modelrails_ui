@@ -57,7 +57,8 @@ module UI
     private
 
     # Out here so they run after Trix's own listeners, which are on its toolbar.
-    ACTIONS = "trix-attributes-change->wysiwyg#showPressed click->wysiwyg#checkAddress keydown->wysiwyg#checkAddress"
+    ACTIONS = "trix-attributes-change->wysiwyg#showPressed click->wysiwyg#checkAddress keydown->wysiwyg#checkAddress " \
+              "trix-file-accept->wysiwyg#refuseFile"
     private_constant :ACTIONS
 
     # The caller's controller and action run beside ours.

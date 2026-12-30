@@ -37,4 +37,13 @@ class WysiwygFieldSystemTest < BrowserTestCase
     assert_axe_clean
     assert_no_stimulus_errors
   end
+
+  # There is nowhere to upload it, so Trix would show a file that never gets sent.
+  def test_a_dropped_file_is_refused
+    open_page("wysiwyg/without_toolbar")
+    page.execute_script("document.querySelector('trix-editor').editor.insertFile(new File(['x'], 'tour.pdf', { type: 'application/pdf' }))")
+
+    assert_no_selector "figure"
+    assert_sent "<div>Hello</div>"
+  end
 end
