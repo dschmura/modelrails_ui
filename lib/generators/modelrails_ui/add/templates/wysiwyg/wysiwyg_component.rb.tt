@@ -90,16 +90,16 @@ module UI
     def trix_markup
       safe_join([
         tag.input(type: "hidden", id: @input_id, name: @name, value: @value),
-        (@toolbar ? trix_toolbar : nil),
+        (@toolbar ? trix_toolbar : no_toolbar),
         tag.send(:"trix-editor",
           input: @input_id,
-          toolbar: (@toolbar ? @toolbar_id : nil),
+          toolbar: @toolbar_id,
           placeholder: @placeholder,
           role: "textbox",
           "aria-multiline": "true",
           "aria-label": editor_label,
           class: EDITOR_CLS)
-      ].compact)
+      ])
     end
 
     # In place of Trix's own, whose buttons can't be reached from the keyboard.
@@ -109,6 +109,9 @@ module UI
       end
       tag.send(:"trix-toolbar", safe_join([ buttons, link_form ]), id: @toolbar_id)
     end
+
+    # Without a toolbar to point at, or with an empty one, Trix adds its own buttons.
+    def no_toolbar = tag.send(:"trix-toolbar", tag.span(hidden: true), id: @toolbar_id)
 
     def trix_toolbar_button(attribute:, key:, default:, glyph:, shortcut: nil)
       content_tag(:button, glyph,

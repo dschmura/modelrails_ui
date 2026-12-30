@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+require "system_test_helper"
+%w[button input label toolbar form_field wysiwyg].each { |name| load_component name, "#{name}_component.rb.tt" }
+
+BrowserHarness.scenario("wysiwyg/without_toolbar", controllers: %w[toolbar wysiwyg], libraries: %w[trix]) do
+  UI::WysiwygComponent.new(name: "body", value: "<div>Hello</div>", toolbar: false).render_in(ActionController::Base.new.view_context)
+end
+
+class WysiwygFieldSystemTest < BrowserTestCase
+  def open_page(name)
+    visit_scenario(name)
+    find("trix-editor[contenteditable]")
+  end
+
+  # Trix fills in the field a moment after each key.
+  def assert_sent(html)
+    script = "document.querySelector('input[type=hidden]').value"
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 5
+    sleep 0.02 until page.evaluate_script(script) == html || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+
+    assert_equal html, page.evaluate_script(script)
+  end
+
+  def type_after_hello(text)
+    page.execute_script("const e = document.querySelector('trix-editor'); e.focus(); e.editor.setSelectedRange(5)")
+    page.driver.browser.keyboard.type(text)
+  end
+
+  def test_the_toolbar_can_be_left_out
+    open_page("wysiwyg/without_toolbar")
+
+    assert_no_selector "button, [role=toolbar]"
+    type_after_hello(" there")
+
+    assert_sent "<div>Hello there</div>"
+    assert_axe_clean
+    assert_no_stimulus_errors
+  end
+end
