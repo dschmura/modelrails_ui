@@ -1,0 +1,56 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Shows what a newer release would change in an app's copies of the components; --write changes them.
+# For apps that copy from this gem; a fork of modelrails_base gets its components by syncing.
+#   bin/update-app APP [--write] [--from VERSION] [--to VERSION]
+
+ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../Gemfile", __dir__)
+require "bundler/setup"
+require "optparse"
+require_relative "../lib/modelrails_ui/app_update"
+
+HEADINGS = {
+  replaced: "Gets the new version",
+  merged: "Keeps your changes and gets the new ones",
+  clash: "Clashes with your changes",
+  new: "New, and used by a component you have",
+  taken: "Yours, where the gem now has one too",
+  gone: "No longer in the gem"
+}.freeze
+
+versions = {}
+write = false
+usage = OptionParser.new("usage: bin/update-app APP [--write] [--from VERSION] [--to VERSION]") do |options|
+  options.on("--write", "change the files") { write = true }
+  options.on("--from VERSION", "the version the app has (from its Gemfile.lock)") { |name| versions[:from] = name }
+  options.on("--to VERSION", "the version to compare with (the newest release)") { |name| versions[:to] = name }
+end
+begin
+  usage.parse!
+rescue OptionParser::ParseError => error
+  abort "#{error.message}\n#{usage.help}"
+end
+abort usage.help unless ARGV.one?
+
+begin
+  update = ModelrailsUi::AppUpdate.new(app: ARGV.first, gem_root: File.expand_path("..", __dir__), **versions)
+  written = write ? update.write : []
+  found = update.changes.group_by(&:kind)
+rescue ModelrailsUi::AppUpdate::Error => error
+  abort "Stopped: #{error.message}."
+end
+
+puts "modelrails_ui #{update.from} to #{update.to}", ""
+HEADINGS.each do |kind, heading|
+  puts "#{heading}:", found[kind].map { |change| "  #{change.path}" }, "" if found[kind]
+end
+if found.empty?
+  puts "The app's copies are up to date."
+elsif written.empty?
+  puts "Nothing was changed."
+else
+  settle = found[:clash] ? "Settle the clashes, then raise" : "Raise"
+  puts "#{written.one? ? "1 file" : "#{written.size} files"} changed. #{settle} the version in the app's Gemfile."
+end
+exit 1 if found[:clash]
