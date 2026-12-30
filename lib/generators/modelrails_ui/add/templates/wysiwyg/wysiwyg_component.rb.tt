@@ -14,7 +14,7 @@ module UI
                   "focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 " \
                   "focus-within:outline-border-strong"
 
-    TOOLBAR_CLS = "flex flex-wrap items-center gap-0.5 border-b border-border px-1.5 py-1"
+    TOOLBAR_CLS = "gap-0.5 rounded-none border-0 border-b bg-transparent px-1.5 py-1"
 
     # Toolbar toggle button: AAA target size, semantic tokens, offset focus-ring
     # (never focus:ring-*), and an active surface keyed off aria-pressed.
@@ -25,14 +25,12 @@ module UI
 
     EDITOR_CLS = "trix-content block min-h-[200px] px-3 py-2 text-sm text-text-body focus-ring"
 
-    # Each toolbar control: an i18n label key + the Trix attribute it toggles.
-    # aria-pressed advertises toggle state to assistive tech; the editor JS flips
-    # it as the selection's formatting changes.
+    # The Trix attribute each button changes, and the key that does the same with Ctrl or Command.
     TOOLBAR_BUTTONS = [
-      { attribute: "bold",   key: "bold",   default: "Bold",          glyph: "B" },
-      { attribute: "italic", key: "italic", default: "Italic",        glyph: "I" },
+      { attribute: "bold",   key: "bold",   default: "Bold",          glyph: "B", shortcut: "b" },
+      { attribute: "italic", key: "italic", default: "Italic",        glyph: "I", shortcut: "i" },
       { attribute: "strike", key: "strike", default: "Strikethrough", glyph: "S" },
-      { attribute: "href",   key: "link",   default: "Link",          glyph: "Link" },
+      { attribute: "href",   key: "link",   default: "Link",          glyph: "Link", shortcut: "k" },
       { attribute: "bullet", key: "bullet", default: "Bulleted list", glyph: "•" },
       { attribute: "number", key: "number", default: "Numbered list", glyph: "1." }
     ].freeze
@@ -53,12 +51,17 @@ module UI
     end
 
     def call
-      content_tag(:div, class: cn(WRAPPER_CLS, @extra_class), **@html_attrs) do
-        trix_markup
-      end
+      content_tag(:div, trix_markup, **merge_html_attrs({ class: cn(WRAPPER_CLS, @extra_class), data: wiring }, @html_attrs))
     end
 
     private
+
+    # The caller's controller and action run beside ours.
+    def wiring
+      given = @html_attrs[:data].to_h.symbolize_keys
+      { controller: "wysiwyg #{given[:controller]}".strip,
+        action: "trix-attributes-change->wysiwyg#showPressed #{given[:action]}".strip }
+    end
 
     # Fail loud: an unknown adapter is a caller bug, not a silent fallback.
     def normalize_adapter(adapter)
@@ -94,26 +97,22 @@ module UI
       ].compact)
     end
 
-    # An explicit, accessible toolbar of named toggle buttons. Trix wires each
-    # button by its data-trix-attribute; the i18n aria-label gives every control
-    # an accessible name and aria-pressed advertises the toggle state.
+    # In place of Trix's own, whose buttons can't be reached from the keyboard.
     def trix_toolbar
       tag.send(:"trix-toolbar", id: @toolbar_id) do
-        content_tag(:div, role: "toolbar",
-          "aria-label": I18n.t("modelrails_ui.wysiwyg.toolbar", default: "Formatting"),
-          class: TOOLBAR_CLS) do
-          safe_join(TOOLBAR_BUTTONS.map { |btn| trix_toolbar_button(btn) })
+        render(UI::ToolbarComponent.new(label: I18n.t("modelrails_ui.wysiwyg.toolbar", default: "Formatting"), class: TOOLBAR_CLS)) do
+          safe_join(TOOLBAR_BUTTONS.map { |button| trix_toolbar_button(**button) })
         end
       end
     end
 
-    def trix_toolbar_button(btn)
-      content_tag(:button, btn[:glyph],
+    def trix_toolbar_button(attribute:, key:, default:, glyph:, shortcut: nil)
+      content_tag(:button, glyph,
         type: "button",
         class: TOOLBAR_BTN_CLS,
         "aria-pressed": "false",
-        "aria-label": I18n.t("modelrails_ui.wysiwyg.#{btn[:key]}", default: btn[:default]),
-        data: { "trix-attribute": btn[:attribute] })
+        "aria-label": I18n.t("modelrails_ui.wysiwyg.#{key}", default: default),
+        data: { trix_attribute: attribute, trix_key: shortcut, wysiwyg_target: "button", action: "wysiwyg#press" })
     end
   end
 end

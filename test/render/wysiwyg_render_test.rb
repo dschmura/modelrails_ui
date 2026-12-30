@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "render_test_helper"
-load_component "wysiwyg", "wysiwyg_component.rb.tt"
+%w[button input label toolbar wysiwyg].each { |name| load_component name, "#{name}_component.rb.tt" }
 
 class WysiwygRenderTest < ViewComponent::TestCase
   # --- Trix (default adapter) ---
