@@ -61,6 +61,15 @@ class WysiwygRenderTest < ViewComponent::TestCase
     assert_selector "button.focus-ring[type='button'][aria-pressed='false']", minimum: 6, visible: :all
   end
 
+  # Someone using voice control says what they see.
+  def test_the_words_on_a_button_are_in_its_name
+    render_inline(UI::WysiwygComponent.new(name: "body"))
+    buttons = page.all("button[data-trix-attribute]", visible: :all)
+
+    assert_equal 6, buttons.size
+    buttons.each { |button| assert_includes button["aria-label"], button.text(:all).strip }
+  end
+
   def test_toolbar_buttons_are_44px
     render_inline(UI::WysiwygComponent.new(name: "body"))
 

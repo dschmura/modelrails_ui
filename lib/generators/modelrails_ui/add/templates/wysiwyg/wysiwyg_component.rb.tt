@@ -27,14 +27,17 @@ module UI
 
     EDITOR_CLS = "trix-content block min-h-[200px] px-3 py-2 text-sm text-text-body focus-ring"
 
+    BULLETS = "M3 5h.01M3 12h.01M3 19h.01M8 5h13M8 12h13M8 19h13"
+    NUMBERS = "M11 5h10M11 12h10M11 19h10M4 4h1v5M4 9h2M6.5 20H3.4c0-1 2.6-1.9 2.6-3.5a1.5 1.5 0 0 0-2.6-1"
+
     # The Trix attribute each button changes, and the key that does the same with Ctrl or Command.
     TOOLBAR_BUTTONS = [
       { attribute: "bold",   key: "bold",   default: "Bold",          glyph: "B", shortcut: "b" },
       { attribute: "italic", key: "italic", default: "Italic",        glyph: "I", shortcut: "i" },
       { attribute: "strike", key: "strike", default: "Strikethrough", glyph: "S" },
       { attribute: "href",   key: "link",   default: "Link",          glyph: "Link", shortcut: "k" },
-      { attribute: "bullet", key: "bullet", default: "Bulleted list", glyph: "•" },
-      { attribute: "number", key: "number", default: "Numbered list", glyph: "1." }
+      { attribute: "bullet", key: "bullet", default: "Bulleted list", icon: BULLETS },
+      { attribute: "number", key: "number", default: "Numbered list", icon: NUMBERS }
     ].freeze
 
     def initialize(name:, adapter: :trix, value: nil, placeholder: nil,
@@ -137,13 +140,19 @@ module UI
     # Without a toolbar to point at, or with an empty one, Trix adds its own buttons.
     def no_toolbar = tag.send(:"trix-toolbar", tag.span(hidden: true), id: @toolbar_id)
 
-    def trix_toolbar_button(attribute:, key:, default:, glyph:, shortcut: nil)
-      content_tag(:button, glyph,
+    def trix_toolbar_button(attribute:, key:, default:, glyph: nil, icon: nil, shortcut: nil)
+      content_tag(:button, glyph || svg_icon(icon),
         type: "button",
         class: TOOLBAR_BTN_CLS,
         "aria-pressed": "false",
         "aria-label": I18n.t("modelrails_ui.wysiwyg.#{key}", default: default),
         data: { trix_attribute: attribute, trix_key: shortcut, wysiwyg_target: "button", action: "wysiwyg#press" })
+    end
+
+    def svg_icon(path)
+      content_tag(:svg, tag.path(d: path), xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "none",
+        stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round",
+        "aria-hidden": "true", class: "size-4")
     end
 
     # Trix shows, hides and reads this by its data attributes. The box is disabled while it is hidden, so
