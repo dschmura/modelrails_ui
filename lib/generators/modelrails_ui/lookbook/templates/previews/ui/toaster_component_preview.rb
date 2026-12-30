@@ -7,10 +7,6 @@ module UI
   # (Sonner-style). Placed once in the layout; each toast is a tinted-surface card
   # with an i18n-named, focus-ringed, 44px dismiss `<button>`.
   #
-  # > **Superseded in this app.** This host has its own flash/toast pipeline
-  # > (`shared/_toasts`) — like pagination → Pagy, the gem `toaster` is hardened
-  # > gem-side but NOT adopted here. Use `shared/_toasts` for real flashes.
-  #
   # ## Use when
   # - A stack of transient, self-dismissing confirmations layered over the page
   #   ("Profile saved", "Copied") — fired via the `with_toast` slot (server) or a
