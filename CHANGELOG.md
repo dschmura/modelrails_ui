@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-12-30
+
+Two fixes for `wysiwyg` with Trix. Nothing breaks, and Lexxy isn't affected. Take the new copy if you have it:
+
+```bash
+rails g modelrails_ui:add wysiwyg
+```
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit.
+
+### Fixed
+
+- `wysiwyg`: in a dark theme, a wrong link address and the words a link is for can be read. The placeholder can be read in both themes.
+- `wysiwyg`: lists show their bullets and numbers in the editor, and links are underlined.
+
 ## [0.30.0] - 2026-12-30
 
 `wysiwyg` works with Lexxy and Trix, and its Trix toolbar works from the keyboard. It no longer works with Quill. If you don't use `wysiwyg`, nothing breaks. Take the new copies of the ones you have:
