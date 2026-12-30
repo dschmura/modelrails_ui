@@ -186,6 +186,14 @@ class WysiwygRenderTest < ViewComponent::TestCase
     assert_includes page.find("trix-editor", visible: :all)[:class].split, "[&_[style*=highlight]]:bg-interactive-subtle!"
   end
 
+  def test_lists_and_links_look_like_lists_and_links
+    render_inline(UI::WysiwygComponent.new(name: "body"))
+
+    classes = page.find("trix-editor", visible: :all)[:class].split
+
+    assert_empty %w[[&_a]:underline [&_ul]:list-disc [&_ol]:list-decimal] - classes
+  end
+
   def test_an_invalid_field_shows_it
     render_inline(UI::WysiwygComponent.new(name: "body", invalid: true))
 

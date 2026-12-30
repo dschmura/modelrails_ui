@@ -29,7 +29,10 @@ module UI
     ADDRESS_CLS = "bg-surface-raised! aria-invalid:border-2 aria-invalid:border-danger"
     READABLE = "empty:before:text-text-muted! [&_[style*=highlight]]:bg-interactive-subtle!"
 
-    EDITOR_CLS = "trix-content block min-h-[200px] px-3 py-2 text-sm text-text-body focus-ring #{READABLE}"
+    # Tailwind takes the marks off lists and links.
+    MARKS = "[&_a]:underline [&_ul]:list-disc [&_ul]:ps-6 [&_ol]:list-decimal [&_ol]:ps-6"
+
+    EDITOR_CLS = "trix-content block min-h-[200px] px-3 py-2 text-sm text-text-body focus-ring #{READABLE} #{MARKS}"
 
     BULLETS = "M3 5h.01M3 12h.01M3 19h.01M8 5h13M8 12h13M8 19h13"
     NUMBERS = "M11 5h10M11 12h10M11 19h10M4 4h1v5M4 9h2M6.5 20H3.4c0-1 2.6-1.9 2.6-3.5a1.5 1.5 0 0 0-2.6-1"
