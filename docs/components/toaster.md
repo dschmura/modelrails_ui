@@ -55,6 +55,9 @@ window.dispatchEvent(new CustomEvent("toaster:add", {
 }))
 ```
 
+The toast is a copy of one the component renders for each severity, so it has the same
+icon and the same translated "Dismiss" as a toast from the server.
+
 ## Toast severities
 
 | Severity | Icon colour |
