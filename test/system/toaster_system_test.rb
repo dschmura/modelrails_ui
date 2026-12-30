@@ -14,6 +14,12 @@ end
 
 # No stylesheet here, so a toast that has gone is one marked closed: the end of its fade removes it.
 class ToasterSystemTest < BrowserTestCase
+  # A toast is marked closed until it opens, so wait, or one that hasn't opened looks gone.
+  def open_page
+    visit_scenario("toaster")
+    all("[data-toaster-target=toast][data-open=true]", count: 2)
+  end
+
   def toast(message) = find("[data-toaster-target=toast]", text: message)
 
   def focused_toast = page.evaluate_script("document.activeElement.closest('[data-toaster-target=toast]')?.innerText.trim()")
@@ -27,14 +33,14 @@ class ToasterSystemTest < BrowserTestCase
   end
 
   def test_a_toast_goes_after_its_time
-    visit_scenario("toaster")
+    open_page
 
     assert_gone "Saved"
     assert_gone "Copied"
   end
 
   def test_a_toast_stays_while_its_button_has_focus_and_goes_afterwards
-    visit_scenario("toaster")
+    open_page
     press(:Tab) until focused_toast == "Saved"
 
     assert_staying "Saved", once_gone: "Copied"
@@ -44,7 +50,7 @@ class ToasterSystemTest < BrowserTestCase
   end
 
   def test_a_toast_stays_while_the_mouse_is_on_it_and_goes_afterwards
-    visit_scenario("toaster")
+    open_page
     toast("Copied").hover
 
     assert_staying "Copied", once_gone: "Saved"
@@ -54,7 +60,7 @@ class ToasterSystemTest < BrowserTestCase
   end
 
   def test_a_toast_with_focus_stays_when_the_mouse_leaves_it
-    visit_scenario("toaster")
+    open_page
     press(:Tab) until focused_toast == "Copied"
     toast("Copied").hover
     find_button("Before").hover
@@ -67,7 +73,7 @@ class ToasterSystemTest < BrowserTestCase
 
   # Only the time that was left, not the whole of it again.
   def test_a_toast_goes_on_from_where_it_stopped
-    visit_scenario("toaster")
+    open_page
     page.execute_script("window.dispatchEvent(new CustomEvent('toaster:add', { detail: { message: 'Long', duration: 60000 } }))")
 
     assert_selector "[data-toaster-target=toast][data-open=true]", text: "Long"
@@ -85,7 +91,7 @@ class ToasterSystemTest < BrowserTestCase
   end
 
   def test_a_toast_whose_stack_moved_while_the_mouse_was_on_it_still_goes
-    visit_scenario("toaster")
+    open_page
     toast("Copied").hover
     page.execute_script("window.__stack = document.querySelector('[data-controller=toaster]'); window.__stack.remove()")
     find_button("Before").hover
@@ -95,7 +101,7 @@ class ToasterSystemTest < BrowserTestCase
   end
 
   def test_the_stack_stays_the_live_region
-    visit_scenario("toaster")
+    open_page
     press(:Tab) until focused_toast == "Saved"
 
     assert_selector "[data-controller=toaster][role=status][aria-live=polite]"
@@ -104,7 +110,7 @@ class ToasterSystemTest < BrowserTestCase
   end
 
   def errors_after_adding(detail)
-    visit_scenario("toaster")
+    open_page
     page.execute_script("window.dispatchEvent(new CustomEvent('toaster:add', { detail: arguments[0] }))", detail)
     page.evaluate_script("window.__stimulusErrors").join
   end

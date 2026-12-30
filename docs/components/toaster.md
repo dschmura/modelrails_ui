@@ -42,6 +42,9 @@ Pass toasts via the slot when you want to render them from Rails (e.g. after a f
 
 A toast also shows when it arrives with a Turbo refresh of the same page.
 
+Screen readers read what is added to a live region, not what the region arrives with. So
+the controller takes a page's own toasts out as it starts and adds them back a moment later.
+
 ## Client-side toasts
 
 Dispatch the `toaster:add` window event from any Stimulus controller or JavaScript:
