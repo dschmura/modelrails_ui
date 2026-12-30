@@ -76,12 +76,34 @@ class WysiwygRenderTest < ViewComponent::TestCase
     assert_selector "trix-editor[aria-label='Rich text editor']", visible: :all
   end
 
+  # --- Lexxy ---
+
+  def test_lexxy_gets_the_field_and_no_uploads
+    render_inline(UI::WysiwygComponent.new(name: "post[body]", adapter: :lexxy, value: "<p>Hi</p>", placeholder: "Your story"))
+
+    assert_selector "lexxy-editor#post_body[name='post[body]'][value='<p>Hi</p>'][placeholder='Your story'][attachments='false']", visible: :all
+    assert_selector "lexxy-editor[aria-label='Rich text editor']", visible: :all
+    assert_no_selector "input, trix-toolbar, [data-controller~='wysiwyg']", visible: :all
+  end
+
+  def test_lexxy_takes_a_form_fields_wiring
+    render_inline(UI::WysiwygComponent.new(name: "body", adapter: :lexxy, id: "story", describedby: "story-error", invalid: true, required: true))
+
+    assert_selector "lexxy-editor#story[aria-describedby='story-error'][aria-invalid='true'][required]:not([aria-label])", visible: :all
+  end
+
+  def test_lexxy_without_a_toolbar
+    render_inline(UI::WysiwygComponent.new(name: "body", adapter: :lexxy, toolbar: false))
+
+    assert_selector "lexxy-editor[toolbar='false']", visible: :all
+  end
+
   # --- What went with Quill says so ---
 
   def test_quill_raises_and_names_the_editor_to_use
     error = assert_raises(ArgumentError) { UI::WysiwygComponent.new(name: "body", adapter: :quill) }
 
-    assert_includes error.message, "Quill support was removed in 0.30. Use adapter: :trix"
+    assert_includes error.message, "Quill support was removed in 0.30. Use adapter: :lexxy or :trix"
   end
 
   def test_height_raises_because_only_quill_used_it

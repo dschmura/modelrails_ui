@@ -6,7 +6,7 @@ module UI
     # Usage, options and the accessibility contract: docs/components/wysiwyg.md in the
     # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
 
-    ADAPTERS = %w[trix].freeze
+    ADAPTERS = %w[trix lexxy].freeze
 
     # Focus is shown on the editor itself (focus-ring); the wrapper echoes it with
     # an offset outline (never a box-shadow ring — it'd be clipped by overflow).
@@ -58,6 +58,8 @@ module UI
     end
 
     def call
+      return lexxy_markup if @adapter == "lexxy"
+
       content_tag(:div, trix_markup, **merge_html_attrs({ class: cn(WRAPPER_CLS, (INVALID_CLS if @invalid), @extra_class), data: wiring }, @html_attrs))
     end
 
@@ -80,7 +82,7 @@ module UI
     def normalize_adapter(adapter)
       value = adapter.to_s
       return value if ADAPTERS.include?(value)
-      raise ArgumentError, "wysiwyg: Quill support was removed in 0.30. Use adapter: :trix." if value == "quill"
+      raise ArgumentError, "wysiwyg: Quill support was removed in 0.30. Use adapter: :lexxy or :trix." if value == "quill"
 
       raise ArgumentError,
         "Unknown wysiwyg adapter #{adapter.inspect}. Expected one of: #{ADAPTERS.join(', ')}."
@@ -98,6 +100,18 @@ module UI
       I18n.t("modelrails_ui.wysiwyg.label", default: "Rich text editor")
     end
 
+    def field_attrs
+      { id: @id, placeholder: @placeholder, required: @required, "aria-label": editor_label,
+        "aria-describedby": @describedby.presence, "aria-invalid": ("true" if @invalid), "aria-required": ("true" if @required) }
+    end
+
+    # Lexxy brings its own toolbar, border and focus style, and sends its own value.
+    def lexxy_markup
+      editor = tag.send(:"lexxy-editor", nil, **field_attrs, name: @name, value: @value,
+        attachments: "false", toolbar: ("false" unless @toolbar), class: "lexxy-content block w-full")
+      content_tag(:div, editor, **merge_html_attrs({ class: cn(("rounded-md #{INVALID_CLS}" if @invalid), @extra_class) }, @html_attrs))
+    end
+
     def trix_markup
       safe_join([
         tag.input(type: "hidden", id: @input_id, name: @name, value: @value),
@@ -105,15 +119,9 @@ module UI
         tag.send(:"trix-editor",
           input: @input_id,
           toolbar: @toolbar_id,
-          placeholder: @placeholder,
-          id: @id,
+          **field_attrs,
           role: "textbox",
-          required: @required,
           "aria-multiline": "true",
-          "aria-label": editor_label,
-          "aria-describedby": @describedby.presence,
-          "aria-invalid": ("true" if @invalid),
-          "aria-required": ("true" if @required),
           class: EDITOR_CLS)
       ])
     end
