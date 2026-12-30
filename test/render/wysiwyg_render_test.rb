@@ -61,6 +61,12 @@ class WysiwygRenderTest < ViewComponent::TestCase
     assert_selector "button.focus-ring[type='button'][aria-pressed='false']", minimum: 6, visible: :all
   end
 
+  def test_toolbar_buttons_are_44px
+    render_inline(UI::WysiwygComponent.new(name: "body"))
+
+    assert_selector "button.min-h-11.min-w-11[data-trix-attribute]", count: 6, visible: :all
+  end
+
   def test_toolbar_can_be_suppressed
     render_inline(UI::WysiwygComponent.new(name: "body", toolbar: false))
 
