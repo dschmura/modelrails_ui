@@ -44,6 +44,9 @@ module BrowserHarness
     File.join(Gem::Specification.find_by_name("stimulus-rails").gem_dir, "app/assets/javascripts/stimulus.min.js")
   ).first
   TURBO_JS = File.join(Gem::Specification.find_by_name("turbo-rails").gem_dir, "app/assets/javascripts/turbo.min.js")
+  # Trix as Action Text ships it: in a gem of its own since Rails 8.1, inside Action Text before that.
+  TRIX_JS = %w[action_text-trix actiontext].filter_map { |name| Gem.loaded_specs[name] || Gem::Specification.find_all_by_name(name).last }
+    .map { |spec| File.join(spec.gem_dir, "app/assets/javascripts/trix.js") }.find { |path| File.exist?(path) }
   KEPT_STATE_JS = File.expand_path("kept_state.js", __dir__)
   # axe is injected on demand rather than shipped in the page, so it never influences the
   # DOM under test until an assertion asks for it.
@@ -60,15 +63,16 @@ module BrowserHarness
 
     # controllers: stimulus identifiers to register, resolved to <component>/<name>_controller.js
     # modules:     shared ES modules (Components::SHARED_JS namespaces) the controllers import
-    def scenario(name, controllers: [], modules: [], &body)
-      SCENARIOS[name.to_s] = {controllers: controllers, modules: modules, body: body}
+    # libraries:   scripts an app loads beside its own, "trix"
+    def scenario(name, controllers: [], modules: [], libraries: [], &body)
+      SCENARIOS[name.to_s] = {controllers: controllers, modules: modules, libraries: libraries, body: body}
     end
 
     # A page real Turbo refreshes by morphing. "<name>/guarded" is the same page in an app
     # that also keeps the attributes the browser changed (kept_state.js).
-    def refreshing_scenario(name, controllers:, modules: [], &body)
-      {name => %w[turbo], "#{name}/guarded" => %w[turbo kept_state]}.each do |path, libraries|
-        SCENARIOS[path] = {controllers: controllers, modules: modules, body: body, libraries: libraries}
+    def refreshing_scenario(name, controllers:, modules: [], libraries: [], &body)
+      {name => %w[turbo], "#{name}/guarded" => %w[turbo kept_state]}.each do |path, turbo|
+        SCENARIOS[path] = {controllers: controllers, modules: modules, body: body, libraries: turbo + libraries}
       end
     end
 
@@ -101,7 +105,7 @@ module BrowserHarness
     if (m = path.match(%r{\A/js/modules/([^/]+)/(.+)\.js\z}))
       return [200, {"content-type" => "text/javascript"}, [BrowserHarness.module_source(m[1], m[2])]]
     end
-    libraries = {"/js/stimulus.js" => STIMULUS_JS, "/js/turbo.js" => TURBO_JS, "/js/kept_state.js" => KEPT_STATE_JS}
+    libraries = {"/js/stimulus.js" => STIMULUS_JS, "/js/turbo.js" => TURBO_JS, "/js/kept_state.js" => KEPT_STATE_JS, "/js/trix.js" => TRIX_JS}
     return [200, {"content-type" => "text/javascript"}, [File.read(libraries[path])]] if libraries.key?(path)
     if path == "/stream"
       stream = '<turbo-stream action="append" targets="main"><template><p>One more</p></template></turbo-stream>'
@@ -135,7 +139,7 @@ module BrowserHarness
     end.join("\n")
 
     libraries = scenario.fetch(:libraries, [])
-    turbo_tags = '<meta name="turbo-refresh-method" content="morph">' if libraries.any?
+    turbo_tags = '<meta name="turbo-refresh-method" content="morph">' if libraries.include?("turbo")
     library_tags = libraries.map { |name| %(<script type="module" src="/js/#{name}.js"></script>) }.join
 
     <<~HTML
