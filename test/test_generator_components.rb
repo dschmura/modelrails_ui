@@ -645,20 +645,11 @@ class TestGeneratorComponents < Minitest::Test
     assert_includes source, "type: \"hidden\""
   end
 
-  def test_wysiwyg_controller_imports_quill_dynamically
-    js = File.read(File.join(TEMPLATE_ROOT, "wysiwyg", "wysiwyg_controller.js"))
-
-    assert_includes js, "import(\"quill\")"
-    assert_includes js, "connect("
-    assert_includes js, "disconnect("
-  end
-
   def test_wysiwyg_has_setup_note
     components_rb = File.read(File.expand_path("../lib/generators/modelrails_ui/components.rb", __dir__))
 
     assert_includes components_rb, '"wysiwyg"'
     assert_includes components_rb, "actiontext"
-    assert_includes components_rb, "cdn.jsdelivr.net/npm/quill"
   end
 
   def test_adding_code_block_or_markdown_names_the_gem_that_improves_it

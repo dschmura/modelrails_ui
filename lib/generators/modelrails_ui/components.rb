@@ -128,19 +128,10 @@ module ModelrailsUi
             bundle add actiontext
             rails action_text:install
 
-          To use Quill (adapter: :quill), add it to your importmap:
-
-            # config/importmap.rb
-            pin "quill", to: "https://cdn.jsdelivr.net/npm/quill@2/+esm"
-
-          Also add Quill's stylesheet to your CSS entry point:
-
-            @import url("https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css");
-
           Usage:
 
             ui :wysiwyg, name: "body"
-            ui :wysiwyg, name: "body", adapter: :quill, placeholder: "Write something..."
+            ui :wysiwyg, name: "body", placeholder: "Write something..."
         TEXT
         "code_block" => <<~TEXT,
           Optional: the Rouge gem gives the code colors. Without it the code is plain.
