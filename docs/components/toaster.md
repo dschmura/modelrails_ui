@@ -42,6 +42,9 @@ Pass toasts via the slot when you want to render them from Rails (e.g. after a f
 
 A toast also shows when it arrives with a Turbo refresh of the same page.
 
+Screen readers read what is added to a live region, not what the region arrives with. So
+the controller takes a page's own toasts out as it starts and adds them back a moment later.
+
 ## Client-side toasts
 
 Dispatch the `toaster:add` window event from any Stimulus controller or JavaScript:
@@ -51,6 +54,9 @@ window.dispatchEvent(new CustomEvent("toaster:add", {
   detail: { message: "Done!", severity: "success", duration: 3000 }
 }))
 ```
+
+The toast is a copy of one the component renders for each severity, so it has the same
+icon and the same translated "Dismiss" as a toast from the server.
 
 ## Toast severities
 

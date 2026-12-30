@@ -33,7 +33,7 @@ module UI
     def call
       pos_cls = POSITIONS.fetch(@position, POSITIONS[:bottom_right])
       content_tag(:div,
-        safe_join(toasts),
+        safe_join([ blank_toasts, *toasts ]),
         **@html_attrs,
         role: "status",
         "aria-live": "polite",
@@ -46,6 +46,14 @@ module UI
     end
 
     private
+
+    # What toaster_controller.js copies for a toast added in the browser.
+    def blank_toasts
+      safe_join(ToastComponent::SEVERITIES.keys.map do |severity|
+        tag.template(render(ToastComponent.new(message: "", title: "", severity: severity)),
+          data: { toaster_target: "blank", severity: severity })
+      end)
+    end
 
     # t() is resolved at RENDER time (here, not in initialize — no view context there).
     def region_label
@@ -176,9 +184,8 @@ module UI
 
       def body
         content_tag(:div, class: "flex-1 min-w-0") do
-          concat content_tag(:p, @title, class: "text-sm font-semibold leading-tight") if @title
-          concat content_tag(:p, @message,
-            class: "text-sm leading-snug#{" mt-0.5" if @title}")
+          concat content_tag(:p, @title, class: "mb-0.5 text-sm font-semibold leading-tight", data: { slot: "title" }) if @title
+          concat content_tag(:p, @message, class: "text-sm leading-snug", data: { slot: "description" })
         end
       end
 

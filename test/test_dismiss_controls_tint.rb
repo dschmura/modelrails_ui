@@ -16,8 +16,6 @@ require "test_helper"
 class TestDismissControlsTint < Minitest::Test
   TEMPLATES = File.expand_path("../lib/generators/modelrails_ui/add/templates", __dir__)
   BANNER = "#{TEMPLATES}/banner/banner_component.rb.tt"
-  TOAST_RB = "#{TEMPLATES}/toaster/toaster_component.rb.tt"
-  TOAST_JS = "#{TEMPLATES}/toaster/toaster_controller.js"
 
   # A hover that REDUCES opacity. `group-hover:opacity-100` is the opposite —
   # gallery reveals a caption that way — and an earlier draft of this guard
@@ -36,27 +34,6 @@ class TestDismissControlsTint < Minitest::Test
         #{offenders.join("\n  ")}
 
       Tint instead, keyed by the variant or severity whose ground it sits on.
-    MSG
-  end
-
-  # The toaster ships TWICE — a server-rendered component and a client-built
-  # one — and the two have drifted before. They render the same control, so the
-  # severity-to-hover mapping has to match exactly.
-  def test_the_toasters_two_copies_agree_on_the_hover_tint
-    rb = File.read(TOAST_RB).scan(/close_hover:\s*"hover:bg-([a-z-]+)"/).flatten
-    js = File.read(TOAST_JS)
-      .slice(/const closeHoverCls = \{(.*?)\}/m).to_s
-      .scan(/"hover:bg-([a-z-]+)"/).flatten
-
-    assert_equal 5, rb.size, "expected five severities in toaster_component.rb.tt, found #{rb.size}"
-    assert_equal rb, js, <<~MSG
-      The two toaster copies disagree about the dismiss hover:
-
-        toaster_component.rb.tt: #{rb.join(", ")}
-        toaster_controller.js:   #{js.join(", ")}
-
-      They render the same control; a difference here ships as one behaviour on
-      first paint and another on every toast raised afterwards.
     MSG
   end
 
