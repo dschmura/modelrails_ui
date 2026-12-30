@@ -20,6 +20,7 @@ end
 class WysiwygFieldSystemTest < BrowserTestCase
   def open_page(name)
     visit_scenario(name)
+    focus_the_page
     find("trix-editor[contenteditable]")
   end
 

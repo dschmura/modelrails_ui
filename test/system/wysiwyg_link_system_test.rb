@@ -15,6 +15,7 @@ class WysiwygLinkSystemTest < BrowserTestCase
   # Opens it as someone at a keyboard would, with the word "tour" selected.
   def open_link(scenario = "wysiwyg/link")
     visit_scenario(scenario)
+    focus_the_page
     find("trix-editor[contenteditable]", text: "Our tour")
     page.execute_script("const e = document.querySelector('trix-editor'); e.focus(); e.editor.setSelectedRange([4, 8])")
     press_link
@@ -22,9 +23,13 @@ class WysiwygLinkSystemTest < BrowserTestCase
     find("[data-trix-dialog]")
   end
 
-  # Not send_keys, which clicks the button first.
+  # Not send_keys, which clicks the button first. Trix hears that it lost focus a moment late, and an
+  # Enter before then, faster than anyone types, closes the box again.
   def press_link
-    page.execute_script("document.querySelector('button[aria-label=Link]').focus()")
+    page.evaluate_async_script(<<~JS)
+      document.querySelector("trix-editor").addEventListener("trix-blur", () => arguments[0](), { once: true })
+      document.querySelector("button[aria-label=Link]").focus()
+    JS
     press(:Enter)
   end
 

@@ -14,6 +14,7 @@ class WysiwygToolbarSystemTest < BrowserTestCase
   def setup
     super
     visit_scenario("wysiwyg/toolbar")
+    focus_the_page
     find("trix-editor[contenteditable]", text: "Hello there")
   end
 

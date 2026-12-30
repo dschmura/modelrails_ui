@@ -208,6 +208,9 @@ class BrowserTestCase < Minitest::Test
     Timeout.timeout(5) { sleep 0.02 until page.evaluate_script("window.__stimulusReady === true") }
   end
 
+  # A page in a fresh headless browser may not have focus, and then nothing on it hears focus come or go.
+  def focus_the_page = page.driver.browser.page.command("Emulation.setFocusEmulationEnabled", enabled: true)
+
   # Turbo's own refresh stream, as a broadcast delivers it: fetch this page again, morph it in.
   def refresh_page(server_state = BrowserHarness.server_state)
     BrowserHarness.server_state = server_state
