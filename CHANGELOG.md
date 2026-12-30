@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-30
+
+`wysiwyg` works with Lexxy and Trix, and its Trix toolbar works from the keyboard. It no longer works with Quill. If you don't use `wysiwyg`, nothing breaks. Take the new copies of the ones you have:
+
+```bash
+rails g modelrails_ui:add toaster wysiwyg
+```
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit.
+
+### Breaking
+
+Your copies keep working until you run `add` again.
+
+- `wysiwyg`: `adapter: :quill` is gone, and `height:`, which only Quill used, went with it. Both raise `ArgumentError`. Use `adapter: :lexxy` or `:trix`. Quill saves every list as an `<ol>`, with the kind in `data-list`, so check saved bullet lists before you switch.
+- `wysiwyg`: `id:` goes on the editor, so a `<label for>` finds it. It went on the wrapper `<div>`.
+
+### Added
+
+- `wysiwyg`: `adapter: :lexxy`, for the `lexxy` gem.
+- `wysiwyg`: `describedby:`, `invalid:` and `required:`, so `**f.input_attrs` from `form_field` works as it does with other fields.
+
+### Changed
+
+- `wysiwyg`: with Trix, it needs `toolbar`, `button`, `input` and `label`. `add` copies them too.
+- `wysiwyg`: it refuses files. A dropped file used to look attached but was never sent. When people need to add files, use Rails' `rich_text_area`.
+
+### Fixed
+
+- `wysiwyg`, with Trix:
+  - The formatting buttons work with Enter and Space, and with the usual shortcuts. The toolbar is one Tab stop, and the arrow keys move inside it.
+  - Each button says whether it is on. They always said they were off.
+  - The link button asks for an address. It had nowhere to type one.
+  - `toolbar: false` leaves out Trix's own toolbar too.
+  - What someone has typed stays when the page refreshes itself.
+  - The buttons are at least 44px. They were 36px.
+- `toaster`: toasts that a page arrives with join the live region after it loads, because screen readers read what is added to one, not what it arrives with.
+- `toaster`: a toast added with `toaster:add` has its icon, and its "Dismiss" button is translated.
+
 ## [0.29.4] - 2026-12-29
 
 Fixes for eight components, and a clearer promise about constants. Nothing breaks. Take the new copies of the ones you have:
