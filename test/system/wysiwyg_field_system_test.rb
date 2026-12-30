@@ -13,6 +13,10 @@ BrowserHarness.scenario("wysiwyg/in_a_field", controllers: %w[toolbar wysiwyg], 
   view.render(field) { |f| UI::WysiwygComponent.new(name: "post[body]", **f.input_attrs).render_in(view) }
 end
 
+BrowserHarness.refreshing_scenario("refresh/wysiwyg", controllers: %w[toolbar wysiwyg], libraries: %w[trix]) do
+  UI::WysiwygComponent.new(name: "body", value: "<div>Hello</div>").render_in(ActionController::Base.new.view_context)
+end
+
 class WysiwygFieldSystemTest < BrowserTestCase
   def open_page(name)
     visit_scenario(name)
@@ -63,5 +67,20 @@ class WysiwygFieldSystemTest < BrowserTestCase
     find("label").click
 
     assert_equal "post_body", page.evaluate_script("document.activeElement.id")
+  end
+
+  {"refresh/wysiwyg" => "", "refresh/wysiwyg/guarded" => "_beside_a_guard"}.each do |name, suffix|
+    define_method(:"test_what_someone_typed_stays_when_the_page_refreshes#{suffix}") do
+      open_page(name)
+      type_after_hello(" there")
+      refresh_page
+
+      assert_selector "trix-editor[contenteditable]", text: "Hello there"
+      assert_selector "button[aria-label=Bold]", count: 1
+      type_after_hello("!")
+
+      assert_sent "<div>Hello! there</div>"
+      assert_no_stimulus_errors
+    end
   end
 end
