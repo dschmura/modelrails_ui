@@ -97,6 +97,12 @@ en:
       nav_label: "Main"
     qr_code:
       label: "QR code"
+    quote:
+      button: "Quote"
+      # The spoken name of the button, when the text has an author.
+      button_label: "Quote %{author}"
+      # Goes in the field, above what is quoted.
+      intro: "%{author} wrote:"
     rating:
       label: "%{value} out of %{max} stars"
     rating_input:

@@ -29,7 +29,7 @@ class TestGeneratorComponents < Minitest::Test
   LATER = %w[
     empty_state chip_group fieldset field_group input_group link metadata_list stat meter sparkline
     sensitive_input tag_group autocomplete toolbar tree deferred toast_trigger code_block
-    markdown
+    markdown quote
   ].freeze
 
   # Partial-only generator utilities — NOT a phase roster of ViewComponent-backed

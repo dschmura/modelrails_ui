@@ -119,8 +119,9 @@ ledger is human judgment (Tier + Notes) only.
 | deferred | proven | Part of a page that loads later (2026-12-25): a Turbo Frame with a skeleton or your own placeholder; without JavaScript, a link to the address. Loading is said once; any failed or frameless answer shows a message and "Try again", which asks the first address; what loaded survives a refresh. 0a + browser lane; app 0b/AAA and keyboard — app #2803. |
 | code_block | proven | Code to read, scroll and copy (2026-12-26): always escaped; a named group that is always a Tab stop, with `focus-ring`; left to right on any page; `nil` raises. 0a + browser lane; app 0b/AAA and keyboard — app #2817. |
 | markdown | proven | Text from strangers (2026-12-26): CommonMarker's output is built again from our own list of elements, with no attribute copied; links are checked, images never load, limits stop slow text. Without the gem, escaped paragraphs. 0a + browser lane; app 0b/AAA and keyboard — app #2817. |
+| quote | hardened | A passage people can quote in a comment or reply (2026-12-31): a button for the whole passage or the selected part, and one beside the selection for the mouse. Only text is taken, never HTML. Goes in a textarea, Trix or Lexxy; a blank `to:` or an empty passage raises. 0a + browser lane with the real Trix; Lexxy, contrast and placing need the app. |
 
-**Hardening program COMPLETE** — all 104 components are `proven` (0a + app 0b/AAA). (104 counts the `menubar_menu` sub-component row; the generator catalog itself is 103.)
+**Hardening program COMPLETE** — every component but `quote`, which is new, is `proven` (0a + app 0b/AAA). The table has 105 rows; one is the `menubar_menu` sub-component, so the generator catalog itself is 104.
 
 **Sibling templates to copy:** `alert` is the canonical Wave 1 reference. Copy its render test
 (`test/render/alert_render_test.rb`), template-backed preview, and — for 0b — its preview-host
