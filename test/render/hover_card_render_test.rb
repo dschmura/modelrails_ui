@@ -2,6 +2,9 @@
 
 require "render_test_helper"
 require "securerandom"
+load_component "skeleton", "skeleton_component.rb.tt"
+load_component "button", "button_component.rb.tt"
+load_component "deferred", "deferred_component.rb.tt"
 load_component "hover_card", "hover_card_component.rb.tt"
 
 # STRUCTURE-only render specs. The hover-intent BEHAVIOR (open/close with delay across
@@ -55,6 +58,23 @@ class HoverCardRenderTest < ViewComponent::TestCase
   def test_requires_a_trigger_slot
     error = assert_raises(ArgumentError) { render_inline(UI::HoverCardComponent.new) }
     assert_match(/with_trigger/, error.message)
+  end
+
+  def test_src_leaves_the_content_out_of_the_page
+    render_inline(UI::HoverCardComponent.new(id: "kim", src: "/kim")) { |c| c.with_trigger { "@kim" } }
+
+    assert_selector "#kim > template[data-floating-target='later']", visible: :all
+    assert_no_selector "#kim > :not(template)", visible: :all
+  end
+
+  def test_src_needs_an_id
+    error = assert_raises(ArgumentError) { UI::HoverCardComponent.new(src: "/kim") }
+    assert_match(/id:/, error.message)
+  end
+
+  def test_src_takes_no_content_of_its_own
+    error = assert_raises(ArgumentError) { render_card(id: "kim", src: "/kim") }
+    assert_match(/src:/, error.message)
   end
 
   def test_corner_placement_maps_to_a_position_area_corner
