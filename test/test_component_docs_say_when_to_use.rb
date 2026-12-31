@@ -14,6 +14,13 @@ class TestComponentDocsSayWhenToUse < Minitest::Test
       "#{DOCS} holds fewer docs than this guard was written against, so it would pass on nothing"
   end
 
+  def test_every_component_has_a_doc
+    components = Dir.children(TEMPLATES).select { |name| File.directory?(File.join(TEMPLATES, name)) }
+
+    assert_includes components, "form_draft"
+    assert_empty components - docs.map { |path| File.basename(path, ".md") }, "components without a page in docs/components"
+  end
+
   def test_every_doc_has_both_sections
     offenders = docs.flat_map do |path|
       SECTIONS.reject { |name| bulleted?(section(File.read(path), name)) }
