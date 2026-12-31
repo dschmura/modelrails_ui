@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-31
+
+A new component, `quote`. A file input can show the chosen images and take a pasted file, and a hover card can load its content when it opens. Nothing breaks, but every hover card now waits a moment before the mouse opens it. Take the new copies of the ones you have:
+
+```bash
+rails g modelrails_ui:add autocomplete command deferred file_input hover_card popover tooltip wysiwyg
+```
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit. To get the new component:
+
+```bash
+rails g modelrails_ui:add quote
+```
+
+### Added
+
+- `quote`: people can quote a text, or the part they selected, in a field on the same page. It works with a `<textarea>`, Trix and Lexxy.
+- `file_input`: `preview: true` shows each chosen image, with a button to remove it. If your app has a content security policy, allow `:blob` in `img_src`.
+- `file_input`: `paste: true` takes a pasted file, such as a screenshot.
+- `hover_card`: `src:` loads the content when the card first opens. It uses `deferred`, `skeleton` and `button`, and `add` copies the ones you don't have.
+
+### Changed
+
+- `hover_card`: the mouse has to rest on the trigger for 300 ms before the card opens, so cards don't flash as it crosses a list. The keyboard still opens it at once.
+- `wysiwyg`: the buttons of the Trix toolbar follow `--form-input-height`. They were always 44px high, which is still the default.
+
+### Fixed
+
+- `deferred`: a part that the server refused could say "loading" forever. It now shows its message and "Try again".
+- `autocomplete`: with a list long enough to scroll, one Tab leaves the field. It took two.
+- `command`: in Firefox, a list long enough to scroll is no longer a Tab stop of its own.
+- `hover_card`: in Firefox, the card could close while focus was in it, after Escape closed a popover inside it.
+
 ## [0.30.1] - 2026-12-30
 
 Two fixes for `wysiwyg` with Trix. Nothing breaks, and Lexxy isn't affected. Take the new copy if you have it:
