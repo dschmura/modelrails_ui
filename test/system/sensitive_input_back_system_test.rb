@@ -419,7 +419,9 @@ class SensitiveInputBackSystemTest < BrowserTestCase
   end
 
   # The browser keeps the whole page in memory when the person leaves it without Turbo.
+  # Since 159.0.8154.112, Chrome often doesn't if the cursor is still in a text field.
   def leave_without_turbo_and_come_back
+    page.execute_script("document.activeElement.blur()")
     page.execute_script("addEventListener('pageshow', ({ persisted }) => { window.__persisted = persisted })")
     page.execute_script("location.href = '/elsewhere'")
     page.has_text?("Another page") || raise("still on the page")
