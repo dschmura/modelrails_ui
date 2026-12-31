@@ -193,6 +193,7 @@ module ModelrailsUi
         "date_picker" => %w[calendar],
         "deferred" => %w[skeleton button],
         "form_field" => %w[label],
+        "hover_card" => %w[deferred],
         "sensitive_input" => %w[button input label],
         "quote" => %w[button],
         "table" => %w[scroll_area],

@@ -101,6 +101,8 @@ class HoverCardOpenInsideSystemTest < BrowserTestCase
   def open_with_the_mouse(name)
     visit_scenario("hover_card_open_inside/#{name}")
     find_link("Kim").hover
+
+    assert_card "open"
     find("#card button[aria-expanded=false]").click
 
     assert_expanded

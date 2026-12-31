@@ -121,7 +121,10 @@ class EscapeOrderSystemTest < BrowserTestCase
   def open_layer(id)
     case id
     when /dialog/ then find("##{id}", visible: :all).execute_script("this.showModal()")
-    when /card/ then find_link("Open #{id}").hover
+    when /card/
+      find_link("Open #{id}").hover
+
+      assert_selector "[data-state=open] > ##{id}"
     when /date/ then find("##{id}-trigger").click
     when /area/ then find("[data-menu-target=trigger]", text: "Open #{id}").right_click
     else find_button("Open #{id}").click
