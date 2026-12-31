@@ -11,7 +11,8 @@ Use for enhancement — the card's content should never be the only path to that
 information. If you need a click-triggered panel, use `popover`. If the hint is
 short and non-interactive, use `tooltip`.
 
-Requires `floating_controller.js` (copied automatically by the generator).
+Requires `floating_controller.js` and the `deferred` component (both copied automatically by
+the generator).
 
 ## Installation
 
@@ -68,6 +69,33 @@ element on-screen rather than performing a full flip, because the card is nested
 its trigger element. On browsers without anchor positioning (pre-Baseline 2026) the
 component falls back to `absolute` offsets relative to the wrapper.
 
+## Loading the content when the card opens
+
+Give the card a `src:` and no content. Nothing is asked for until the card first opens, so
+a list of a hundred names costs no more than the names. What was loaded stays for the next
+time, and through a page refresh.
+
+```erb
+<%= ui :hover_card, id: dom_id(post, :author), src: user_card_path(post.author) do |c| %>
+  <% c.with_trigger { link_to post.author.name, post.author } %>
+<% end %>
+```
+
+`src:` needs an `id:`, one for each card on the page. The same person can be on a page many
+times, so answer with the frame that asked:
+
+```erb
+<%# app/views/user_cards/show.html.erb %>
+<%= turbo_frame_tag turbo_frame_request_id do %>
+  <p class="font-medium text-text-heading"><%= @user.name %></p>
+  <%= link_to "View profile", @user, class: "underline" %>
+<% end %>
+```
+
+The card uses [`deferred`](deferred.md): it shows a placeholder while it waits, and a message
+with "Try again" if the content can't load. Its links and forms open the whole page. Check
+in the action that the person may see what it shows, as on any page.
+
 ## Accessible group label
 
 Pass `label:` to wrap the card in `role="group"` with an `aria-label`. Use
@@ -115,6 +143,7 @@ popover or flyout around the card stays open until the next `Escape`.
 | `id` | String | auto `hovercard-<hex>` | Card element ID |
 | `label` | String | `nil` | Accessible name → `role="group"` + `aria-label` on the card |
 | `side` | Symbol | `:bottom` | One of the sides above |
+| `src` | String | `nil` | The address to load the content from, once the card opens. Needs `id:`, and takes no content of its own |
 | `**html_attrs` | Hash | — | Forwarded to the outer `<span>` wrapper. A `data:` adds to the wiring and can't replace it: your `controller` and `action` run after the card's own |
 
 | Slot | Required | Description |
