@@ -44,7 +44,7 @@ module UI
 
     def button(data: {}, **options)
       render(UI::ButtonComponent.new(text, variant: :outline, tone: :neutral, "aria-label": spoken_name,
-        data: { action: "pointerdown->quote#hold quote#add" }.merge(data), **options))
+        data: { action: "pointerdown->quote#hold blur->quote#forget quote#add" }.merge(data), **options))
     end
 
     # Beside the selection, for the mouse, and no Tab stop: the keyboard has the other button.

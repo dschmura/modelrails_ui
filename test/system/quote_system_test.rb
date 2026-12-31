@@ -68,6 +68,36 @@ class QuoteSystemTest < BrowserTestCase
     assert_equal "Ana wrote:\n\n> first day\n\n", field_value
   end
 
+  # Safari clears the selection as the keyboard reaches a button.
+  def test_the_keyboard_quotes_a_selection_that_went_as_it_reached_the_button
+    select_text("#post p", 4, 13)
+    quote_button("post").execute_script("this.focus()")
+    clear_the_selection
+    press :Enter
+
+    assert_equal "Ana wrote:\n\n> first day\n\n", field_value
+  end
+
+  def test_a_selection_that_went_is_forgotten_when_the_keyboard_moves_on
+    focus_the_page
+    select_text("#post p", 4, 13)
+    quote_button("post").execute_script("this.focus()")
+    clear_the_selection
+    quote_button("post").execute_script("this.blur(); this.focus()")
+    press :Enter
+
+    assert_match(/The second was/, field_value)
+  end
+
+  def test_the_keyboard_quotes_the_whole_passage_when_the_selection_went_before
+    select_text("#post p", 4, 13)
+    clear_the_selection
+    quote_button("post").execute_script("this.focus()")
+    press :Enter
+
+    assert_match(/The second was/, field_value)
+  end
+
   # A press can clear the selection before the click arrives, as on a phone.
   def test_a_selection_the_press_clears_is_still_quoted
     page.execute_script("document.addEventListener('pointerup', () => getSelection().removeAllRanges(), true)")
@@ -119,5 +149,10 @@ class QuoteSystemTest < BrowserTestCase
       const text = document.querySelector(arguments[0]).firstChild
       getSelection().setBaseAndExtent(text, arguments[1], text, arguments[2])
     JS
+  end
+
+  # The page hears of it a moment later.
+  def clear_the_selection
+    page.evaluate_async_script("document.addEventListener('selectionchange', () => setTimeout(arguments[0]), { once: true }); getSelection().removeAllRanges()")
   end
 end
