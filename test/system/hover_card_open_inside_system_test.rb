@@ -53,17 +53,19 @@ class HoverCardOpenInsideSystemTest < BrowserTestCase
     end
   end
 
-  # Escape gives focus to the button in the card, so the card stays until focus leaves.
-  def test_after_escape_in_the_popover_tabbing_away_closes_the_card
-    close_the_popover_with_escape
-    press :Tab
+  # Escape gives focus to a control in the card, so the card stays until focus leaves.
+  %w[popover menu date_picker timepicker].each do |name|
+    define_method("test_after_escape_in_the_#{name}_a_click_elsewhere_closes_the_card") do
+      close_with_escape(name)
+      find_button("elsewhere").click
 
-    assert_card "closed"
+      assert_card "closed"
+    end
   end
 
-  def test_after_escape_in_the_popover_a_click_elsewhere_closes_the_card
-    close_the_popover_with_escape
-    find_button("elsewhere").click
+  def test_after_escape_in_the_popover_tabbing_away_closes_the_card
+    close_with_escape("popover")
+    press :Tab
 
     assert_card "closed"
   end
@@ -109,8 +111,8 @@ class HoverCardOpenInsideSystemTest < BrowserTestCase
     sleep 0.3 # longer than the delay before a card the mouse left closes
   end
 
-  def close_the_popover_with_escape
-    open_with_the_mouse("popover")
+  def close_with_escape(name)
+    open_with_the_mouse(name)
     leave_with_the_mouse
     press :Escape
 
