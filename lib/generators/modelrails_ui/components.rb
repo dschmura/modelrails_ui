@@ -195,6 +195,7 @@ module ModelrailsUi
         "form_field" => %w[label],
         "hover_card" => %w[deferred],
         "sensitive_input" => %w[button input label],
+        "quote" => %w[button],
         "table" => %w[scroll_area],
         "toast_trigger" => %w[button],
         "wysiwyg" => %w[toolbar button input label]
