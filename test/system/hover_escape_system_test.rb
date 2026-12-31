@@ -151,6 +151,8 @@ class HoverEscapeSystemTest < BrowserTestCase
     visit_scenario("hover_escape/card")
     focus_elsewhere
     find_link("Kim").hover
+
+    assert_card "open"
     tooltip.hover
     press :Escape
 
@@ -195,6 +197,8 @@ class HoverEscapeSystemTest < BrowserTestCase
   def test_escape_closes_a_popover_in_a_card_and_then_the_card
     visit_scenario("hover_escape/popover_in_a_card")
     find_link("Kim").hover
+
+    assert_card "open"
     click_button "Open popover"
 
     assert_selector "#account"

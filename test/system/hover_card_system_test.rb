@@ -61,6 +61,8 @@ class HoverCardSystemTest < BrowserTestCase
 
   def test_the_mouse_leaving_after_a_click_inside_closes_it
     find_link("Kim").hover
+
+    assert_open
     click_link "View profile"
 
     assert_equal "View profile", focused
