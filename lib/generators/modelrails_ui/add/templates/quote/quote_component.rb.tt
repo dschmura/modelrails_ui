@@ -5,6 +5,9 @@ module UI
   # Usage, options and the accessibility contract: docs/components/quote.md in the
   # modelrails_ui gem (`bundle show modelrails_ui`); live examples in Lookbook.
   class QuoteComponent < ApplicationComponent
+    ACTIONS = "selectionchange@document->quote#follow keydown.esc@document->quote#hide " \
+              "pointerup@document->quote#release pointercancel@document->quote#release"
+
     # to:     the id of the field the quote goes in: a textarea, or a Trix or Lexxy editor
     # author: who wrote the text. It goes above the quote, and in the button's name
     # label:  the button's text, in place of "Quote"
@@ -21,8 +24,8 @@ module UI
     def call
       raise ArgumentError, "UI::QuoteComponent needs a passage to quote. Give it a block." if content.blank?
 
-      content_tag(:div, safe_join([ passage, button ]), **merge_html_attrs({ class: cn("relative space-y-2", @extra_class),
-        data: add_caller_data(controller: "quote", quote_to_value: @to, quote_intro_value: intro) }, @html_attrs))
+      content_tag(:div, safe_join([ shortcut, passage, button ]), **merge_html_attrs({ class: cn("relative space-y-2", @extra_class),
+        data: add_caller_data(controller: "quote", action: ACTIONS, quote_to_value: @to, quote_intro_value: intro) }, @html_attrs))
     end
 
     private
@@ -39,9 +42,15 @@ module UI
       I18n.t("modelrails_ui.quote.intro", author: @author, default: "%{author} wrote:") if @author
     end
 
-    def button
+    def button(data: {}, **options)
       render(UI::ButtonComponent.new(text, variant: :outline, tone: :neutral, "aria-label": spoken_name,
-        data: { action: "pointerdown->quote#hold quote#add" }))
+        data: { action: "pointerdown->quote#hold quote#add" }.merge(data), **options))
+    end
+
+    # Beside the selection, for the mouse, and no Tab stop: the keyboard has the other button.
+    # Before the passage, because three clicks on a last paragraph select up to the text after it.
+    def shortcut
+      button(class: "absolute z-10 bg-surface-overlay shadow-md hover:bg-surface-sunken", hidden: true, tabindex: "-1", data: { quote_target: "shortcut" })
     end
 
     def text = @label || I18n.t("modelrails_ui.quote.button", default: "Quote")

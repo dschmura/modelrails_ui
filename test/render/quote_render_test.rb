@@ -38,6 +38,12 @@ class QuoteRenderTest < ViewComponent::TestCase
     assert_no_selector "button[aria-label]"
   end
 
+  def test_the_button_beside_the_selection_covers_the_text_behind_it
+    render_quote
+
+    assert_selector "[data-quote-target=shortcut].bg-surface-overlay", visible: :all
+  end
+
   def test_a_blank_to_raises
     error = assert_raises(ArgumentError) { UI::QuoteComponent.new(to: "") }
 

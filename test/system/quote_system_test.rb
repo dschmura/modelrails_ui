@@ -65,7 +65,7 @@ class QuoteSystemTest < BrowserTestCase
     quote_button("post").execute_script("this.focus()")
     press :Enter
 
-    assert_equal "Ana wrote:\n\n> first day\n\n", field_value.delete_suffix("\n") + "\n"
+    assert_equal "Ana wrote:\n\n> first day\n\n", field_value
   end
 
   # A press can clear the selection before the click arrives, as on a phone.
@@ -87,7 +87,7 @@ class QuoteSystemTest < BrowserTestCase
   # In Chrome, three clicks on the last paragraph select up to the start of the button after the passage.
   def test_a_selection_that_ends_right_after_the_passage_is_quoted
     page.execute_script(<<~JS)
-      getSelection().setBaseAndExtent(document.querySelector("#last").firstChild, 0, document.querySelector("#post button"), 0)
+      getSelection().setBaseAndExtent(document.querySelector("#last").firstChild, 0, document.querySelector("#post button:last-child"), 0)
     JS
     quote_button("post").click
 
@@ -110,7 +110,7 @@ class QuoteSystemTest < BrowserTestCase
 
   private
 
-  def quote_button(id) = find("##{id} button", text: "Quote")
+  def quote_button(id) = find("##{id} button:not([tabindex='-1'])", text: "Quote")
 
   def field_value = page.evaluate_script("document.getElementById('body').value")
 
