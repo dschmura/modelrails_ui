@@ -52,6 +52,17 @@ class ScrollingListTabSystemTest < BrowserTestCase
     end
   end
 
+  neighbours = [["tab", :tab, "After"], ["shift_tab", [:shift, :tab], "Before"]]
+  %w[combobox autocomplete].product(neighbours) do |name, (press, keys, neighbour)|
+    define_method(:"test_one_#{press}_leaves_a_#{name}_for_its_neighbour") do
+      visit_scenario("scrolling_list/#{name}")
+      open_list(name)
+      page.active_element.send_keys(keys)
+
+      assert_equal neighbour, page.evaluate_script("document.activeElement.textContent")
+    end
+  end
+
   # Firefox makes a list that scrolls a Tab stop even when its options are Tab stops too. Chrome doesn't.
   def test_the_list_of_a_command_takes_itself_out_of_the_tab_order
     visit_scenario("scrolling_list/command")
