@@ -52,6 +52,14 @@ class ScrollingListTabSystemTest < BrowserTestCase
     end
   end
 
+  # Firefox makes a list that scrolls a Tab stop even when its options are Tab stops too. Chrome doesn't.
+  def test_the_list_of_a_command_takes_itself_out_of_the_tab_order
+    visit_scenario("scrolling_list/command")
+    open_list("command")
+
+    assert_selector "[role=listbox][tabindex='-1']"
+  end
+
   private
 
   def open_list(name)
