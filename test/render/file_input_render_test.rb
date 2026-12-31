@@ -211,6 +211,25 @@ class FileInputRenderTest < ViewComponent::TestCase
     assert_selector "input[class*='aria-invalid:border-2'][class*='aria-invalid:border-danger']"
   end
 
+  # --- preview: ---
+
+  def test_preview_renders_a_row_with_a_picture_a_name_and_a_remove_button
+    render_inline(UI::FileInputComponent.new(preview: true))
+
+    row = Nokogiri::HTML4.fragment(rendered_content).at_css("template[data-file-input-target=pill] > li")
+
+    assert row.at_css("img[alt=''][hidden]")
+    assert row.at_css("span[data-name]")
+    assert_includes row.at_css("button[type=button]")["class"].split, "size-11"
+  end
+
+  def test_preview_takes_translated_texts_for_removing
+    render_inline(UI::FileInputComponent.new(preview: true, selection_labels: {remove: "%{name} entfernen"}))
+
+    assert_selector "div[data-file-input-remove-value='%{name} entfernen']"
+    assert_selector "div[data-file-input-removed-value='Removed %{name}.']"
+  end
+
   # --- list semantics (#195) ------------------------------------------------
 
   # The pill list only exists in the show_selection: branch, and starts hidden —
