@@ -76,6 +76,7 @@ class QuoteInAnEditorSystemTest < BrowserTestCase
   def assert_sent(html)
     script = "document.querySelector('input[type=hidden][name=body]').value"
     20.times { page.evaluate_script(script).start_with?(html) ? break : sleep(0.1) }
+
     assert_equal html, page.evaluate_script(script).delete_suffix("<div><br></div>")
   end
 end
