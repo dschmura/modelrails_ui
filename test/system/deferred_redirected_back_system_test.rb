@@ -23,6 +23,21 @@ BrowserHarness.refreshing_scenario("sent_back_early", controllers: %w[deferred])
     .sub('data-controller="deferred"', "").html_safe
 end
 
+# The script comes as soon as Turbo has drawn the answer.
+BrowserHarness.refreshing_scenario("sent_back_drawing", controllers: %w[deferred]) do
+  view = ActionController::Base.new.view_context
+  deferred = UI::DeferredComponent.new(id: "note", src: "#{BrowserHarness.server_state[:host]}/sent_back/#{BrowserHarness.server_state[:part]}", loading: :eager).render_in(view) { "Counting" }
+  view.safe_join([deferred.sub('data-controller="deferred"', "").html_safe, <<~HTML.html_safe])
+    <script>
+      const frame = document.querySelector("[data-deferred-target=frame]")
+      new MutationObserver((_, observer) => {
+        observer.disconnect()
+        frame.parentElement.dataset.controller = "deferred"
+      }).observe(frame, { childList: true })
+    </script>
+  HTML
+end
+
 # Its address is written in full, as visits_url does.
 BrowserHarness.refreshing_scenario("sent_back_full", controllers: %w[deferred]) do
   UI::DeferredComponent.new(id: "note", src: "#{BrowserHarness.server_state[:host]}/sent_back/whole_page")
@@ -243,6 +258,35 @@ class DeferredPlaceholderAnswerSystemTest < BrowserTestCase
     click_button "Try again"
 
     assert_text "Note two"
+  end
+
+  # Turbo draws an answer, waits for two repaints, and only then calls the frame complete.
+  def start_the_script_while_drawing(part)
+    BrowserHarness.server_state = {host: page.server.base_url, part: part}
+    visit_scenario("sent_back_drawing")
+  end
+
+  def test_an_answer_that_is_being_drawn_as_the_script_starts_shows_the_message_too
+    start_the_script_while_drawing("gone")
+
+    assert_selector "[role=alert]", text: "couldn't load"
+    assert_button "Try again"
+    assert_no_text "Counting"
+  end
+
+  def test_an_answer_that_is_the_page_itself_and_is_being_drawn_shows_the_message_too
+    start_the_script_while_drawing("whole_page")
+
+    assert_selector "[role=alert]", text: "couldn't load"
+    assert_button "Try again"
+  end
+
+  def test_a_part_with_nothing_in_it_that_is_being_drawn_is_not_a_failure
+    start_the_script_while_drawing("empty")
+
+    assert_selector "turbo-frame[complete][refresh=morph]", visible: :all
+    assert_selector "[role=alert]", exact_text: "", visible: :all
+    assert_no_button "Try again"
   end
 
   def test_the_back_button_asks_the_first_address_again_after_an_early_answer
