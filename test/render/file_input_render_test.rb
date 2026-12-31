@@ -211,6 +211,47 @@ class FileInputRenderTest < ViewComponent::TestCase
     assert_selector "input[class*='aria-invalid:border-2'][class*='aria-invalid:border-danger']"
   end
 
+  # --- preview: ---
+
+  def test_preview_renders_a_row_with_a_picture_a_name_and_a_remove_button
+    render_inline(UI::FileInputComponent.new(preview: true))
+
+    row = Nokogiri::HTML4.fragment(rendered_content).at_css("template[data-file-input-target=pill] > li")
+
+    assert row.at_css("img[alt=''][hidden]")
+    assert row.at_css("span[data-name]")
+    assert_includes row.at_css("button[type=button]")["class"].split, "size-11"
+  end
+
+  def test_preview_takes_translated_texts_for_removing
+    render_inline(UI::FileInputComponent.new(preview: true, selection_labels: {remove: "%{name} entfernen"}))
+
+    assert_selector "div[data-file-input-remove-value='%{name} entfernen']"
+    assert_selector "div[data-file-input-removed-value='Removed %{name}.']"
+  end
+
+  # --- paste: ---
+
+  def test_paste_adds_its_hint_to_the_description_it_was_given
+    render_inline(UI::FileInputComponent.new(paste: true, name: "ticket[photo]", describedby: "photo_error"))
+
+    assert_selector "input[aria-describedby='photo_error ticket_photo-paste-hint']"
+    assert_selector "p#ticket_photo-paste-hint", text: "You can also paste a file here."
+  end
+
+  def test_paste_needs_an_id_or_a_name
+    error = assert_raises(ArgumentError) { UI::FileInputComponent.new(paste: true) }
+
+    assert_match(/id: or name:/, error.message)
+  end
+
+  def test_without_paste_nothing_listens_for_one
+    render_inline(UI::FileInputComponent.new(preview: true))
+
+    assert_no_selector "[data-action*='paste']"
+    assert_no_selector "[role=alert]", visible: :all
+  end
+
   # --- list semantics (#195) ------------------------------------------------
 
   # The pill list only exists in the show_selection: branch, and starts hidden —
