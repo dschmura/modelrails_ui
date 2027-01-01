@@ -7,13 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.32.0] - 2027-01-01
+
+Drafts for forms: one setting turns them on, and a draft is no longer lost when someone's session ended before they sent the form. Nothing breaks. If you have `form_draft`, take its new copy:
+
+```bash
+rails g modelrails_ui:add form_draft
+```
+
+`add` replaces your copy of each file. If you changed one, look at the diff before you commit. Then add the short concern from [its page](docs/components/form_draft.md#when-your-app-sends-someone-elsewhere-first), which the lost-draft fix needs.
+
 ### Added
 
 - `form_draft`: one setting turns drafts on for a form, `data: form_draft`, in place of the list of actions. Forms that have the list keep working.
 
 ### Fixed
 
-- `form_draft`: a draft is kept when someone's session ended before they sent the form. It was deleted, and what they wrote was lost. Take the new copy, and add the short concern from [its page](docs/components/form_draft.md#when-your-app-sends-someone-elsewhere-first) to your app.
+- `form_draft`: a draft is kept when someone's session ended before they sent the form. It was deleted, and what they wrote was lost.
 
 ## [0.31.0] - 2026-12-31
 
