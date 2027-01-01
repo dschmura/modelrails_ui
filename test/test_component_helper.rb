@@ -2,6 +2,7 @@
 
 require "test_helper"
 require "tmpdir"
+require "active_support/core_ext/integer/time"
 require "generators/modelrails_ui/components"
 require "generators/modelrails_ui/install/templates/ui_helper"
 
@@ -58,6 +59,26 @@ class TestComponentHelper < Minitest::Test
 
   def test_ui_symbol_and_string_resolve_same_error
     assert_equal error_for(:ghost).message, error_for("ghost").message
+  end
+
+  def test_form_draft_keeps_the_form_s_own_controllers_actions_and_data
+    data = form_draft(controller: "quote", action: "quote:added->stats#count", turbo_frame: "_top")
+
+    assert_equal "form-draft quote", data[:controller]
+    assert data[:action].start_with?("input->form-draft#save ")
+    assert data[:action].end_with?(" quote:added->stats#count")
+    assert_equal "_top", data[:turbo_frame]
+  end
+
+  def test_form_draft_takes_a_key_and_a_time_to_keep
+    data = form_draft(key: "project_1:new", expires_in: 1.day)
+
+    assert_equal "project_1:new", data[:form_draft_key_value]
+    assert_equal 24, data[:form_draft_expires_in_hours_value]
+  end
+
+  def test_form_draft_leaves_out_what_was_not_asked_for
+    assert_equal %i[controller action], form_draft.keys
   end
 end
 
