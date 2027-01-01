@@ -122,7 +122,7 @@ module BrowserHarness
     return [404, {"content-type" => "text/plain"}, ["no scenario at #{path}"]] unless scenario
 
     # Where a form lands when the app stopped it first, which the test puts in server_state.
-    stopped = BrowserHarness.server_state&.dig(:stopped) ? {"x-form-refused" => "1"} : {}
+    stopped = (BrowserHarness.server_state in {stopped: true}) ? {"x-form-refused" => "1"} : {}
     [200, {"content-type" => "text/html", **stopped}, [BrowserHarness.page(scenario)]]
   end
 
