@@ -121,7 +121,9 @@ module BrowserHarness
     scenario = SCENARIOS[path.delete_prefix("/")]
     return [404, {"content-type" => "text/plain"}, ["no scenario at #{path}"]] unless scenario
 
-    [200, {"content-type" => "text/html"}, [BrowserHarness.page(scenario)]]
+    # Where a form lands when the app stopped it first, which the test puts in server_state.
+    stopped = BrowserHarness.server_state&.dig(:stopped) ? {"x-form-refused" => "1"} : {}
+    [200, {"content-type" => "text/html", **stopped}, [BrowserHarness.page(scenario)]]
   end
 
   def self.controller_source_for(identifier) = controller_source(identifier)

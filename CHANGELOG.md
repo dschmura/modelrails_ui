@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `form_draft`: a draft is kept when someone's session ended before they sent the form. It was deleted, and what they wrote was lost. Take the new copy, and add the short concern from [its page](docs/components/form_draft.md#when-your-app-sends-someone-elsewhere-first) to your app.
+
 ## [0.31.0] - 2026-12-31
 
 A new component, `quote`. A file input can show the chosen images and take a pasted file, and a hover card can load its content when it opens. Nothing breaks, but every hover card now waits a moment before the mouse opens it. Take the new copies of the ones you have:
