@@ -49,6 +49,49 @@ sent still has it, so keep signed-in pages out of the browser's cache with
 
 Browsers only encrypt on HTTPS and on `localhost`. Anywhere else, no drafts are kept.
 
+### When your app sends someone elsewhere first
+
+If someone's session has ended, sending the form takes them to your sign-in page and nothing is
+saved. To the browser that redirect looks the same as an accepted form, so it would delete the
+draft. Your app has to say otherwise, with an `X-Form-Refused: 1` header on the page they land on:
+
+```ruby
+# app/controllers/concerns/reports_refused_forms.rb
+module ReportsRefusedForms
+  extend ActiveSupport::Concern
+
+  private
+
+  def process_action(*)
+    super
+
+    if response.redirect?
+      flash.keep(:form_refused)
+      flash[:form_refused] = true unless request.get? || request.head? || @action_finished
+    elsif flash[:form_refused]
+      response.set_header("X-Form-Refused", "1")
+    end
+  end
+
+  def send_action(*)
+    super.tap { @action_finished = true }
+  end
+end
+```
+
+Include it before anything else in `ApplicationController`:
+
+```ruby
+class ApplicationController < ActionController::Base
+  include ReportsRefusedForms
+```
+
+It marks a form as refused when a `before_action` or a `rescue_from` redirects before the action
+has finished. An action that finishes and redirects counts as accepted, even with an alert. To
+refuse a form from inside an action, render it again with a 422.
+
+If your layout prints every flash message, leave out `form_refused`.
+
 ## Usage
 
 ```erb
@@ -79,6 +122,7 @@ Browsers only encrypt on HTTPS and on `localhost`. Anywhere else, no drafts are 
 | They press "Discard draft" | It is deleted |
 | The form is sent and accepted | It is deleted |
 | The server refuses the form | It stays |
+| They are sent to sign in, or to another page, before the form is saved | It stays, once your app [says so](#when-your-app-sends-someone-elsewhere-first) |
 | 48 hours go by | It is deleted the next time the form opens |
 | Someone else signs in on that browser | It is deleted when they open a form with drafts |
 | Your app's secret changes | It can't be read any more |

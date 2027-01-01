@@ -22,6 +22,7 @@ BrowserHarness.refreshing_scenario("form_draft/save", controllers: %w[form-draft
 end
 
 BrowserHarness.refreshing_scenario("form_draft/saved", controllers: []) { "<h1>Article saved</h1>" }
+BrowserHarness.refreshing_scenario("form_draft/sign_in", controllers: []) { "<h1>Sign in</h1>" }
 
 class FormDraftSaveSystemTest < BrowserTestCase
   READ_DRAFT = <<~JS
@@ -83,6 +84,19 @@ class FormDraftSaveSystemTest < BrowserTestCase
     visit_scenario("form_draft/save#{guarded}")
 
     assert_no_button "Recover draft"
+  end
+
+  def test_a_save_stopped_to_sign_in_first_keeps_the_draft
+    open_form(to: "form_draft/sign_in", stopped: true)
+    type "First", into: "Title"
+    click_button "Save"
+
+    assert_text "Sign in"
+    assert_equal "First", settled_draft&.fetch("title")
+    visit_scenario("form_draft/save#{guarded}")
+    click_button "Recover draft"
+
+    assert_field "Title", with: "First"
   end
 
   # The draft is still being encrypted when the save ends.
