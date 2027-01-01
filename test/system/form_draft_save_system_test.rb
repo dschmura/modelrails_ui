@@ -2,22 +2,25 @@
 
 require "system_test_helper"
 require "base64"
+require "modelrails_ui/component_helper"
 
 BrowserHarness.refreshing_scenario("form_draft/save", controllers: %w[form-draft]) do
-  view = ActionController::Base.new.view_context
+  view = ActionController::Base.new.view_context.extend(ModelrailsUi::ComponentHelper)
   state = {title: "", body: "", to: "form_draft/save"}.merge(BrowserHarness.server_state || {})
-  <<~HTML
-    <meta name="form-draft-scope" content="digest">
-    <meta name="form-draft-key" content="#{Base64.strict_encode64("\x00" * 32)}">
-    <form id="article" action="/save/#{state[:to]}" method="post" data-controller="form-draft"
-          data-action="input->form-draft#save turbo:submit-end->form-draft#submitEnd">
+  form = view.tag.form(id: "article", action: "/save/#{state[:to]}", method: "post", data: view.form_draft) do
+    <<~FORM.html_safe
       <div data-form-draft-target="notice" hidden>
         <button type="button" data-action="form-draft#recover">Recover draft</button>
       </div>
       <label>Title #{view.tag.input(name: "title", value: state[:title])}</label>
       <label>Body #{view.tag.textarea(state[:body], name: "body")}</label>
       <button>Save</button>
-    </form>
+    FORM
+  end
+  <<~HTML
+    <meta name="form-draft-scope" content="digest">
+    <meta name="form-draft-key" content="#{Base64.strict_encode64("\x00" * 32)}">
+    #{form}
   HTML
 end
 

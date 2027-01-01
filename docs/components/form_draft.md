@@ -95,10 +95,7 @@ If your layout prints every flash message, leave out `form_refused`.
 ## Usage
 
 ```erb
-<%= form_with model: @article, id: "article_form", data: {
-      controller: "form-draft",
-      action: "input->form-draft#save change->form-draft#save turbo:submit-end->form-draft#submitEnd"
-    } do |form| %>
+<%= form_with model: @article, id: "article_form", data: form_draft do |form| %>
   <%= render "shared/form_draft_notice" %>
 
   <%= form.label :title %>
@@ -109,8 +106,10 @@ If your layout prints every flash message, leave out `form_refused`.
 - Render the notice inside the form, before the fields.
 - Give the form an `id`. Drafts are found by it. Without one, forms that send to the same
   address share a draft.
-- Lexxy sends an event of its own. For a form with Lexxy, add
-  `lexxy:change->form-draft#save` to the actions.
+- If the form has other `data:` settings, pass them through:
+  `data: form_draft(controller: "quote", turbo_frame: "_top")`. Its own controllers and actions
+  are kept beside the draft's.
+- It works with Lexxy as it is.
 
 ## What happens to a draft
 
@@ -132,12 +131,12 @@ is backed up only after they press one of the buttons.
 
 ## Options
 
-These go on the form:
+`form_draft` takes:
 
-| Attribute | Default | Description |
-|-----------|---------|-------------|
-| `data-form-draft-key-value` | the form's `id` | The name a draft is kept under. Set it when a page repeats a form |
-| `data-form-draft-expires-in-hours-value` | `48` | How long a draft lasts |
+| Option | Default | Description |
+|--------|---------|-------------|
+| `key:` | the form's `id` | The name a draft is kept under. Set it when a page repeats a form, or when forms on different pages share an `id` |
+| `expires_in:` | 48 hours | How long a draft lasts, such as `1.day` |
 
 These go on a field:
 
@@ -174,12 +173,14 @@ field people write in, because words in a field without the mark don't count.
 
 ## When to use
 
-- A form takes a while to fill in, and losing it would hurt: an article, an application, an
-  invitation with a message.
+- Losing the words would hurt: an article, an application, a policy, an invitation with a
+  message.
+- The form takes long enough to fill in that someone may be interrupted or signed out.
 
 ## When not to use
 
 - Signing in, changing a password, or adding a passkey.
+- A short form that is quick to fill in again. The notice would cost more than it saves.
 - A form that sends itself on every change. Putting a draft back would send it.
 - Drafts must follow people to another device, or must never be lost: save them on your server.
 
